@@ -1,0 +1,7 @@
+.venv/
+models/
+talkpartner.db
+recordings/
+__pycache__/
+frontend/node_modules/
+frontend/dist/
