@@ -1,5 +1,6 @@
 import {
   BarChartOutlined, BookOutlined, CommentOutlined, CoffeeOutlined, DashboardOutlined, FireOutlined, HomeOutlined,
+  AudioOutlined,
   ProfileOutlined,
   SoundOutlined,
   ReadOutlined, SettingOutlined, StarOutlined, TrophyOutlined, WechatOutlined,
@@ -17,13 +18,14 @@ import Onboarding from './pages/Onboarding'
 import ProgressPage from './pages/Progress'
 import Reading from './pages/Reading'
 import Settings from './pages/Settings'
+import Pronunciation from './pages/Pronunciation'
 import Twisters from './pages/Twisters'
 import WordBank from './pages/WordBank'
 import Words from './pages/Words'
 
 const { Sider, Header, Content } = Layout
 const DAILY_GOAL_MIN = 20
-const PRACTICE_PAGES = new Set(['words', 'reading', 'topic', 'roleplay', 'free', 'twisters'])
+const PRACTICE_PAGES = new Set(['words', 'reading', 'topic', 'roleplay', 'free', 'twisters', 'pronunciation'])
 const LESSON_PAGES = new Set(['words', 'reading', 'topic', 'roleplay'])  // can also open an earlier day's lesson
 
 /** Page (and earlier lesson day) live in the address, so a browser refresh stays where you were: #words@2026-12-17 */
@@ -45,6 +47,7 @@ const MENU = [
   { type: 'divider' },
   { key: 'free', icon: <WechatOutlined />, label: 'Free Talk' },
   { key: 'wordbank', icon: <ProfileOutlined />, label: 'Word Bank' },
+  { key: 'pronunciation', icon: <AudioOutlined />, label: 'Pronunciation' },
   { key: 'twisters', icon: <SoundOutlined />, label: 'Tongue Twisters' },
   { key: 'progress', icon: <BarChartOutlined />, label: 'My Progress' },
   { key: 'settings', icon: <SettingOutlined />, label: 'Settings' },
@@ -135,6 +138,7 @@ export default function App() {
     topic: <Conversation key={`topic-${lessonKey}-${lesson.today?.topic?.id}`} mode="topic" {...lesson} />,
     roleplay: <Conversation key={`roleplay-${lessonKey}-${lesson.today?.roleplay?.id}`} mode="roleplay" {...lesson} />,
     free: <Conversation key="free" mode="free" {...common} />,
+    pronunciation: <Pronunciation />,
     twisters: <Twisters />,
     wordbank: <WordBank />,
     feedback: <Feedback {...common} />,

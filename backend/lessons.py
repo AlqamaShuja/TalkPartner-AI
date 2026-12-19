@@ -451,6 +451,60 @@ def twisters() -> list[dict]:
     return items
 
 
+# ------------------------------------------------------------------ pronunciation
+CARRIER = ["the", "word", "is"]  # "The word is ship." - single words alone are misheard far too often
+_NUMBERS = {"4": "four", "3": "three", "10th": "tenth", "10": "ten", "2": "two", "1": "one"}
+
+
+def _pron_units() -> list[dict]:
+    return json.loads((config.DATA_DIR / "pronunciation.json").read_text(encoding="utf-8"))["units"]
+
+
+def pronunciation() -> list[dict]:
+    units = _pron_units()
+    quiz = {r["unit"]: r["best"] for r in db.rows(
+        "SELECT unit, MAX(100 * score / total) best FROM pron_attempts WHERE kind = 'quiz' AND total > 0 GROUP BY unit")}
+    said = {}
+    for r in db.rows("SELECT DISTINCT unit, word FROM pron_attempts WHERE kind = 'say' AND ok = 1"):
+        said.setdefault(r["unit"], set()).add(r["word"].lower())
+    for u in units:
+        speak = ([w for p in u.get("pairs", []) if p["speak"] for w in (p["a"], p["b"])]
+                 or [x["word"] for x in u.get("words", []) if x.get("speak")])
+        u["progress"] = {"quiz_best": quiz.get(u["id"]), "said": len(said.get(u["id"], set()) & {w.lower() for w in speak}),
+                         "to_say": len(speak)}
+    return units
+
+
+def check_pronunciation(unit_id: str, word: str, spoken: str) -> dict:
+    u = next((x for x in _pron_units() if x["id"] == unit_id), None)
+    if not u:
+        raise ValueError("Unknown pronunciation unit")
+    target = word.lower()
+    partner = next((p["b"] if p["a"].lower() == target else p["a"] for p in u.get("pairs", [])
+                    if target in (p["a"].lower(), p["b"].lower())), None)
+    toks = [_NUMBERS.get(t, t) for t in re.findall(r"[a-z0-9']+", spoken.lower())]
+    after = toks[3:] if toks[:3] == CARRIER else toks[2:] if toks[:2] == CARRIER[1:] else toks
+    if after == [target] or (u["kind"] == "pairs" and target in after and not (partner and partner.lower() in after)):
+        result = "ok"
+    elif partner and partner.lower() in after:
+        result = "other"
+    elif target in after:
+        result = "extra"  # e.g. "is school" for "school": a vowel was added in front
+    else:
+        result = "unclear"
+    db.execute("INSERT INTO pron_attempts(day, unit, kind, word, ok) VALUES (?, ?, 'say', ?, ?)",
+               (db.today(), unit_id, word, int(result == "ok")))
+    return {"result": result, "heard": " ".join(after) or spoken, "partner": partner}
+
+
+def save_pron_quiz(unit_id: str, score: int, total: int) -> dict:
+    if not any(x["id"] == unit_id for x in _pron_units()) or total <= 0:
+        raise ValueError("Unknown pronunciation unit")
+    db.execute("INSERT INTO pron_attempts(day, unit, kind, score, total) VALUES (?, ?, 'quiz', ?, ?)",
+               (db.today(), unit_id, max(0, min(score, total)), total))
+    return {"ok": True}
+
+
 def _repeat_unit(words: list[str]) -> int:
     """Length of the part that the twister repeats (the whole text if it doesn't repeat)."""
     for times in range(len(words), 1, -1):

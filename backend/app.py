@@ -201,6 +201,33 @@ def twister_check(body: TwisterIn):
     return lessons.check_twister(body.id, body.step, body.spoken)
 
 
+@app.get("/api/pronunciation")
+def pronunciation():
+    return lessons.pronunciation()
+
+
+class PronCheckIn(BaseModel):
+    unit: str
+    word: str
+    spoken: str
+
+
+@app.post("/api/pronunciation/check")
+def pronunciation_check(body: PronCheckIn):
+    return lessons.check_pronunciation(body.unit, body.word, body.spoken)
+
+
+class PronQuizIn(BaseModel):
+    unit: str
+    score: int
+    total: int
+
+
+@app.post("/api/pronunciation/quiz")
+def pronunciation_quiz(body: PronQuizIn):
+    return lessons.save_pron_quiz(body.unit, body.score, body.total)
+
+
 class SentenceIn(BaseModel):
     word_id: int
     sentence: str
@@ -265,7 +292,7 @@ def export_csv(what: str):
 
 
 # ---------------------------------------------------------------- speech
-SOURCES = {"words", "topic", "roleplay", "free", "reading", "mictest", "twister"}
+SOURCES = {"words", "topic", "roleplay", "free", "reading", "mictest", "twister", "pron"}
 
 
 def _save_recording(data: bytes, source: str, text: str) -> str:

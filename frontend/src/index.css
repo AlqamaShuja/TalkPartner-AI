@@ -80,3 +80,11 @@ mark.diff-new { background: #d3f9d8; color: #2b8a3e; font-weight: 600; padding: 
 .wb-row + .wb-row { border-top: 1px solid #eef0f5; }
 .wb-sentences { margin: 6px 0 4px 34px; padding: 8px 12px; background: #f6f8ff; border-radius: 8px; }
 .wb-sentences ol { margin: 0 0 4px; padding-left: 20px; line-height: 1.7; }
+
+/* pronunciation */
+.pron-pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 10px; }
+.pron-pair { padding: 6px 8px; background: #f6f8ff; border-radius: 8px; }
+.pron-option { min-width: 150px; }
+.pron-option.right { border-color: #389e0d; color: #389e0d; background: #f6ffed; }
+.pron-option.wrong { border-color: #cf1322; color: #cf1322; background: #fff1f0; }
+.pron-target { color: #3b5bdb; border-bottom: 3px solid #3b5bdb; }

@@ -1,0 +1,733 @@
+{
+ "units": [
+  {
+   "id": "v-w",
+   "title": "V vs W",
+   "kind": "pairs",
+   "a": "V",
+   "b": "W",
+   "how": "V: upar ke daant neeche wale hont par halka sa rakhein aur awaaz nikalein – hont mein gudgudi si ho. W: hont gol kar ke aage karein (jaise 'oo'), daant hont ko bilkul na chhuen. Urdu ka 'و' dono ke beech hai, is liye dono ek jaise lagte hain.",
+   "pairs": [
+    {
+     "a": "vest",
+     "b": "west",
+     "speak": true
+    },
+    {
+     "a": "vine",
+     "b": "wine",
+     "speak": true
+    },
+    {
+     "a": "vet",
+     "b": "wet",
+     "speak": true
+    },
+    {
+     "a": "verse",
+     "b": "worse",
+     "speak": true
+    },
+    {
+     "a": "vary",
+     "b": "wary",
+     "speak": false
+    },
+    {
+     "a": "veal",
+     "b": "wheel",
+     "speak": true
+    },
+    {
+     "a": "viper",
+     "b": "wiper",
+     "speak": true
+    },
+    {
+     "a": "vow",
+     "b": "wow",
+     "speak": true
+    }
+   ],
+   "sentences": [
+    "Very well, we will visit the village.",
+    "I want a vest, not a west wind.",
+    "Wine is made from a vine."
+   ]
+  },
+  {
+   "id": "th-t",
+   "title": "TH vs T",
+   "kind": "pairs",
+   "a": "TH",
+   "b": "T",
+   "how": "TH (thin): zaban ki nok upar aur neeche ke daanton ke beech halki si bahar nikaalein aur hawa phoonkein – awaaz nahi, sirf hawa. T (tin): zaban daanton ke peeche upar lagti hai. Urdu wala 'ت' ya 'ٹھ' TH nahi hai.",
+   "pairs": [
+    {
+     "a": "thin",
+     "b": "tin",
+     "speak": true
+    },
+    {
+     "a": "three",
+     "b": "tree",
+     "speak": true
+    },
+    {
+     "a": "thank",
+     "b": "tank",
+     "speak": true
+    },
+    {
+     "a": "thick",
+     "b": "tick",
+     "speak": false
+    },
+    {
+     "a": "path",
+     "b": "pat",
+     "speak": true
+    },
+    {
+     "a": "both",
+     "b": "boat",
+     "speak": true
+    },
+    {
+     "a": "thought",
+     "b": "taught",
+     "speak": true
+    },
+    {
+     "a": "tenth",
+     "b": "tent",
+     "speak": true
+    }
+   ],
+   "sentences": [
+    "Thank you for the three thick books.",
+    "I think both of them are thirty."
+   ]
+  },
+  {
+   "id": "th-d",
+   "title": "TH vs D",
+   "kind": "pairs",
+   "a": "TH",
+   "b": "D",
+   "how": "TH (they): zaban daanton ke beech, lekin is dafa gale se awaaz bhi – zaban par halki thar-thar mehsoos ho. D (day): zaban daanton ke peeche upar lagti hai. 'the, this, that, they, there' sab mein yahi TH hai.",
+   "pairs": [
+    {
+     "a": "they",
+     "b": "day",
+     "speak": true
+    },
+    {
+     "a": "then",
+     "b": "den",
+     "speak": true
+    },
+    {
+     "a": "those",
+     "b": "doze",
+     "speak": false
+    },
+    {
+     "a": "though",
+     "b": "dough",
+     "speak": true
+    },
+    {
+     "a": "there",
+     "b": "dare",
+     "speak": true
+    },
+    {
+     "a": "breathe",
+     "b": "breed",
+     "speak": true
+    },
+    {
+     "a": "lather",
+     "b": "ladder",
+     "speak": true
+    },
+    {
+     "a": "worthy",
+     "b": "wordy",
+     "speak": true
+    }
+   ],
+   "sentences": [
+    "This is the thing they want.",
+    "Their brother is there with them."
+   ]
+  },
+  {
+   "id": "i-ee",
+   "title": "ship vs sheep",
+   "kind": "pairs",
+   "a": "short i",
+   "b": "long ee",
+   "how": "Short i (ship): chhoti, dheeli awaaz, munh thoda khula, jaldi khatam. Long ee (sheep): lambi awaaz, hont muskurahat ki tarah phaile hue. Inko ek jaisa bolne se 'live' aur 'leave' ka matlab badal jata hai.",
+   "pairs": [
+    {
+     "a": "ship",
+     "b": "sheep",
+     "speak": true
+    },
+    {
+     "a": "sit",
+     "b": "seat",
+     "speak": true
+    },
+    {
+     "a": "live",
+     "b": "leave",
+     "speak": true
+    },
+    {
+     "a": "fill",
+     "b": "feel",
+     "speak": true
+    },
+    {
+     "a": "hit",
+     "b": "heat",
+     "speak": true
+    },
+    {
+     "a": "bin",
+     "b": "bean",
+     "speak": false
+    },
+    {
+     "a": "chip",
+     "b": "cheap",
+     "speak": true
+    },
+    {
+     "a": "fit",
+     "b": "feet",
+     "speak": true
+    },
+    {
+     "a": "slip",
+     "b": "sleep",
+     "speak": true
+    },
+    {
+     "a": "will",
+     "b": "wheel",
+     "speak": true
+    }
+   ],
+   "sentences": [
+    "Please sit in this seat.",
+    "I will leave, but I live here."
+   ]
+  },
+  {
+   "id": "p-f",
+   "title": "P vs F",
+   "kind": "pairs",
+   "a": "P",
+   "b": "F",
+   "how": "P: dono hont band kar ke hawa rokein aur jhatke se kholein – 'pa' (Urdu 'پ'). F: upar ke daant neeche wale hont par, aur hawa lagaataar nikle – hont band nahi hote. 'ف' ko 'پھ' mat banayein.",
+   "pairs": [
+    {
+     "a": "pan",
+     "b": "fan",
+     "speak": true
+    },
+    {
+     "a": "pine",
+     "b": "fine",
+     "speak": true
+    },
+    {
+     "a": "pool",
+     "b": "fool",
+     "speak": true
+    },
+    {
+     "a": "pour",
+     "b": "four",
+     "speak": false
+    },
+    {
+     "a": "pace",
+     "b": "face",
+     "speak": true
+    },
+    {
+     "a": "copy",
+     "b": "coffee",
+     "speak": true
+    },
+    {
+     "a": "pork",
+     "b": "fork",
+     "speak": true
+    },
+    {
+     "a": "pull",
+     "b": "full",
+     "speak": true
+    }
+   ],
+   "sentences": [
+    "Four friends found a fine fan.",
+    "Please pour the coffee."
+   ]
+  },
+  {
+   "id": "s-z",
+   "title": "S vs Z",
+   "kind": "pairs",
+   "a": "S",
+   "b": "Z",
+   "how": "S: saanp jaisi 'sss' – sirf hawa. Z: wahi jagah, lekin gale se awaaz bhi – makkhi jaisi 'zzz'. Gale par haath rakhein: Z par thar-thar hoti hai. Bahut se English words mein 's' likha hota hai lekin 'z' bola jata hai: is, was, has, rise, plays.",
+   "pairs": [
+    {
+     "a": "sip",
+     "b": "zip",
+     "speak": true
+    },
+    {
+     "a": "sue",
+     "b": "zoo",
+     "speak": true
+    },
+    {
+     "a": "rice",
+     "b": "rise",
+     "speak": true
+    },
+    {
+     "a": "bus",
+     "b": "buzz",
+     "speak": true
+    },
+    {
+     "a": "price",
+     "b": "prize",
+     "speak": true
+    },
+    {
+     "a": "place",
+     "b": "plays",
+     "speak": true
+    },
+    {
+     "a": "peace",
+     "b": "peas",
+     "speak": false
+    },
+    {
+     "a": "ice",
+     "b": "eyes",
+     "speak": true
+    }
+   ],
+   "sentences": [
+    "The prize is a nice price.",
+    "He plays in this place."
+   ]
+  },
+  {
+   "id": "e-a",
+   "title": "pen vs pan",
+   "kind": "pairs",
+   "a": "e",
+   "b": "a",
+   "how": "e (pen): munh thoda khula, zaban beech mein. a (pan): munh zyada khula aur jabra neeche – jaise 'aaah' aur 'e' ke beech. Urdu mein ye farq nahi, is liye 'man' aur 'men' ek jaise lagte hain.",
+   "pairs": [
+    {
+     "a": "pen",
+     "b": "pan",
+     "speak": true
+    },
+    {
+     "a": "bed",
+     "b": "bad",
+     "speak": false
+    },
+    {
+     "a": "men",
+     "b": "man",
+     "speak": true
+    },
+    {
+     "a": "said",
+     "b": "sad",
+     "speak": true
+    },
+    {
+     "a": "set",
+     "b": "sat",
+     "speak": true
+    },
+    {
+     "a": "end",
+     "b": "and",
+     "speak": true
+    },
+    {
+     "a": "beg",
+     "b": "bag",
+     "speak": false
+    },
+    {
+     "a": "met",
+     "b": "mat",
+     "speak": false
+    }
+   ],
+   "sentences": [
+    "The man has a bad pen.",
+    "Many men sat on the bed."
+   ]
+  },
+  {
+   "id": "u-oo",
+   "title": "full vs fool",
+   "kind": "pairs",
+   "a": "short u",
+   "b": "long oo",
+   "how": "Short u (full): chhoti, dheeli awaaz, hont thode gol. Long oo (fool): lambi awaaz, hont zyada gol aur aage. 'book, look, good, could' sab mein chhoti wali hai.",
+   "pairs": [
+    {
+     "a": "full",
+     "b": "fool",
+     "speak": true
+    },
+    {
+     "a": "pull",
+     "b": "pool",
+     "speak": true
+    },
+    {
+     "a": "look",
+     "b": "Luke",
+     "speak": true
+    },
+    {
+     "a": "soot",
+     "b": "suit",
+     "speak": true
+    },
+    {
+     "a": "could",
+     "b": "cooed",
+     "speak": true
+    },
+    {
+     "a": "wood",
+     "b": "wooed",
+     "speak": false
+    }
+   ],
+   "sentences": [
+    "Look, the pool is full.",
+    "Could you pull the good book?"
+   ]
+  },
+  {
+   "id": "s-cluster",
+   "title": "school, not ischool",
+   "kind": "words",
+   "how": "Urdu mein lafz 'س' + doosre consonant se shuru nahi hota, is liye 'school' ko 'iskool' bol dete hain. Seedha 'sss' se shuru karein – pehle koi 'i' ya 'a' nahi. Tareeqa: pehle 'sss' lamba bolein, phir 'kool' jod dein: sss-kool → school.",
+   "words": [
+    {
+     "word": "school",
+     "say": "skool",
+     "speak": true
+    },
+    {
+     "word": "street",
+     "say": "street",
+     "speak": true
+    },
+    {
+     "word": "speak",
+     "say": "speek",
+     "speak": true
+    },
+    {
+     "word": "study",
+     "say": "STUH-dee",
+     "speak": true
+    },
+    {
+     "word": "small",
+     "say": "smawl",
+     "speak": true
+    },
+    {
+     "word": "station",
+     "say": "STAY-shun",
+     "speak": true
+    },
+    {
+     "word": "spoon",
+     "say": "spoon",
+     "speak": true
+    },
+    {
+     "word": "stop",
+     "say": "stop",
+     "speak": true
+    },
+    {
+     "word": "snake",
+     "say": "snayk",
+     "speak": true
+    },
+    {
+     "word": "spring",
+     "say": "spring",
+     "speak": true
+    },
+    {
+     "word": "student",
+     "say": "STOO-dunt",
+     "speak": true
+    },
+    {
+     "word": "sky",
+     "say": "skai",
+     "speak": true
+    }
+   ],
+   "sentences": [
+    "The student speaks at school.",
+    "Stop at the small station."
+   ]
+  },
+  {
+   "id": "ed",
+   "title": "-ed: t, d or id",
+   "kind": "ed",
+   "how": "Past tense ka -ed teen tarah bolte hain. (1) /t/ – jab aakhri awaaz sirf hawa ho (p, k, f, s, sh, ch): worked = workt, stopped = stopt. (2) /d/ – baqi sab awazon ke baad: played = playd, called = calld. (3) /id/ – sirf jab word t ya d par khatam ho: wanted = WAN-tid, needed = NEE-did. 'worked' ko 'work-ed' bolna aam galti hai.",
+   "words": [
+    {
+     "word": "worked",
+     "sound": "t",
+     "speak": true
+    },
+    {
+     "word": "stopped",
+     "sound": "t",
+     "speak": true
+    },
+    {
+     "word": "watched",
+     "sound": "t",
+     "speak": true
+    },
+    {
+     "word": "laughed",
+     "sound": "t",
+     "speak": true
+    },
+    {
+     "word": "helped",
+     "sound": "t",
+     "speak": true
+    },
+    {
+     "word": "washed",
+     "sound": "t",
+     "speak": true
+    },
+    {
+     "word": "kissed",
+     "sound": "t",
+     "speak": true
+    },
+    {
+     "word": "played",
+     "sound": "d",
+     "speak": true
+    },
+    {
+     "word": "called",
+     "sound": "d",
+     "speak": true
+    },
+    {
+     "word": "lived",
+     "sound": "d",
+     "speak": true
+    },
+    {
+     "word": "opened",
+     "sound": "d",
+     "speak": true
+    },
+    {
+     "word": "cleaned",
+     "sound": "d",
+     "speak": true
+    },
+    {
+     "word": "cried",
+     "sound": "d",
+     "speak": true
+    },
+    {
+     "word": "used",
+     "sound": "d",
+     "speak": true
+    },
+    {
+     "word": "wanted",
+     "sound": "id",
+     "speak": true
+    },
+    {
+     "word": "needed",
+     "sound": "id",
+     "speak": true
+    },
+    {
+     "word": "started",
+     "sound": "id",
+     "speak": true
+    },
+    {
+     "word": "decided",
+     "sound": "id",
+     "speak": true
+    },
+    {
+     "word": "visited",
+     "sound": "id",
+     "speak": true
+    },
+    {
+     "word": "ended",
+     "sound": "id",
+     "speak": true
+    }
+   ],
+   "sentences": [
+    "I worked, played and then rested.",
+    "She wanted to stop, so she stopped."
+   ]
+  },
+  {
+   "id": "tricky",
+   "title": "Tricky words",
+   "kind": "words",
+   "how": "Ye words jaise likhe hote hain waise nahi bole jate – kuch harf khamosh hote hain ya kat jate hain. Spelling se nahi, sun kar yaad karein: pehle 🔊 suniye, phir chhoti likhi hui awaaz dekh kar boliye.",
+   "words": [
+    {
+     "word": "vegetable",
+     "say": "VEJ-tuh-bul",
+     "speak": true
+    },
+    {
+     "word": "comfortable",
+     "say": "KUMF-ter-bul",
+     "speak": true
+    },
+    {
+     "word": "Wednesday",
+     "say": "WENZ-day",
+     "speak": true
+    },
+    {
+     "word": "island",
+     "say": "EYE-lund",
+     "speak": true
+    },
+    {
+     "word": "receipt",
+     "say": "ri-SEET",
+     "speak": true
+    },
+    {
+     "word": "clothes",
+     "say": "klohz",
+     "speak": true
+    },
+    {
+     "word": "recipe",
+     "say": "RES-uh-pee",
+     "speak": true
+    },
+    {
+     "word": "salmon",
+     "say": "SAM-un",
+     "speak": true
+    },
+    {
+     "word": "debt",
+     "say": "det",
+     "speak": true
+    },
+    {
+     "word": "doubt",
+     "say": "dowt",
+     "speak": true
+    },
+    {
+     "word": "walk",
+     "say": "wawk",
+     "speak": true
+    },
+    {
+     "word": "listen",
+     "say": "LIS-un",
+     "speak": true
+    },
+    {
+     "word": "often",
+     "say": "OF-un",
+     "speak": true
+    },
+    {
+     "word": "chef",
+     "say": "shef",
+     "speak": true
+    },
+    {
+     "word": "knife",
+     "say": "naif",
+     "speak": true
+    },
+    {
+     "word": "honest",
+     "say": "ON-ist",
+     "speak": true
+    },
+    {
+     "word": "hour",
+     "say": "OW-er",
+     "speak": false
+    },
+    {
+     "word": "interesting",
+     "say": "IN-tres-ting",
+     "speak": true
+    },
+    {
+     "word": "chocolate",
+     "say": "CHOK-lit",
+     "speak": true
+    },
+    {
+     "word": "February",
+     "say": "FEB-roo-air-ee",
+     "speak": true
+    }
+   ],
+   "sentences": [
+    "I often walk to the island on Wednesday.",
+    "Listen, this vegetable recipe is interesting."
+   ]
+  }
+ ]
+}

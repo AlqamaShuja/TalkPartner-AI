@@ -66,6 +66,12 @@ CREATE TABLE IF NOT EXISTS twister_attempts (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+-- pronunciation practice: kind = quiz (listen & choose) or say (spoken word check)
+CREATE TABLE IF NOT EXISTS pron_attempts (
+    id INTEGER PRIMARY KEY, day TEXT, unit TEXT, kind TEXT, word TEXT, ok INTEGER, score INTEGER, total INTEGER,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
 -- example sentences per word for the Word Bank, made by the AI once and kept
 CREATE TABLE IF NOT EXISTS word_examples (word_id INTEGER PRIMARY KEY, data TEXT);
 
