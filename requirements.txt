@@ -6,3 +6,6 @@ numpy
 soundfile
 faster-whisper
 kokoro-onnx
+# GPU speech recognition (NVIDIA): ~10x faster; the app falls back to the CPU without them
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*
