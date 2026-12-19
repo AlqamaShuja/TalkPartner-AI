@@ -451,6 +451,16 @@ def twisters() -> list[dict]:
     return items
 
 
+def _repeat_unit(words: list[str]) -> int:
+    """Length of the part that the twister repeats (the whole text if it doesn't repeat)."""
+    for times in range(len(words), 1, -1):
+        if len(words) % times == 0:
+            n = len(words) // times
+            if all(words[i * n:(i + 1) * n] == words[:n] for i in range(times)):
+                return n
+    return len(words)
+
+
 def check_twister(twister_id: str, step: int, spoken: str) -> dict:
     t = next((x for x in db.read_csv("twisters.csv") if x["id"] == twister_id), None)
     if not t or step not in (0, 1, 2):
@@ -458,11 +468,15 @@ def check_twister(twister_id: str, step: int, spoken: str) -> dict:
     tokens = t["text"].split()
     want = [(_sounds(x) or [""])[0] for x in tokens]
     heard = _join_split(_sounds(spoken), set(want))
-    ok = [False] * len(tokens)
-    for b in difflib.SequenceMatcher(a=want, b=heard, autojunk=False).get_matching_blocks():
+    # "Red lorry, yellow lorry. Red lorry, yellow lorry.": saying it once is fine - check only as many repeats as said
+    unit = _repeat_unit(want)
+    times = max(1, min(len(want) // unit, round(len(heard) / unit)))
+    checked = unit * times
+    ok: list[bool | None] = [False] * checked + [None] * (len(tokens) - checked)
+    for b in difflib.SequenceMatcher(a=want[:checked], b=heard, autojunk=False).get_matching_blocks():
         for i in range(b.a, b.a + b.size):
             ok[i] = True
-    accuracy = round(100 * sum(ok) / len(ok))
+    accuracy = round(100 * sum(o is True for o in ok) / checked)
     db.execute("INSERT INTO twister_attempts(day, twister_id, step, accuracy) VALUES (?, ?, ?, ?)",
                (db.today(), twister_id, step, accuracy))
     return {"accuracy": accuracy, "passed": accuracy >= int(t.get("pass") or TWISTER_PASS),
