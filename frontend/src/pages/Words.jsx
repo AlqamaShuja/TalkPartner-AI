@@ -235,12 +235,6 @@ export default function Words({ today, todayLoading, refresh, go, settings }) {
       <div style={{ marginTop: 20 }}>
         {all.length === 0 && <Empty description="Is din ke liye koi word nahi mila" />}
         {today.new_words.map((w) => <WordCard key={w.id} w={w} mode={mode} onDone={() => markDone(w)} />)}
-        {today.review_words.length > 0 && (
-          <>
-            <Typography.Title level={4} style={{ marginTop: 28 }}>Review – pichle din ke words</Typography.Title>
-            {today.review_words.map((w) => <WordCard key={w.id} w={w} mode={mode} review onDone={() => markDone(w)} />)}
-          </>
-        )}
       </div>
 
       <Flex justify="end" gap={8}>

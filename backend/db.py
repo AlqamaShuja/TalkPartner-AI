@@ -66,6 +66,9 @@ CREATE TABLE IF NOT EXISTS twister_attempts (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+-- example sentences per word for the Word Bank, made by the AI once and kept
+CREATE TABLE IF NOT EXISTS word_examples (word_id INTEGER PRIMARY KEY, data TEXT);
+
 -- AI topic/roleplay suggestions, cached per day
 CREATE TABLE IF NOT EXISTS suggestions (day TEXT, kind TEXT, data TEXT, PRIMARY KEY (day, kind));
 """

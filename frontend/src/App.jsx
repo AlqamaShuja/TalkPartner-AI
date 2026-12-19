@@ -1,5 +1,6 @@
 import {
   BarChartOutlined, BookOutlined, CommentOutlined, CoffeeOutlined, DashboardOutlined, FireOutlined, HomeOutlined,
+  ProfileOutlined,
   SoundOutlined,
   ReadOutlined, SettingOutlined, StarOutlined, TrophyOutlined, WechatOutlined,
 } from '@ant-design/icons'
@@ -17,6 +18,7 @@ import ProgressPage from './pages/Progress'
 import Reading from './pages/Reading'
 import Settings from './pages/Settings'
 import Twisters from './pages/Twisters'
+import WordBank from './pages/WordBank'
 import Words from './pages/Words'
 
 const { Sider, Header, Content } = Layout
@@ -42,6 +44,7 @@ const MENU = [
   { key: 'feedback', icon: <TrophyOutlined />, label: '5. Feedback' },
   { type: 'divider' },
   { key: 'free', icon: <WechatOutlined />, label: 'Free Talk' },
+  { key: 'wordbank', icon: <ProfileOutlined />, label: 'Word Bank' },
   { key: 'twisters', icon: <SoundOutlined />, label: 'Tongue Twisters' },
   { key: 'progress', icon: <BarChartOutlined />, label: 'My Progress' },
   { key: 'settings', icon: <SettingOutlined />, label: 'Settings' },
@@ -133,6 +136,7 @@ export default function App() {
     roleplay: <Conversation key={`roleplay-${lessonKey}-${lesson.today?.roleplay?.id}`} mode="roleplay" {...lesson} />,
     free: <Conversation key="free" mode="free" {...common} />,
     twisters: <Twisters />,
+    wordbank: <WordBank />,
     feedback: <Feedback {...common} />,
     progress: <ProgressPage stats={stats.data} reload={stats.reload} />,
     settings: <Settings settings={s} onSaved={refresh} />,

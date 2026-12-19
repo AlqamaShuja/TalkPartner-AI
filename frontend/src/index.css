@@ -74,3 +74,9 @@ mark.diff-new { background: #d3f9d8; color: #2b8a3e; font-weight: 600; padding: 
 
 .twister-text { font-size: 22px; line-height: 1.6; font-weight: 600; margin: 8px 0 4px; }
 .twister-text .rw { cursor: default; }
+
+/* word bank */
+.wb-row { padding: 8px 4px; }
+.wb-row + .wb-row { border-top: 1px solid #eef0f5; }
+.wb-sentences { margin: 6px 0 4px 34px; padding: 8px 12px; background: #f6f8ff; border-radius: 8px; }
+.wb-sentences ol { margin: 0 0 4px; padding-left: 20px; line-height: 1.7; }

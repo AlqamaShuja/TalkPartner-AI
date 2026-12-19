@@ -35,6 +35,7 @@ export const api = {
   saveSettings: (s) => request('/api/settings', { method: 'POST', body: s }),
   stats: () => request('/api/stats'),
   myWords: () => request('/api/my-words'),
+  wordExamples: (id, n) => request(`/api/words/${id}/examples?n=${n}`),
   upgradeWord: (word, sentence) => request('/api/words/upgrade', { method: 'POST', body: { word, sentence } }),
   today: () => request('/api/today'),
   resetToday: () => request('/api/today/reset', { method: 'POST' }),

@@ -276,9 +276,7 @@ def _lesson_steps(plan: dict) -> dict:
         "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1", (day,))}
     said = {r["mode"]: r["n"] for r in db.rows(
         "SELECT mode, COUNT(*) n FROM messages WHERE COALESCE(plan_day, day) = ? AND role = 'user' GROUP BY mode", (day,))}
-    ids = list(plan["new_word_ids"])
-    if day == db.today():
-        ids += plan["review_word_ids"]  # old reviews are not owed: due words come back by themselves
+    ids = list(plan["new_word_ids"])  # repeating old words happens in the Word Bank, not here
     steps = {"words": {"done": sum(i in correct for i in ids), "total": len(ids)},
              "reading": {"done": min(said.get("reading", 0), 1), "total": 1}}
     for mode in ("topic", "roleplay"):
@@ -330,7 +328,7 @@ async def today_view(day: str | None = None) -> dict:
     done_ids = {r["word_id"] for r in db.rows(
         "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1", (t,))}
     new = _words_by_ids(plan["new_word_ids"])
-    review = [] if past else _words_by_ids(plan["review_word_ids"])
+    review = []  # old words are repeated in the Word Bank, the lesson only has the day's new words
     for w in new + review:
         w["done_today"] = w["id"] in done_ids
     if past:
@@ -936,7 +934,7 @@ def _drop_urdu_script(fb: dict):
 
 
 def my_words(status: str = "all") -> list[dict]:
-    """Every word the learner has practised, newest first - for revision."""
+    """Every word met so far (each day's new words are added when the day's lesson is made), newest first."""
     rows = db.rows(
         "SELECT w.id, w.word, w.level, w.pos, w.pronunciation, w.meaning_en, w.example, "
         "p.first_seen, p.last_seen, p.times_correct, p.times_wrong, p.box, p.next_review "
@@ -952,6 +950,73 @@ def my_words(status: str = "all") -> list[dict]:
     for r in rows:
         r["my_sentence"] = last.get(r["id"], "")
     return rows
+
+
+EXAMPLE_COUNTS = (3, 5, 10)
+
+
+async def word_examples(word_id: int, n: int) -> list[str]:
+    """n everyday sentences using one word, made once by the AI and kept, so repeating is instant."""
+    w = db.one("SELECT * FROM words WHERE id = ?", (word_id,))
+    if not w:
+        raise ValueError("Unknown word")
+    n = max(1, min(10, n))
+    have = db.get_json("SELECT data FROM word_examples WHERE word_id = ?", (word_id,)) or []
+    rounds = 2 if have else 4  # asked before and still short: one more try, not a long wait every time
+    if not have and w["example"]:
+        have = [w["example"]]
+    seen = {_norm_text(x) for x in have}
+    level = db.get_settings()["level"]
+    for _ in range(rounds):
+        if len(have) >= n:
+            break
+        want = min(14, max(5, 2 * (n - len(have))))  # about half fail the strict checks below
+        try:
+            # the bigger model: learners copy these sentences, so they must be correct English
+            res = await llm.chat([{"role": "user", "content": prompts.word_examples(
+                w["word"], w["pos"], w["meaning_en"], level, want, have)}],
+                schema={"type": "object", "properties": {"sentences": {"type": "array", "items": {"type": "string"},
+                                                                       "minItems": want, "maxItems": want}},
+                        "required": ["sentences"]}, temperature=0.8, num_predict=120 + 40 * want,
+                model=config.EXAMPLES_MODEL)
+        except llm.LLMError as e:
+            if "invalid JSON" not in str(e):
+                raise
+            continue
+        fresh = []
+        for x in res.get("sentences") or []:
+            x = " ".join((x or "").split()).strip("\"' ")
+            key = _norm_text(x)
+            if (4 <= len(key.split()) <= 25 and key not in seen and _uses_word(w["word"], x)
+                    and not _URDU_SCRIPT.search(x)):
+                seen.add(key)
+                fresh.append(x)
+        have += await _correct_only(fresh)
+    db.execute("INSERT OR REPLACE INTO word_examples(word_id, data) VALUES (?, ?)", (word_id, json.dumps(have)))
+    return have[:n]
+
+
+async def _correct_only(sentences: list[str]) -> list[str]:
+    """Keep the sentences that both models call correct English: each one alone lets some mistakes through."""
+    schema = {"type": "object", "properties": {"checks": {"type": "array", "items": {"type": "object", "properties": {
+        "n": {"type": "integer"}, "correct": {"type": "boolean"}}, "required": ["n", "correct"]}}}, "required": ["checks"]}
+    for model in (config.LLM_MODEL, config.EXAMPLES_MODEL):
+        if not sentences:
+            break
+        try:
+            r = await llm.chat([{"role": "user", "content": prompts.check_examples(sentences)}], schema=schema,
+                               temperature=0, num_predict=30 + 25 * len(sentences), model=model)
+        except llm.LLMError as e:
+            if "invalid JSON" not in str(e):
+                raise
+            return []  # unchecked sentences are not shown
+        ok = {c.get("n") for c in r.get("checks") or [] if c.get("correct") is True}
+        sentences = [s for i, s in enumerate(sentences) if i + 1 in ok]
+    return sentences
+
+
+def _norm_text(text: str) -> str:
+    return " ".join(_norm_words(text))
 
 
 def _maybe_level_up(level: str) -> str | None:

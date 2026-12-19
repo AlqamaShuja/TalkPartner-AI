@@ -108,6 +108,11 @@ def my_words():
     return lessons.my_words()
 
 
+@app.get("/api/words/{word_id}/examples")
+async def word_examples(word_id: int, n: int = 5):
+    return await lessons.word_examples(word_id, n)
+
+
 @app.get("/api/stats")
 def stats():
     return lessons.stats()

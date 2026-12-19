@@ -14,6 +14,8 @@ OLLAMA_URL = os.getenv("TP_OLLAMA_URL", "http://127.0.0.1:11434")
 LLM_MODEL = os.getenv("TP_LLM_MODEL", "qwen2.5:3b")
 # richer "say it like a pro" rewrites need the bigger model (only used there)
 UPGRADE_MODEL = os.getenv("TP_UPGRADE_MODEL", "qwen2.5:7b")
+# example sentences in the Word Bank are made once per word and kept: worth the slower, more correct model
+EXAMPLES_MODEL = os.getenv("TP_EXAMPLES_MODEL", "qwen2.5:7b")
 LLM_CTX = int(os.getenv("TP_LLM_CTX", "3072"))  # context window; smaller = less GPU memory
 
 # --- Speech to text (faster-whisper) ---

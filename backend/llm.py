@@ -52,7 +52,8 @@ async def chat(messages, schema=None, temperature=0.7, num_predict=600, model=No
         "model": model or config.LLM_MODEL,
         "messages": messages,
         "stream": False,
-        "keep_alive": "5m" if background else config.LLM_KEEP_ALIVE,  # the big helper model must not stay in the way
+        # only the chat model stays loaded; the bigger helper model must not keep the GPU busy
+        "keep_alive": config.LLM_KEEP_ALIVE if (model or config.LLM_MODEL) == config.LLM_MODEL and not background else "5m",
         "options": {"temperature": temperature, "num_predict": num_predict, "num_ctx": config.LLM_CTX},
     }
     if schema:

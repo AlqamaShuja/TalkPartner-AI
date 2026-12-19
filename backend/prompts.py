@@ -199,6 +199,27 @@ def upgrade_sentence(word: str, sentence: str) -> str:
     )
 
 
+def word_examples(word: str, pos: str, meaning: str, level: str, n: int, have: list[str]) -> str:
+    return (
+        f"Write {n} different example sentences in natural, everyday spoken English using \"{word}\" "
+        f"({pos}: {meaning}) for a CEFR {level} learner. Each sentence: 6 to 16 words, uses \"{word}\" "
+        "(any form, e.g. a different tense) with this meaning, and shows a different real-life situation: "
+        "home, work, friends, family, shopping, travel, study, feelings. Mix statements, questions and "
+        "negatives, and past, present and future. Every sentence must be perfectly correct, natural English "
+        "(right tense with time words, right meaning of the word, and the word's normal grammar - e.g. 'afford' "
+        "comes with can/could: 'We can't afford it', never 'We afford it') - a teacher would happily use it. "
+        "Simple words around the target word. English only."
+        + (" Do not repeat these: " + " | ".join(have[:12]) if have else "")
+    )
+
+
+def check_examples(sentences: list[str]) -> str:
+    return ("You are a strict English teacher checking example sentences for learners. For each numbered sentence "
+            "decide if a careful native speaker would say it exactly like this: correct grammar, the word's normal "
+            "usage (e.g. 'afford' needs can/could/be able to), correct tense with time words, natural word choice. "
+            "If you have any doubt, mark it false.\n" + "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sentences)))
+
+
 def new_words(level: str, count: int, avoid: list[str]) -> str:
     return (
         f"Give {count} useful English words for a CEFR {level} learner whose native language is Urdu. "
