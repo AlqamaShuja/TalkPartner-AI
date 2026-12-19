@@ -1,0 +1,68 @@
+async function request(path, { method = 'GET', body, form, timeout = 200000 } = {}) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeout)
+  const opts = { method, signal: ctrl.signal }
+  if (form) {
+    opts.body = form
+  } else if (body !== undefined) {
+    opts.headers = { 'Content-Type': 'application/json' }
+    opts.body = JSON.stringify(body)
+  }
+  let res
+  try {
+    res = await fetch(path, opts)
+  } catch (e) {
+    if (e.name === 'AbortError') throw new Error('Server ne waqt par jawab nahi diya. Aapka text mehfooz hai – Retry dabayen.')
+    throw new Error('Server se connection nahi hua. Kya app (start.bat) chal rahi hai? Retry dabayen.')
+  } finally {
+    clearTimeout(timer)
+  }
+  if (!res.ok) {
+    let detail = `${res.status} ${res.statusText}`
+    try {
+      const j = await res.json()
+      if (j.detail) detail = typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)
+    } catch { /* not json */ }
+    throw new Error(detail)
+  }
+  const type = res.headers.get('content-type') || ''
+  return type.includes('application/json') ? res.json() : res
+}
+
+export const api = {
+  status: () => request('/api/status'),
+  settings: () => request('/api/settings'),
+  saveSettings: (s) => request('/api/settings', { method: 'POST', body: s }),
+  stats: () => request('/api/stats'),
+  myWords: () => request('/api/my-words'),
+  upgradeWord: (word, sentence) => request('/api/words/upgrade', { method: 'POST', body: { word, sentence } }),
+  today: () => request('/api/today'),
+  resetToday: () => request('/api/today/reset', { method: 'POST' }),
+  twisters: () => request('/api/twisters'),
+  checkTwister: (id, step, spoken) => request('/api/twisters/check', { method: 'POST', body: { id, step, spoken } }),
+  dashboard: (days) => request(`/api/dashboard?days=${days}`),
+  lesson: (day) => request(`/api/lesson/${day}`),
+  reading: (day) => request(`/api/reading${day ? `?day=${day}` : ''}`),
+  newReading: (day) => request(`/api/reading/new${day ? `?day=${day}` : ''}`, { method: 'POST' }),
+  checkReading: (text, spoken, plan_day) => request('/api/reading/check', { method: 'POST', body: { text, spoken, plan_day } }),
+  checkWord: (word_id, sentence) => request('/api/words/check', { method: 'POST', body: { word_id, sentence } }),
+  define: (word, context = '') => request('/api/define', { method: 'POST', body: { word, context } }),
+  chat: (mode, context_id, history, text, plan_day) =>
+    request('/api/chat', { method: 'POST', body: { mode, context_id, history, text, plan_day } }),
+  suggestions: (kind, refresh = false) => request(`/api/suggestions/${kind}${refresh ? '?refresh=true' : ''}`),
+  pick: (kind, payload) => request(`/api/pick/${kind}`, { method: 'POST', body: payload }),
+  finish: () => request('/api/session/finish', { method: 'POST' }),
+  stt: (blob, hint = '', source = '') => {
+    const form = new FormData()
+    form.append('audio', blob, 'speech.webm')
+    if (hint) form.append('hint', hint)
+    if (source) form.append('source', source)
+    return request('/api/stt', { method: 'POST', form })
+  },
+  deleteRecording: (url) =>
+    url?.startsWith('/api/recordings/') ? request(url, { method: 'DELETE' }).catch(() => {}) : Promise.resolve(),
+  tts: async (text, opts = {}) => {
+    const res = await request('/api/tts', { method: 'POST', body: { text, ...opts } })
+    return res.blob()
+  },
+}
