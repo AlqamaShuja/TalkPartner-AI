@@ -1,0 +1,926 @@
+"""Lesson logic: daily plan, word practice, conversation, reading check, end-of-day feedback."""
+import asyncio
+import difflib
+import json
+import random
+import re
+from datetime import date, timedelta
+
+from . import config, db, llm, prompts
+from .speech import VOICES
+
+REVIEW_INTERVALS = [1, 2, 4, 7, 15, 30]  # days until next review, by box
+
+
+def persona_name(voice: str) -> str:
+    return "Sara" if voice == "af_heart" else VOICES.get(voice, "Sara (x)").split(" ")[0]
+
+
+# ------------------------------------------------------------------ daily plan
+def _recent_plan_ids(key: str, days: int = 45) -> list:
+    since = (date.today() - timedelta(days=days)).isoformat()
+    ids = []
+    for r in db.rows("SELECT data FROM daily_plan WHERE day >= ? AND day < ?", (since, db.today())):
+        v = json.loads(r["data"]).get(key)
+        if v:
+            ids.append(v)
+    return ids
+
+
+def _pick(table: str, key: str, level: str) -> tuple[dict | None, bool]:
+    """Pick an item not used in the last 45 days. Returns (item, is_fresh)."""
+    used = _recent_plan_ids(key)
+    lvl_idx = config.LEVELS.index(level)
+    # Prefer the learner's level, then one below, then one above.
+    for lv in [level] + config.LEVELS[max(0, lvl_idx - 1):lvl_idx] + config.LEVELS[lvl_idx + 1:lvl_idx + 2]:
+        items = db.rows(f"SELECT * FROM {table} WHERE level = ?", (lv,))
+        fresh = [i for i in items if i["id"] not in used]
+        if fresh:
+            return random.choice(fresh), True
+    items = db.rows(f"SELECT * FROM {table}")
+    return (random.choice(items) if items else None), False
+
+
+# ------------------------------------------------------------------ AI topics & roleplays
+KINDS = {
+    "topic": {"table": "topics", "plan_key": "topic_id",
+              "fields": ["title", "guideline", "phrases", "starter"]},
+    "roleplay": {"table": "roleplays", "plan_key": "roleplay_id",
+                 "fields": ["title", "scenario", "user_role", "ai_role", "goal", "phrases", "starter"]},
+}
+
+
+def _item_schema(kind: str, many: bool) -> dict:
+    props = {f: {"type": "string"} for f in KINDS[kind]["fields"] if f != "phrases"}
+    props["phrases"] = {"type": "array", "items": {"type": "string"}}
+    props["related_to"] = {"type": "string"}
+    item = {"type": "object", "properties": props, "required": list(props)}
+    if not many:
+        return item
+    return {"type": "object", "properties": {"items": {"type": "array", "items": item}}, "required": ["items"]}
+
+
+def _normalize(kind: str, raw: dict) -> dict | None:
+    item = {f: str(raw.get(f) or "").strip() for f in KINDS[kind]["fields"] if f != "phrases"}
+    phrases = raw.get("phrases") or []
+    if isinstance(phrases, str):
+        phrases = phrases.split("|")
+    item["phrases"] = "|".join(p.strip().replace("|", "/") for p in phrases if str(p).strip())
+    item["related_to"] = str(raw.get("related_to") or "").strip()
+    return item if item["title"] else None
+
+
+def _liked(kind: str, n: int = 6, days: int | None = None) -> list[str]:
+    sql, params = "SELECT title FROM interests WHERE kind = ?", [kind]
+    if days:
+        sql += " AND day >= ?"
+        params.append((date.today() - timedelta(days=days)).isoformat())
+    titles = []
+    for r in db.rows(sql + " ORDER BY id DESC", params):
+        if r["title"] not in titles:
+            titles.append(r["title"])
+    return titles[:n]
+
+
+def _avoid(kind: str) -> list[str]:
+    return [r["title"] for r in db.rows(f"SELECT title FROM {KINDS[kind]['table']} ORDER BY id DESC LIMIT 80")]
+
+
+async def _generate_items(kind: str, level: str, count: int, liked: list[str]) -> list[dict]:
+    make = prompts.suggest_topics if kind == "topic" else prompts.suggest_roleplays
+    data = await llm.chat([{"role": "user", "content": make(level, count, liked, _avoid(kind))}],
+                          schema=_item_schema(kind, many=True), temperature=0.9, num_predict=1800)
+    taken = {t.lower() for t in _avoid(kind)}
+    out = []
+    for raw in data.get("items", []):
+        item = _normalize(kind, raw)
+        if item and item["title"].lower() not in taken:
+            taken.add(item["title"].lower())
+            out.append(item)
+    return out[:count]
+
+
+def _store_item(kind: str, item: dict, level: str) -> int:
+    k = KINDS[kind]
+    cols = k["fields"] + ["level", "source"]
+    values = [item.get(f, "") for f in k["fields"]] + [level, "ai"]
+    db.execute(f"INSERT OR IGNORE INTO {k['table']}({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", values)
+    return db.one(f"SELECT id FROM {k['table']} WHERE title = ?", (item["title"],))["id"]
+
+
+async def suggestions(kind: str, refresh: bool = False) -> list[dict]:
+    """AI ideas for new topics/roleplays, related to what the learner picked before. Cached for the day."""
+    t = db.today()
+    if not refresh:
+        cached = db.get_json("SELECT data FROM suggestions WHERE day = ? AND kind = ?", (t, kind))
+        if cached:
+            return cached
+    level = db.get_settings()["level"]
+    items = await _generate_items(kind, level, 4, _liked(kind))
+    db.execute("INSERT OR REPLACE INTO suggestions(day, kind, data) VALUES (?, ?, ?)", (t, kind, json.dumps(items)))
+    return items
+
+
+async def pick(kind: str, item: dict | None = None, item_id: int | None = None, idea: str | None = None) -> dict:
+    """Make a suggestion / existing item / the learner's own idea today's topic, and remember the interest."""
+    k = KINDS[kind]
+    level = db.get_settings()["level"]
+    if idea:
+        make = prompts.custom_topic if kind == "topic" else prompts.custom_roleplay
+        raw = await llm.chat([{"role": "user", "content": make(level, idea.strip()[:200])}],
+                             schema=_item_schema(kind, many=False), temperature=0.6, num_predict=600)
+        item = _normalize(kind, raw)
+        if not item:
+            raise ValueError("Could not create that topic, try different words.")
+    if item:
+        item = _normalize(kind, item)
+        if not item:
+            raise ValueError("Empty topic")
+        item_id = _store_item(kind, item, level)
+    row = db.one(f"SELECT * FROM {k['table']} WHERE id = ?", (item_id,)) if item_id else None
+    if not row:
+        raise ValueError("Topic not found")
+    plan = await get_plan()
+    plan[k["plan_key"]] = row["id"]
+    save_plan(plan)
+    db.execute("INSERT INTO interests(kind, item_id, title, day) VALUES (?, ?, ?, ?)",
+               (kind, row["id"], row["title"], db.today()))
+    # next suggestions should build on this choice
+    db.execute("DELETE FROM suggestions WHERE day = ? AND kind = ?", (db.today(), kind))
+    return row
+
+
+async def _auto_choose(kind: str, level: str) -> dict | None:
+    """Today's topic: related to recent picks (AI) some days, otherwise a fresh CSV one; AI again if CSV runs out."""
+    k = KINDS[kind]
+    item, fresh = _pick(k["table"], k["plan_key"], level)
+    recent_likes = _liked(kind, days=14)
+    want_related = bool(recent_likes) and random.random() < 0.6
+    if fresh and not want_related:
+        return item
+    try:
+        new = await _generate_items(kind, level, 1, recent_likes or _liked(kind))
+        if new:
+            return db.one(f"SELECT * FROM {k['table']} WHERE id = ?", (_store_item(kind, new[0], level),))
+    except llm.LLMError:
+        pass
+    return item
+
+
+async def _generate_words(level: str, count: int) -> list[int]:
+    """When the CSV runs out, ask the LLM for fresh words and store them."""
+    known = [r["word"] for r in db.rows("SELECT word FROM words ORDER BY RANDOM() LIMIT 150")]
+    schema = {
+        "type": "object",
+        "properties": {"words": {"type": "array", "items": {
+            "type": "object",
+            "properties": {k: {"type": "string"} for k in ("word", "pos", "pronunciation", "meaning_en", "example")},
+            "required": ["word", "pos", "pronunciation", "meaning_en", "example"],
+        }}},
+        "required": ["words"],
+    }
+    prompt = prompts.new_words(level, count + 5, known)
+    data = await llm.chat([{"role": "user", "content": prompt}], schema=schema, temperature=0.8, num_predict=2000)
+    ids = []
+    for w in data.get("words", []):
+        word = (w.get("word") or "").strip()
+        if not word or db.one("SELECT id FROM words WHERE word = ?", (word,)):
+            continue
+        ids.append(db.execute(
+            "INSERT INTO words(word, level, pos, pronunciation, meaning_ur, meaning_en, example, source) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, 'ai')",
+            (word, level, w.get("pos", ""), w.get("pronunciation", ""), "",
+             w.get("meaning_en", ""), w.get("example", ""))))
+        if len(ids) >= count:
+            break
+    return ids
+
+
+async def _choose_words(level: str, count: int) -> tuple[list[int], list[int]]:
+    t = db.today()
+    review = [r["word_id"] for r in db.rows(
+        "SELECT word_id FROM word_progress WHERE next_review <= ? ORDER BY times_wrong DESC, next_review LIMIT 5", (t,))]
+    lvl_idx = config.LEVELS.index(level)
+    new: list[int] = []
+    for lv in config.LEVELS[lvl_idx:]:
+        need = count - len(new)
+        if need <= 0:
+            break
+        new += [r["id"] for r in db.rows(
+            "SELECT id FROM words WHERE level = ? AND id NOT IN (SELECT word_id FROM word_progress) "
+            "ORDER BY RANDOM() LIMIT ?", (lv, need))]
+    if len(new) < count:
+        try:
+            new += await _generate_words(level, count - len(new))
+        except llm.LLMError:
+            pass
+    for wid in new:
+        db.execute("INSERT OR IGNORE INTO word_progress(word_id, first_seen, last_seen, next_review) VALUES (?, ?, ?, ?)",
+                   (wid, t, t, (date.today() + timedelta(days=1)).isoformat()))
+    return new, review
+
+
+_plan_lock = asyncio.Lock()
+
+
+async def get_plan(day: str | None = None) -> dict:
+    t = db.today()
+    if day and day != t:  # an earlier lesson: open it, never create one
+        plan = db.get_json("SELECT data FROM daily_plan WHERE day = ?", (day,))
+        if plan is None:
+            raise ValueError(f"No lesson found for {day}")
+        return plan
+    plan = db.get_json("SELECT data FROM daily_plan WHERE day = ?", (t,))
+    if plan is not None:
+        return plan
+    async with _plan_lock:  # only one request builds today's plan
+        plan = db.get_json("SELECT data FROM daily_plan WHERE day = ?", (t,))
+        if plan is not None:
+            return plan
+        s = db.get_settings()
+        level = s["level"]
+        new, review = await _choose_words(level, int(s["daily_words"]))
+        topic = await _auto_choose("topic", level)
+        role = await _auto_choose("roleplay", level)
+        plan = {
+            "day": t, "level": level, "new_word_ids": new, "review_word_ids": review,
+            "topic_id": topic["id"] if topic else None,
+            "roleplay_id": role["id"] if role else None,
+            "reading": None,
+        }
+        db.execute("INSERT INTO daily_plan(day, data) VALUES (?, ?)", (t, json.dumps(plan)))
+    return plan
+
+
+def save_plan(plan: dict) -> None:
+    db.execute("UPDATE daily_plan SET data = ? WHERE day = ?", (json.dumps(plan), plan["day"]))
+
+
+def _words_by_ids(ids):
+    if not ids:
+        return []
+    q = ",".join("?" * len(ids))
+    found = {w["id"]: w for w in db.rows(
+        f"SELECT w.*, p.times_correct, p.times_wrong FROM words w LEFT JOIN word_progress p ON p.word_id = w.id "
+        f"WHERE w.id IN ({q})", ids)}
+    return [found[i] for i in ids if i in found]
+
+
+TALK_GOAL = 3  # replies from the learner before a topic / roleplay counts as done
+
+
+def _lesson_steps(plan: dict) -> dict:
+    """What is done in one day's lesson, including parts finished on a later day."""
+    day = plan["day"]
+    correct = {r["word_id"] for r in db.rows(
+        "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1", (day,))}
+    said = {r["mode"]: r["n"] for r in db.rows(
+        "SELECT mode, COUNT(*) n FROM messages WHERE COALESCE(plan_day, day) = ? AND role = 'user' GROUP BY mode", (day,))}
+    ids = list(plan["new_word_ids"])
+    if day == db.today():
+        ids += plan["review_word_ids"]  # old reviews are not owed: due words come back by themselves
+    steps = {"words": {"done": sum(i in correct for i in ids), "total": len(ids)},
+             "reading": {"done": min(said.get("reading", 0), 1), "total": 1}}
+    for mode in ("topic", "roleplay"):
+        steps[mode] = {"done": min(said.get(mode, 0), TALK_GOAL), "total": TALK_GOAL if plan.get(f"{mode}_id") else 0}
+    for s in steps.values():
+        s["complete"] = s["done"] >= s["total"]
+    return steps
+
+
+def dashboard(days: int) -> dict:
+    """Daily numbers for the charts, plus earlier lessons that still have something left."""
+    t = date.today()
+    since = (t - timedelta(days=days - 1)).isoformat()
+    words = {r["day"]: r["n"] for r in db.rows(
+        "SELECT day, COUNT(DISTINCT word_id) n FROM word_attempts WHERE correct = 1 AND day >= ? GROUP BY day", (since,))}
+    replies = {r["day"]: r["n"] for r in db.rows(
+        "SELECT day, COUNT(*) n FROM messages WHERE role = 'user' AND mode != 'reading' AND day >= ? GROUP BY day", (since,))}
+    reading: dict[str, int] = {}
+    for r in db.rows("SELECT day, correction FROM messages WHERE mode = 'reading' AND role = 'user' AND day >= ?", (since,)):
+        m = re.search(r"(\d+)%", r["correction"] or "")
+        if m:
+            reading[r["day"]] = max(reading.get(r["day"], 0), int(m.group(1)))
+    scores = {r["day"]: r["score"] for r in db.rows("SELECT day, score FROM sessions WHERE day >= ?", (since,))}
+    daily = []
+    for i in range(days):
+        d = (t - timedelta(days=days - 1 - i)).isoformat()
+        daily.append({"day": d, "words": words.get(d, 0), "replies": replies.get(d, 0),
+                      "reading": reading.get(d), "score": scores.get(d)})
+
+    pending = []
+    for r in db.rows("SELECT data FROM daily_plan WHERE day < ? AND day >= ? ORDER BY day DESC",
+                     (t.isoformat(), (t - timedelta(days=30)).isoformat())):
+        plan = json.loads(r["data"])
+        steps = _lesson_steps(plan)
+        if all(s["complete"] for s in steps.values()):
+            continue
+        topic = db.one("SELECT title FROM topics WHERE id = ?", (plan["topic_id"],)) if plan.get("topic_id") else None
+        role = db.one("SELECT title FROM roleplays WHERE id = ?", (plan["roleplay_id"],)) if plan.get("roleplay_id") else None
+        pending.append({"day": plan["day"], "steps": steps, "topic": topic and topic["title"],
+                        "roleplay": role and role["title"]})
+    return {"today": t.isoformat(), "daily": daily, "pending": pending}
+
+
+async def today_view(day: str | None = None) -> dict:
+    plan = await get_plan(day)
+    t = plan["day"]
+    past = t != db.today()
+    # an old lesson's word also counts when it was practised on a later day
+    done_ids = {r["word_id"] for r in db.rows(
+        "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1", (t,))}
+    new = _words_by_ids(plan["new_word_ids"])
+    review = [] if past else _words_by_ids(plan["review_word_ids"])
+    for w in new + review:
+        w["done_today"] = w["id"] in done_ids
+    if past:
+        new.sort(key=lambda w: w["done_today"])  # what is left comes first
+    topic = db.one("SELECT * FROM topics WHERE id = ?", (plan["topic_id"],)) if plan["topic_id"] else None
+    role = db.one("SELECT * FROM roleplays WHERE id = ?", (plan["roleplay_id"],)) if plan["roleplay_id"] else None
+    session = db.one("SELECT * FROM sessions WHERE day = ?", (t,))
+    return {
+        "day": t, "level": plan["level"], "new_words": new, "review_words": review,
+        "topic": topic, "roleplay": role, "reading": plan.get("reading"),
+        "finished": bool(session), "past": past, "steps": _lesson_steps(plan),
+        "session": {**session, "feedback": json.loads(session["feedback"])} if session else None,
+    }
+
+
+# ------------------------------------------------------------------ reading
+async def get_reading(day: str | None = None, fresh: bool = False) -> dict:
+    """The day's passage. `fresh` writes a new one; the old one is kept if that fails."""
+    plan = await get_plan(day)
+    old = plan.get("reading")
+    if old and not fresh:
+        return old
+    level = plan["level"]
+    words = [w["word"] for w in _words_by_ids(plan["new_word_ids"])][:8]
+    topic = db.one("SELECT title FROM topics WHERE id = ?", (plan["topic_id"],)) if plan["topic_id"] else None
+    schema = {
+        "type": "object",
+        "properties": {
+            "title": {"type": "string"},
+            "text": {"type": "string"},
+            "hard_words": {"type": "array", "items": {
+                "type": "object",
+                "properties": {"word": {"type": "string"}, "meaning_en": {"type": "string"}},
+                "required": ["word", "meaning_en"]}},
+        },
+        "required": ["title", "text", "hard_words"],
+    }
+    prompt = prompts.reading(level, topic["title"] if topic else None, words, old["title"] if old else "")
+    data = None
+    for attempt in range(3):
+        try:
+            got = await llm.chat([{"role": "user", "content": prompt}], schema=schema,
+                                 temperature=0.8 if attempt == 0 else 0.5, num_predict=1200)
+        except llm.LLMError as e:
+            if "invalid JSON" not in str(e):
+                raise
+            continue
+        if not _looks_english(got.get("text", "")):
+            continue
+        # only words that really are in the passage, each once
+        low, seen = got["text"].lower(), {}
+        for h in got.get("hard_words") or []:
+            w = (h.get("word") or "").strip()
+            if w and h.get("meaning_en") and w.lower() in low:
+                seen.setdefault(w.lower(), {**h, "word": w})
+        got["hard_words"] = list(seen.values())
+        if data is None or len(got["hard_words"]) > len(data["hard_words"]):
+            data = got
+        if len(data["hard_words"]) >= 3:
+            break
+    if data is None:
+        raise llm.LLMError("The AI could not write a proper passage this time. Please press Retry.")
+    if len(data["hard_words"]) < 3:  # fall back to the day's own words used in the passage
+        have, used = {h["word"].lower() for h in data["hard_words"]}, set(_norm_words(data["text"]))
+        data["hard_words"] += [{"word": w["word"], "meaning_en": w["meaning_en"]}
+                               for w in _words_by_ids(plan["new_word_ids"])
+                               if w["word"].lower() in used and w["word"].lower() not in have]
+    for h in data["hard_words"]:
+        known = db.one("SELECT meaning_en FROM words WHERE word = ?", (h.get("word", "").strip().lower(),))
+        if known and known["meaning_en"]:
+            h["meaning_en"] = known["meaning_en"]
+    plan = await get_plan(plan["day"])  # the topic may have been changed while the AI was writing
+    plan["reading"] = data
+    save_plan(plan)
+    return data
+
+
+# ------------------------------------------------------------------ tongue twisters
+# % of words heard correctly to move on to the next speed. The CSV `pass` column lowers it for twisters that the
+# speech recogniser mishears even from a perfectly clear voice.
+TWISTER_PASS = 85
+# same sound, different spelling: speech recognition may write either one
+_SAME_SOUND = {"see": "sea", "would": "wood", "witch": "which", "two": "to", "too": "to", "wales": "whales",
+               "there": "their", "bare": "bear", "throne": "thrown", "red": "read", "threw": "through",
+               "lori": "lorry", "lorrie": "lorry", "lory": "lorry", "for": "four", "peace": "piece", "bred": "bread",
+               "33": "thirtythree", "6": "six", "6th": "sixth", "3": "three", "2": "to", "4": "four",
+               "sheiks": "sheikhs", "shakes": "sheikhs", "wuzzie": "wuzzy"}
+
+
+def _sounds(text: str) -> list[str]:
+    toks = [t.replace("'", "") for t in _norm_words(text.replace("-", ""))]
+    return [_SAME_SOUND.get(t, t) for t in toks if t]
+
+
+def _join_split(heard: list[str], target: set[str]) -> list[str]:
+    """'sea shells' vs 'seashells', 'wood chuck' vs 'woodchuck': use the spelling found in the twister."""
+    out, i = [], 0
+    while i < len(heard):
+        if i + 1 < len(heard) and heard[i] + heard[i + 1] in target:
+            out.append(heard[i] + heard[i + 1])
+            i += 2
+            continue
+        t = heard[i]
+        cut = next((k for k in range(2, len(t) - 1) if t not in target and t[:k] in target and t[k:] in target), 0)
+        out += [t[:cut], t[cut:]] if cut else [t]
+        i += 1
+    return out
+
+
+def twisters() -> list[dict]:
+    best = {(r["twister_id"], r["step"]): r for r in db.rows(
+        "SELECT twister_id, step, MAX(accuracy) best, COUNT(*) n FROM twister_attempts GROUP BY twister_id, step")}
+    items = db.read_csv("twisters.csv")
+    for t in items:
+        got = [best.get((t["id"], s)) for s in range(3)]
+        t["best"] = [g["best"] if g else None for g in got]
+        t["hard_to_hear"] = bool(t.get("pass"))
+        t["pass"] = int(t.get("pass") or TWISTER_PASS)
+        t["tries"] = sum(g["n"] for g in got if g)
+    return items
+
+
+def check_twister(twister_id: str, step: int, spoken: str) -> dict:
+    t = next((x for x in db.read_csv("twisters.csv") if x["id"] == twister_id), None)
+    if not t or step not in (0, 1, 2):
+        raise ValueError("Unknown tongue twister")
+    tokens = t["text"].split()
+    want = [(_sounds(x) or [""])[0] for x in tokens]
+    heard = _join_split(_sounds(spoken), set(want))
+    ok = [False] * len(tokens)
+    for b in difflib.SequenceMatcher(a=want, b=heard, autojunk=False).get_matching_blocks():
+        for i in range(b.a, b.a + b.size):
+            ok[i] = True
+    accuracy = round(100 * sum(ok) / len(ok))
+    db.execute("INSERT INTO twister_attempts(day, twister_id, step, accuracy) VALUES (?, ?, ?, ?)",
+               (db.today(), twister_id, step, accuracy))
+    return {"accuracy": accuracy, "passed": accuracy >= int(t.get("pass") or TWISTER_PASS),
+            "tokens": [{"text": x, "ok": o} for x, o in zip(tokens, ok)]}
+
+
+def _clean_word(word: str) -> str:
+    return word.strip().strip(".,!?;:\"'()").lower()
+
+
+def _norm_words(text: str) -> list[str]:
+    return re.findall(r"[a-z0-9']+", text.lower().replace("’", "'"))
+
+
+def check_reading(original: str, spoken: str, plan_day: str | None = None) -> dict:
+    """Compare what the learner read with the passage, word by word."""
+    orig_tokens = re.findall(r"\S+", original)
+    orig_norm = [(_norm_words(t) or [""])[0] for t in orig_tokens]
+    spoken_norm = _norm_words(spoken)
+    sm = difflib.SequenceMatcher(a=orig_norm, b=spoken_norm, autojunk=False)
+    ok = [False] * len(orig_tokens)
+    for block in sm.get_matching_blocks():
+        for i in range(block.a, block.a + block.size):
+            ok[i] = True
+    scored = [i for i, n in enumerate(orig_norm) if n]
+    correct = sum(1 for i in scored if ok[i])
+    accuracy = round(100 * correct / max(1, len(scored)))
+    db.execute("INSERT INTO messages(day, plan_day, mode, role, content, correction) VALUES (?, ?, 'reading', 'user', ?, ?)",
+               (db.today(), plan_day or db.today(), spoken, f"accuracy {accuracy}%"))
+    return {
+        "accuracy": accuracy,
+        "tokens": [{"text": t, "ok": ok[i] or not orig_norm[i]} for i, t in enumerate(orig_tokens)],
+        "missed": sorted({orig_norm[i] for i in scored if not ok[i]}),
+    }
+
+
+# ------------------------------------------------------------------ word practice
+async def check_sentence(word_id: int, sentence: str) -> dict:
+    w = db.one("SELECT * FROM words WHERE id = ?", (word_id,))
+    if not w:
+        raise ValueError("Unknown word")
+    level = db.get_settings()["level"]
+    schema = {
+        "type": "object",
+        "properties": {
+            "uses_word_correctly": {"type": "boolean"},
+            "grammar_ok": {"type": "boolean"},
+            "corrected": {"type": "string"},
+            "explanation": {"type": "string"},
+            "spoken_feedback": {"type": "string"},
+        },
+        "required": ["uses_word_correctly", "grammar_ok", "corrected", "explanation", "spoken_feedback"],
+    }
+    prompt = prompts.check_sentence(w["word"], w["pos"], w["meaning_en"], sentence, level)
+    res = await llm.chat([{"role": "user", "content": prompt}], schema=schema, temperature=0.3, num_predict=400)
+    # Decide from the model's own corrected sentence, not its yes/no (small models are inconsistent):
+    # punctuation/capitals-only or article-only (a/an/the) changes count as correct when speaking.
+    changed = _real_changes(sentence, res.get("corrected", ""))
+    present = _uses_word(w["word"], sentence)
+    uses_word = present  # checked here: the small model sometimes says "used" when the word isn't there
+    correct = uses_word and not changed
+    res["grammar_ok"] = not changed
+    res["tip"] = ""
+    if correct:
+        if _norm_words(res.get("corrected", "")) != _norm_words(sentence):
+            res["tip"] = res.get("corrected", "")  # only a/an/the differ: show gently
+        # a correct sentence never gets the model's nit-picks (commas, capitals, he/she guesses...)
+        res["explanation"] = f"Great! You used \"{w['word']}\" correctly."
+        res["spoken_feedback"] = "Great sentence! Well done."
+    elif not present:
+        res["explanation"] = f"You didn't use the word \"{w['word']}\". Say a sentence with \"{w['word']}\" in it."
+        res["spoken_feedback"] = f"Nice try, but I didn't hear the word {w['word']}. Try once more with it."
+        res["corrected"] = ""
+    else:
+        # keep only explanation sentences about the words that really changed
+        expl = _drop_writing_nits(res.get("explanation", ""))
+        keys = set(changed)
+        parts = [p for p in re.split(r"(?<=[.!?;])\s+", expl) if keys & set(_norm_words(p))]
+        res["explanation"] = " ".join(parts) or "Look at the green words in the better sentence."
+    res["correct"] = correct
+    t = db.today()
+    db.execute("INSERT INTO word_attempts(day, word_id, sentence, correct, feedback) VALUES (?, ?, ?, ?, ?)",
+               (t, word_id, sentence, int(correct), json.dumps(res)))
+    p = db.one("SELECT * FROM word_progress WHERE word_id = ?", (word_id,)) or {"box": 0}
+    box = min(p["box"] + 1, len(REVIEW_INTERVALS) - 1) if correct else 0
+    nxt = (date.today() + timedelta(days=REVIEW_INTERVALS[box])).isoformat()
+    db.execute(
+        "INSERT INTO word_progress(word_id, first_seen, last_seen, box, next_review, times_correct, times_wrong) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(word_id) DO UPDATE SET last_seen=excluded.last_seen, "
+        "box=excluded.box, next_review=excluded.next_review, "
+        "times_correct=times_correct+excluded.times_correct, times_wrong=times_wrong+excluded.times_wrong",
+        (word_id, t, t, box, nxt, int(correct), int(not correct)))
+    return res
+
+
+_WRITING_NITS = re.compile(r"comma|punctuat|period|full stop|apostrophe|capital|spelling|spelt|spelled|hyphen|"
+                           r"question mark|exclamation", re.I)
+
+
+def _uses_word(word: str, sentence: str) -> bool:
+    """Is the target word (or a form of it: decided, deciding, studies...) in the sentence?"""
+    toks = _norm_words(sentence)
+    for part in _norm_words(word):
+        stem = part[:-1] if len(part) > 4 and part[-1] in "ey" else part
+        if not any(t == part or t.startswith(stem) for t in toks):
+            return False
+    return True
+
+
+def _drop_writing_nits(text: str) -> str:
+    """Remove sentences about writing details - the learner is speaking."""
+    parts = re.split(r"(?<=[.!?;])\s+", text or "")
+    return " ".join(p for p in parts if p and not _WRITING_NITS.search(p)).strip()
+
+
+async def upgrade_sentence(word: str, sentence: str) -> dict:
+    """A richer B2/C1 way to say the learner's sentence, with the new expressions explained."""
+    schema = {
+        "type": "object",
+        "properties": {
+            "natural": {"type": "string"},
+            "phrases": {"type": "array", "items": {"type": "object", "properties": {
+                "phrase": {"type": "string"}, "instead_of": {"type": "string"},
+                "meaning": {"type": "string"}, "level": {"type": "string"}},
+                "required": ["phrase", "instead_of", "meaning", "level"]}},
+        },
+        "required": ["natural", "phrases"],
+    }
+    res = {"natural": "", "phrases": []}
+    for attempt in range(2):
+        res = await llm.chat([{"role": "user", "content": prompts.upgrade_sentence(word, sentence[:600])}],
+                             schema=schema, temperature=0.5 + 0.2 * attempt, num_predict=500,
+                             model=config.UPGRADE_MODEL)
+        natural = (res.get("natural") or "").strip()
+        if natural and not _URDU_SCRIPT.search(natural) and _norm_words(natural) != _norm_words(sentence):
+            break
+    natural = (res.get("natural") or "").strip()
+    if not natural or _URDU_SCRIPT.search(natural) or _norm_words(natural) == _norm_words(sentence):
+        return {"natural": "", "phrases": []}
+    low = natural.lower()
+    phrases, seen = [], set()
+    for p in res.get("phrases") or []:
+        ph = (p.get("phrase") or "").strip().strip(".,'\"")
+        if not ph or ph.lower() in seen or ph.lower() not in low or _URDU_SCRIPT.search(json.dumps(p)):
+            continue  # only expressions that really are in the new sentence
+        inst = (p.get("instead_of") or "").strip()
+        inst_w, said_w = _norm_words(inst), set(_norm_words(sentence))
+        # the replaced words must really be the learner's, and the swap must be a real change
+        if len(inst_w) > 6 or len(_norm_words(ph)) > 6:
+            continue  # whole sentences are not "expressions"
+        if not inst_w or inst.lower() == ph.lower() or sum(t in said_w for t in inst_w) < max(1, len(inst_w) * 0.6):
+            continue
+        if set(_norm_words(ph)) <= said_w:
+            continue
+        seen.add(ph.lower())
+        lvl = (p.get("level") or "").upper()
+        phrases.append({"phrase": ph, "instead_of": (p.get("instead_of") or "").strip(),
+                        "meaning": (p.get("meaning") or "").strip(), "level": lvl if lvl in ("B1", "B2", "C1", "C2") else "B2"})
+    return {"natural": natural, "phrases": phrases[:4]}
+
+
+# Small "glue" words. Adding or dropping one of these is a polish tip in speech, not a mistake.
+_MINOR_WORDS = {
+    "a", "an", "the", "to", "from", "in", "on", "at", "of", "for", "with", "by", "about", "into", "up",
+    "my", "your", "his", "her", "our", "their", "its", "this", "that", "these", "those", "some",
+    "is", "are", "am", "was", "were", "be", "been", "it", "and", "or", "but", "so", "then", "also",
+    "very", "just", "really", "too", "do", "does", "did", "will", "would", "can", "could",
+}
+
+
+def _real_changes(said: str, corrected: str) -> list[str]:
+    """
+    Real mistakes the correction fixed, ignoring punctuation/capitals.
+    A word REPLACED by another (go -> went) is a mistake. Only adding/dropping small glue words is not.
+    """
+    a, b = _norm_words(said), _norm_words(corrected)
+    if not b:
+        return []
+    out = []
+    ops = difflib.SequenceMatcher(a=a, b=b, autojunk=False).get_opcodes()
+    # a word only MOVED ("check up today with my doctor" -> "check up with my doctor today") is style, not a mistake
+    dropped = [t for op, i1, i2, j1, j2 in ops if op == "delete" for t in a[i1:i2]]
+    added = [t for op, i1, i2, j1, j2 in ops if op == "insert" for t in b[j1:j2]]
+    moved = {t for t in dropped if t in added}
+    for op, i1, i2, j1, j2 in ops:
+        old, new = a[i1:i2], b[j1:j2]
+        if op in ("insert", "delete"):
+            old, new = [t for t in old if t not in moved], [t for t in new if t not in moved]
+        if op == "replace":
+            old_c = [t for t in old if t not in _MINOR_WORDS]
+            new_c = [t for t in new if t not in _MINOR_WORDS]
+            # sound-alike swap (visually -> usually) is a speech-recognition mis-hearing, not the learner's mistake
+            if len(old) == len(new) == 1 and old_c and new_c and \
+                    difflib.SequenceMatcher(a=old[0], b=new[0]).ratio() >= 0.75:
+                continue
+            # "go"->"went" (content word changed) or "in"->"on" swapped 1:1 is a real slip
+            if old_c or new_c or (len(old) == len(new) == 1):
+                out += old + new
+        elif op == "insert":
+            # a word the learner left out is a real mistake; a word they ADDED that the model dropped is just style
+            out += [t for t in new if t not in _MINOR_WORDS]
+    return out
+
+
+async def define(word: str, context: str = "") -> dict:
+    word = _clean_word(word)
+    cached = db.get_json("SELECT data FROM definitions WHERE word = ?", (word,))
+    if cached:
+        return cached
+    known = db.one("SELECT * FROM words WHERE word = ?", (word,))
+    if known and known["meaning_en"]:
+        data = {"word": word, "pronunciation": known["pronunciation"], "meaning_ur": known["meaning_ur"],
+                "meaning_en": known["meaning_en"], "example": known["example"]}
+    else:
+        schema = {"type": "object", "properties": {k: {"type": "string"} for k in
+                  ("meaning_en", "example")},
+                  "required": ["meaning_en", "example"]}
+        prompt = prompts.define(word, context)
+        data = None
+        for attempt in range(3):
+            try:
+                data = await llm.chat([{"role": "user", "content": prompt}], schema=schema,
+                                      temperature=0.2 + 0.2 * attempt, num_predict=250)
+            except llm.LLMError as e:
+                if "invalid JSON" not in str(e):
+                    raise
+                continue
+            # English fields must really be English; Urdu script anywhere means a bad answer
+            if not any(_URDU_SCRIPT.search(data.get(k, "") or "") for k in ("meaning_en", "example")) \
+                    and data.get("meaning_en"):
+                break
+            data = None
+        if not data:
+            raise llm.LLMError(f"Could not explain '{word}' right now. Please click the word again.")
+        data["word"], data["pronunciation"] = word, ""   # the small model's respellings are unreliable
+    db.execute("INSERT OR REPLACE INTO definitions(word, data) VALUES (?, ?)", (word, json.dumps(data)))
+    return data
+
+
+# ------------------------------------------------------------------ conversation
+def _system_prompt(mode: str, ctx_id: int | None) -> str:
+    s = db.get_settings()
+    level = s["level"]
+    me = persona_name(s["voice"])
+    learner = s.get("name") or "the learner"
+    plan = db.get_json("SELECT data FROM daily_plan WHERE day = ?", (db.today(),)) or {}
+    today_words = [w["word"] for w in _words_by_ids(plan.get("new_word_ids", []))]
+
+    base = prompts.partner_system(me, learner, level, config.LEVEL_NAMES[level], today_words)
+    if mode == "topic" and ctx_id:
+        t = db.one("SELECT * FROM topics WHERE id = ?", (ctx_id,))
+        if t:
+            return base + prompts.topic_context(t["title"], t["guideline"], t["phrases"])
+    elif mode == "roleplay" and ctx_id:
+        r = db.one("SELECT * FROM roleplays WHERE id = ?", (ctx_id,))
+        if r:
+            return base + prompts.roleplay_context(r["scenario"], r["ai_role"], r["user_role"], r["goal"])
+    return base + prompts.FREE_CONTEXT
+
+
+CHAT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "learner_sentence_corrected": {"type": "string"},
+        "mistake_explanation": {"type": "string"},
+        "reply": {"type": "string"},
+    },
+    "required": ["learner_sentence_corrected", "mistake_explanation", "reply"],
+}
+
+_URDU_SCRIPT = re.compile(r"[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]")
+
+
+_ENGLISH_COMMON = set("""the a an is are was were be to of and in on at for with it he she they we you i my his her
+their our this that there have has had do does did not but or so as from by can will would one very then when what""".split())
+
+
+def _looks_english(text: str) -> bool:
+    """Reject passages the model wrote in Urdu / Roman Urdu: real English is full of these little words."""
+    if not text or _URDU_SCRIPT.search(text):
+        return False
+    toks = _norm_words(text)
+    return len(toks) >= 20 and sum(t in _ENGLISH_COMMON for t in toks) / len(toks) >= 0.18
+
+
+def _fix_ur(text: str) -> str:
+    """Drop text the model wrote in Urdu script instead of Roman Urdu."""
+    return "" if _URDU_SCRIPT.search(text or "") else (text or "")
+
+
+def _is_real_correction(better: str, said: str) -> bool:
+    """The 'correction' must be the learner's own sentence, changed a little - not a new sentence."""
+    a, b = _norm_words(better), _norm_words(said)
+    if not a or not b or a == b:
+        return False
+    return difflib.SequenceMatcher(a=a, b=b, autojunk=False).ratio() >= 0.5
+
+
+_CHANGE_RE = re.compile(
+    r"\b(change|switch|new|another|different|next|skip|other)\b.{0,25}\b(topic|question|subject|thing|one)\b"
+    r"|\bsomething (else|different|new)\b|\btalk about (something|anything) else\b|\bboring\b|\bskip (it|this)\b"
+    r"|\b(topic|question) (change|badlo|badal)", re.I)
+
+
+_SUBJECTS = ("childhood/school days", "travel/trip", "movies/film", "cooking/recipe", "friends/friend",
+             "work/job", "future plans/dream", "festivals/eid", "sports/cricket", "weather/rain",
+             "your city/neighbourhood", "shopping/market", "technology/phone", "books/reading", "pets/animal",
+             "music/song", "a funny memory/funny", "cars/driving", "weekends/weekend", "learning new skills/skill")
+
+
+def _similar(a: str, b: str) -> bool:
+    a, b = _norm_words(a), _norm_words(b)
+    return bool(a and b) and difflib.SequenceMatcher(a=a, b=b, autojunk=False).ratio() > 0.75
+
+
+async def converse(mode: str, ctx_id: int | None, history: list[dict], user_text: str | None,
+                   plan_day: str | None = None) -> dict:
+    messages = [{"role": "system", "content": _system_prompt(mode, ctx_id)}]
+    for m in history[-16:]:
+        if m.get("role") in ("user", "assistant") and m.get("content"):
+            messages.append({"role": m["role"], "content": m["content"]})
+    if user_text:
+        messages.append({"role": "user", "content": user_text})
+    else:
+        starter = ""
+        if mode == "topic" and ctx_id:
+            starter = (db.one("SELECT starter FROM topics WHERE id = ?", (ctx_id,)) or {}).get("starter", "")
+        elif mode == "roleplay" and ctx_id:
+            starter = (db.one("SELECT starter FROM roleplays WHERE id = ?", (ctx_id,)) or {}).get("starter", "")
+        messages.append({"role": "user", "content": prompts.opening(starter)})
+
+    asked = [m["content"] for m in history if m.get("role") == "assistant" and m.get("content")][-8:]
+    if user_text and _CHANGE_RE.search(user_text):
+        said = " ".join(asked).lower()
+        fresh = [s for s in _SUBJECTS if not any(k in said for k in s.split("/"))] or list(_SUBJECTS)
+        subject = random.choice(fresh).split("/")[0]
+        messages.append({"role": "system", "content":
+            f"The learner wants something different. Drop the current question. Say 'Sure!' and ask ONE new, "
+            f"simple question about this new subject: {subject}. It must be different from everything you asked before."})
+
+    res = await llm.chat(messages, schema=CHAT_SCHEMA, temperature=0.75, num_predict=350)
+    for _ in range(2):  # the small model sometimes repeats itself word for word
+        if not any(_similar(res.get("reply") or "", a) for a in asked):
+            break
+        messages.append({"role": "system", "content":
+            "You already said that. Say something new and ask a different question."})
+        res = await llm.chat(messages, schema=CHAT_SCHEMA, temperature=0.95, num_predict=350)
+    reply = (res.get("reply") or "").strip()
+    correction = _fix_ur((res.get("mistake_explanation") or "").strip())
+    better = (res.get("learner_sentence_corrected") or "").strip()
+    if not user_text or not _is_real_correction(better, user_text):
+        correction, better = "", ""
+    t = db.today()
+    if user_text:
+        db.execute("INSERT INTO messages(day, plan_day, mode, role, content, correction) VALUES (?, ?, ?, 'user', ?, ?)",
+                   (t, plan_day or t, mode, user_text, json.dumps({"correction": correction, "better": better}) if better else ""))
+    db.execute("INSERT INTO messages(day, plan_day, mode, role, content) VALUES (?, ?, ?, 'assistant', ?)",
+               (t, plan_day or t, mode, reply))
+    return {"reply": reply, "correction": correction, "better": better}
+
+
+# ------------------------------------------------------------------ end of day
+async def finish_session() -> dict:
+    t = db.today()
+    s = db.get_settings()
+    level = s["level"]
+    said = [r["content"] for r in db.rows(
+        "SELECT content FROM messages WHERE day = ? AND role = 'user' AND mode != 'reading' ORDER BY id", (t,))]
+    attempts = db.rows("SELECT w.word, a.sentence, a.correct FROM word_attempts a JOIN words w ON w.id = a.word_id "
+                       "WHERE a.day = ? ORDER BY a.id", (t,))
+    reading = [r["correction"] for r in db.rows(
+        "SELECT correction FROM messages WHERE day = ? AND mode = 'reading'", (t,))]
+    if not said and not attempts:
+        raise ValueError("Pehle thori practice karein: words, reading ya conversation.")
+
+    schema = {
+        "type": "object",
+        "properties": {
+            "score": {"type": "integer"},
+            "strengths": {"type": "array", "items": {"type": "string"}},
+            "mistakes": {"type": "array", "items": {"type": "object", "properties": {
+                "you_said": {"type": "string"}, "better": {"type": "string"}, "why": {"type": "string"}},
+                "required": ["you_said", "better", "why"]}},
+            "tips": {"type": "array", "items": {"type": "string"}},
+            "summary_ur": {"type": "string"},
+            "spoken_summary": {"type": "string"},
+        },
+        "required": ["score", "strengths", "mistakes", "tips", "summary_ur", "spoken_summary"],
+    }
+    prompt = prompts.daily_feedback(level, said[-40:], attempts[-25:], reading)
+    fb = await llm.chat([{"role": "user", "content": prompt}], schema=schema, temperature=0.4, num_predict=1200)
+    score = max(1, min(10, int(fb.get("score") or 5)))
+    fb["score"] = score
+    _drop_urdu_script(fb)
+    db.execute("INSERT OR REPLACE INTO sessions(day, level, score, feedback) VALUES (?, ?, ?, ?)",
+               (t, level, score, json.dumps(fb)))
+
+    # streak
+    last = s.get("last_session_day", "")
+    if last != t:
+        yesterday = (date.today() - timedelta(days=1)).isoformat()
+        streak = int(s.get("streak") or 0) + 1 if last == yesterday else 1
+        db.set_setting("streak", streak)
+        db.set_setting("last_session_day", t)
+
+    fb["level_up"] = _maybe_level_up(level)
+    return fb
+
+
+def _drop_urdu_script(fb: dict):
+    """The small model sometimes slips into Urdu script: drop those bits, fall back to the English summary."""
+    for k in ("strengths", "tips"):
+        fb[k] = [x for x in fb.get(k) or [] if not _URDU_SCRIPT.search(x)]
+    for m in fb.get("mistakes") or []:
+        if _URDU_SCRIPT.search(m.get("why", "")):
+            m["why"] = ""
+    if not fb.get("summary_ur") or _URDU_SCRIPT.search(fb["summary_ur"]):
+        fb["summary_ur"] = "" if _URDU_SCRIPT.search(fb.get("spoken_summary", "")) else fb.get("spoken_summary", "")
+
+
+def my_words(status: str = "all") -> list[dict]:
+    """Every word the learner has practised, newest first - for revision."""
+    rows = db.rows(
+        "SELECT w.id, w.word, w.level, w.pos, w.pronunciation, w.meaning_en, w.example, "
+        "p.first_seen, p.last_seen, p.times_correct, p.times_wrong, p.box, p.next_review "
+        "FROM word_progress p JOIN words w ON w.id = p.word_id ORDER BY p.last_seen DESC, w.word")
+    t = db.today()
+    for r in rows:
+        r["learned"] = (r["times_correct"] or 0) > 0
+        r["due"] = bool(r["next_review"]) and r["next_review"] <= t
+    my = db.rows("SELECT word_id, sentence, correct FROM word_attempts ORDER BY id")
+    last = {}
+    for a in my:
+        last[a["word_id"]] = a["sentence"]
+    for r in rows:
+        r["my_sentence"] = last.get(r["id"], "")
+    return rows
+
+
+def _maybe_level_up(level: str) -> str | None:
+    """Move up after 5 sessions at this level averaging 7.5+."""
+    recent = db.rows("SELECT score FROM sessions WHERE level = ? ORDER BY day DESC LIMIT 5", (level,))
+    if len(recent) < 5 or level == config.LEVELS[-1]:
+        return None
+    if sum(r["score"] for r in recent) / len(recent) >= 7.5:
+        new = config.LEVELS[config.LEVELS.index(level) + 1]
+        db.set_setting("level", new)
+        return new
+    return None
+
+
+def stats() -> dict:
+    s = db.get_settings()
+    learned = db.one("SELECT COUNT(*) n FROM word_progress WHERE times_correct > 0")["n"]
+    seen = db.one("SELECT COUNT(*) n FROM word_progress")["n"]
+    sessions = db.rows("SELECT day, level, score FROM sessions ORDER BY day DESC LIMIT 30")
+    return {"level": s["level"], "level_name": config.LEVEL_NAMES[s["level"]], "streak": int(s.get("streak") or 0),
+            "last_session_day": s.get("last_session_day", ""), "words_learned": learned, "words_seen": seen,
+            "sessions": sessions}
