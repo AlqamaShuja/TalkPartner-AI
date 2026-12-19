@@ -1,0 +1,252 @@
+import { CheckCircleFilled, ReloadOutlined, RocketOutlined, SendOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Card, Empty, Flex, Input, Progress, Spin, Tag, Typography } from 'antd'
+import { useState } from 'react'
+import { api } from '../api'
+import { speaker } from '../audio'
+import MicButton from '../components/MicButton'
+import { useVoiceInput } from '../hooks'
+import SpeakButton from '../components/SpeakButton'
+import VoiceClip from '../components/VoiceClip'
+
+const toks = (s) => (s || '').split(/\s+/).filter(Boolean)
+const norm = (t) => t.toLowerCase().replace(/[^a-z0-9']/g, '')
+
+/** The corrected sentence with the words that changed highlighted. */
+function Diff({ said, better }) {
+  const a = toks(said).map(norm)
+  const b = toks(better)
+  const bn = b.map(norm)
+  // longest common subsequence -> which words of `better` are new
+  const dp = Array.from({ length: a.length + 1 }, () => new Array(bn.length + 1).fill(0))
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = bn.length - 1; j >= 0; j--)
+      dp[i][j] = a[i] === bn[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1])
+  const keep = new Set()
+  for (let i = 0, j = 0; i < a.length && j < bn.length;) {
+    if (a[i] === bn[j]) { keep.add(j); i++; j++ } else if (dp[i + 1][j] >= dp[i][j + 1]) i++; else j++
+  }
+  return <span>{b.map((t, j) => (
+    <span key={j}>{keep.has(j) || !norm(t) ? t : <mark className="diff-new">{t}</mark>}{' '}</span>
+  ))}</span>
+}
+
+/** "Say it like a pro": a richer B2/C1 version of the learner's sentence + the new expressions. */
+function ProVersion({ data }) {
+  if (data === 'loading') {
+    return (
+      <div className="pro-box">
+        <Typography.Text type="secondary"><Spin size="small" /> Pro version ban raha hai (10–40 sec)…</Typography.Text>
+      </div>
+    )
+  }
+  if (!data?.natural) return null
+  return (
+    <div className="pro-box">
+      <Flex align="center" gap={8} style={{ marginBottom: 6 }}>
+        <RocketOutlined style={{ color: '#7048e8' }} />
+        <Typography.Text strong style={{ color: '#5f3dc4' }}>Speak like a pro (B2 / C1)</Typography.Text>
+      </Flex>
+      <Flex align="start" gap={6}>
+        <SpeakButton text={data.natural} opts={{ speed: 0.9 }} />
+        <Typography.Text style={{ fontSize: 16 }}>“{data.natural}”</Typography.Text>
+      </Flex>
+      {data.phrases?.length > 0 && (
+        <div style={{ marginTop: 10 }}>
+          <Typography.Text type="secondary" style={{ fontSize: 13 }}>Naye expressions – aap aise bhi bol sakte hain:</Typography.Text>
+          {data.phrases.map((p) => (
+            <Flex key={p.phrase} align="center" gap={8} wrap className="pro-phrase">
+              <SpeakButton text={p.phrase} opts={{ speed: 0.85 }} />
+              <Typography.Text strong>{p.phrase}</Typography.Text>
+              <Tag color={p.level === 'C1' || p.level === 'C2' ? 'magenta' : 'purple'}>{p.level}</Tag>
+              <Typography.Text type="secondary">instead of “{p.instead_of}”</Typography.Text>
+              <Typography.Text>– {p.meaning}</Typography.Text>
+            </Flex>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+function WordCard({ w, review, onDone, mode }) {
+  const { message } = App.useApp()
+  const voice = useVoiceInput()
+  const [sentence, setSentence] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [result, setResult] = useState(null)
+  const [pro, setPro] = useState(null)
+  const [failed, setFailed] = useState('') // sentence whose check got no answer – can be resent
+  const [said, setSaid] = useState('')
+  const [done, setDone] = useState(w.done_today)
+  const [clip, setClip] = useState(null) // { text, url } of the last spoken try
+  const canSpeak = mode !== 'type'
+  const canType = mode !== 'speak'
+
+  const check = async (text = sentence) => {
+    if (!text.trim()) return
+    setChecking(true)
+    setFailed('')
+    try {
+      const r = await api.checkWord(w.id, text)
+      setResult(r)
+      setSaid(text)
+      setPro('loading')
+      api.upgradeWord(w.word, text).then(setPro).catch(() => setPro(null))
+      speaker.speak(r.spoken_feedback)
+      if (r.correct && !done) {
+        setDone(true)
+        onDone()
+      }
+    } catch (e) {
+      message.error(e.message)
+      setFailed(text)
+    } finally {
+      setChecking(false)
+    }
+  }
+
+  const speakSentence = async () => {
+    try {
+      setResult(null)
+      setPro(null)
+      setFailed('')
+      const { text, url } = await voice.listen({ source: 'words', hint: `A sentence using the word "${w.word}". For example: ${w.example}` })
+      if (!text) {
+        api.deleteRecording(url) // nothing useful in it
+        return message.info('Kuch sunai nahi diya – dobara try karein.')
+      }
+      // one recording per word: the new take replaces the old one (file deleted too)
+      if (clip?.url && clip.url !== url) api.deleteRecording(clip.url)
+      setClip({ text, url })
+      setSentence(text)
+      check(text)
+    } catch (e) {
+      message.error(e.message)
+    }
+  }
+
+  return (
+    <Card style={{ marginBottom: 14 }} styles={{ body: { padding: 18 } }}>
+      <Flex justify="space-between" align="start" gap={12} wrap>
+        <div>
+          <Flex align="center" gap={8} wrap>
+            <Typography.Title level={3} style={{ margin: 0 }}>{w.word}</Typography.Title>
+            <SpeakButton text={`${w.word}. ${w.example}`} opts={{ speed: 0.85 }} size="middle" />
+            {w.pos && <Tag>{w.pos}</Tag>}
+            <Tag color="geekblue">{w.level}</Tag>
+            {review && <Tag color="purple">review</Tag>}
+            {done && <CheckCircleFilled style={{ color: '#52c41a', fontSize: 18 }} />}
+          </Flex>
+          {w.pronunciation && <Typography.Text type="secondary">/{w.pronunciation}/</Typography.Text>}
+        </div>
+      </Flex>
+      <div style={{ margin: '10px 0' }}>
+        <div><Typography.Text strong>Meaning: </Typography.Text>{w.meaning_en}</div>
+        <div style={{ marginTop: 4 }}>
+          <Typography.Text strong>Example: </Typography.Text>
+          <Typography.Text italic>{w.example}</Typography.Text>
+        </div>
+      </div>
+
+      <Typography.Text type="secondary" style={{ fontSize: 13 }}>
+        Ab is word se apna sentence {mode === 'speak' ? 'bolein' : mode === 'type' ? 'likhein' : 'bolein ya likhein'}:
+      </Typography.Text>
+      <Flex gap={10} align="center" style={{ marginTop: 6 }}>
+        {canSpeak && (
+          <MicButton size={canType ? 'middle' : 'large'} label={!canType} state={voice.state} level={voice.level}
+            onStart={speakSentence} onStop={voice.stop} disabled={checking} />
+        )}
+        {canType && (
+          <>
+            <Input
+              value={sentence}
+              onChange={(e) => setSentence(e.target.value)}
+              onPressEnter={() => check()}
+              placeholder={`Make a sentence with “${w.word}”…`}
+              size="large"
+            />
+            <Button type="primary" size="large" icon={<SendOutlined />} loading={checking} onClick={() => check()}>Check</Button>
+          </>
+        )}
+        {!canType && checking && <Typography.Text type="secondary"><Spin size="small" /> Checking…</Typography.Text>}
+      </Flex>
+
+      {clip && canSpeak && (
+        <Flex gap={10} align="center" wrap style={{ marginTop: 10, background: '#f6f8ff', borderRadius: 8, padding: '8px 12px' }}>
+          <VoiceClip url={clip.url} />
+          <Typography.Text type="secondary" style={{ fontSize: 13 }}>AI ne suna:</Typography.Text>
+          <Typography.Text style={{ fontSize: 15 }}>“{clip.text}”</Typography.Text>
+        </Flex>
+      )}
+
+      {result && (
+        <Alert
+          style={{ marginTop: 12 }}
+          type={result.correct ? 'success' : 'warning'}
+          showIcon
+          title={result.correct ? 'Correct! 👏' : 'Almost – thora sa theek karein'}
+          description={
+            <div>
+              {!result.correct && result.corrected && <div><b>Better:</b> <Diff said={said} better={result.corrected} /></div>}
+              {result.correct && result.tip && <div><b>Tip:</b> <Diff said={said} better={result.tip} /></div>}
+              <div style={{ marginTop: 4 }}>{result.explanation}</div>
+            </div>
+          }
+        />
+      )}
+      {failed && !checking && (
+        <Alert style={{ marginTop: 12 }} type="error" showIcon
+          title="Jawab nahi aaya – aapka sentence mehfooz hai"
+          action={<Button type="primary" size="small" icon={<ReloadOutlined />} onClick={() => check(failed)}>Dobara check karo</Button>} />
+      )}
+      {result && <ProVersion data={pro} />}
+    </Card>
+  )
+}
+
+export default function Words({ today, todayLoading, refresh, go, settings }) {
+  const mode = settings.input_mode || 'speak'
+  const [, force] = useState(0)
+  if (todayLoading && !today) return <Flex justify="center" style={{ padding: 80 }}><Spin size="large" /></Flex>
+  if (!today) return null
+
+  const all = [...today.new_words, ...today.review_words]
+  const done = all.filter((w) => w.done_today).length
+  const markDone = (w) => {
+    w.done_today = true
+    force((n) => n + 1)
+  }
+
+  return (
+    <div className="page">
+      <Flex justify="space-between" align="center" wrap gap={12}>
+        <div>
+          <Typography.Title level={2} style={{ margin: 0 }}>{today.past ? 'Words' : "Today's words"}</Typography.Title>
+          <Typography.Text type="secondary">
+            Har word suniye 🔊, matlab samjhiye, phir apna sentence boliye. Galti hogi to AI theek karke samjhayega.
+          </Typography.Text>
+        </div>
+        <Flex vertical align="end" style={{ minWidth: 160 }}>
+          <Typography.Text>{done} / {all.length} done</Typography.Text>
+          <Progress percent={all.length ? Math.round((done / all.length) * 100) : 0} size="small" />
+        </Flex>
+      </Flex>
+
+      <div style={{ marginTop: 20 }}>
+        {all.length === 0 && <Empty description="Is din ke liye koi word nahi mila" />}
+        {today.new_words.map((w) => <WordCard key={w.id} w={w} mode={mode} onDone={() => markDone(w)} />)}
+        {today.review_words.length > 0 && (
+          <>
+            <Typography.Title level={4} style={{ marginTop: 28 }}>Review – pichle din ke words</Typography.Title>
+            {today.review_words.map((w) => <WordCard key={w.id} w={w} mode={mode} review onDone={() => markDone(w)} />)}
+          </>
+        )}
+      </div>
+
+      <Flex justify="end" gap={8}>
+        <Button onClick={refresh}>Refresh</Button>
+        <Button type="primary" onClick={() => go('reading')}>Next: Reading →</Button>
+      </Flex>
+    </div>
+  )
+}
