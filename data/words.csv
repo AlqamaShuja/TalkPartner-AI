@@ -1,0 +1,201 @@
+word,level,pos,pronunciation,meaning_ur,meaning_en,example
+morning,A1,noun,MOR-ning,subah,the early part of the day,I drink tea every morning.
+breakfast,A1,noun,BREK-fuhst,nashta,the first meal of the day,I eat eggs for breakfast.
+family,A1,noun,FAM-uh-lee,khandan / ghar walay,"parents, children, brothers and sisters",My family lives in Lahore.
+friend,A1,noun,frend,dost,a person you like and trust,Ali is my best friend.
+happy,A1,adjective,HAP-ee,khush,feeling good,I am happy today.
+tired,A1,adjective,TY-erd,thaka hua,needing rest or sleep,I am tired after work.
+hungry,A1,adjective,HUNG-gree,bhooka,wanting to eat,I am hungry. Let's eat.
+busy,A1,adjective,BIZ-ee,masroof,having a lot to do,I am busy right now.
+weather,A1,noun,WETH-er,mausam,"how hot, cold, sunny or rainy it is",The weather is nice today.
+market,A1,noun,MAR-kit,bazaar,a place where you buy things,I go to the market on Sunday.
+price,A1,noun,prys,qeemat,how much money something costs,What is the price of this shirt?
+cheap,A1,adjective,cheep,sasta,not costing much money,This bag is very cheap.
+expensive,A1,adjective,ik-SPEN-siv,mehnga,costing a lot of money,That phone is too expensive.
+office,A1,noun,OF-is,daftar,a place where people work,I reach the office at nine.
+early,A1,adverb,UR-lee,jaldi / waqt se pehle,before the usual time,I wake up early.
+late,A1,adjective,layt,der se,after the usual time,Sorry I am late.
+always,A1,adverb,AWL-wayz,hamesha,every time,I always lock the door.
+sometimes,A1,adverb,SUM-tymz,kabhi kabhi,not always,Sometimes I walk to work.
+never,A1,adverb,NEV-er,kabhi nahi,not at any time,I never smoke.
+help,A1,verb,help,madad karna,to make something easier for someone,Can you help me please?
+need,A1,verb,need,zaroorat hona,must have something,I need some water.
+want,A1,verb,wont,chahna,to wish to have something,I want a cup of tea.
+understand,A1,verb,un-der-STAND,samajhna,to know the meaning of something,I understand you.
+remember,A1,verb,ri-MEM-ber,yaad rakhna / yaad aana,to keep in your mind,I remember your name.
+forget,A1,verb,fer-GET,bhool jana,to not remember,Don't forget your keys.
+clean,A1,adjective,kleen,saaf,not dirty,My room is clean.
+easy,A1,adjective,EE-zee,aasaan,not difficult,This lesson is easy.
+difficult,A1,adjective,DIF-i-kult,mushkil,not easy,English grammar is a little difficult.
+favorite,A1,adjective,FAY-ver-it,pasandeeda,liked more than others,Biryani is my favorite food.
+weekend,A1,noun,WEEK-end,haftay ki chutti (Saturday-Sunday),Saturday and Sunday,What do you do on the weekend?
+travel,A1,verb,TRAV-uhl,safar karna,to go from one place to another,I love to travel by train.
+cook,A1,verb,kook,khana pakana,to make food,My mother cooks very well.
+answer,A1,verb,AN-ser,jawab dena,to reply,Please answer the phone.
+ask,A1,verb,ask,poochna,to say a question,Can I ask a question?
+start,A1,verb,start,shuru karna,to begin,Let's start the meeting.
+finish,A1,verb,FIN-ish,khatam karna,to end something,I finish work at five.
+near,A1,preposition,neer,qareeb,not far,The shop is near my house.
+far,A1,adjective,far,door,a long distance away,The airport is far from here.
+healthy,A1,adjective,HEL-thee,sehatmand,good for your body,Fruit is healthy.
+quiet,A1,adjective,KWY-uht,khamosh / pursukoon,without noise,The library is very quiet.
+appointment,A2,noun,uh-POYNT-muhnt,mulaqat ka waqt (doctor waghera),a fixed time to meet someone,I have a doctor's appointment at four.
+arrange,A2,verb,uh-RAYNJ,intezam karna,to plan or organize something,I will arrange a car for you.
+borrow,A2,verb,BOR-oh,udhaar lena,to take something and give it back later,Can I borrow your pen?
+lend,A2,verb,lend,udhaar dena,to give something for a short time,Can you lend me some money?
+complain,A2,verb,kuhm-PLAYN,shikayat karna,to say you are not happy about something,He complained about the food.
+decide,A2,verb,di-SYD,faisla karna,to choose after thinking,I decided to learn English.
+delay,A2,noun,di-LAY,der / takheer,when something happens later than planned,The flight has a two-hour delay.
+describe,A2,verb,di-SKRYB,bayan karna,to say what something is like,Can you describe your city?
+experience,A2,noun,ik-SPEER-ee-uhns,tajurba,knowledge from doing something,I have five years of experience.
+improve,A2,verb,im-PROOV,behtar karna,to make something better,I want to improve my English.
+invite,A2,verb,in-VYT,dawat dena,to ask someone to come to an event,They invited us to the wedding.
+journey,A2,noun,JUR-nee,safar,a trip from one place to another,The journey took six hours.
+manage,A2,verb,MAN-ij,sambhalna / kar lena,to succeed in doing something difficult,I managed to finish on time.
+mistake,A2,noun,mi-STAYK,ghalti,something done wrong,Everyone makes mistakes.
+neighbour,A2,noun,NAY-ber,parosi,a person who lives next to you,My neighbour is very friendly.
+order,A2,verb,OR-der,mangwana / order dena,to ask for food or goods,I ordered a pizza.
+prefer,A2,verb,pri-FUR,tarjeeh dena / zyada pasand karna,to like one thing more than another,I prefer tea to coffee.
+receipt,A2,noun,ri-SEET,raseed,paper showing you paid,"Can I have the receipt, please?"
+recommend,A2,verb,rek-uh-MEND,mashwara dena / sifarish karna,to suggest something good,Can you recommend a good restaurant?
+reserve,A2,verb,ri-ZURV,pehle se book karna,to book in advance,I reserved a table for two.
+salary,A2,noun,SAL-uh-ree,tankhwah,money paid for work every month,My salary comes on the first.
+schedule,A2,noun,SKEJ-ool,nizam-ul-auqaat / time table,a plan of times for things,My schedule is full today.
+suggest,A2,verb,suhg-JEST,tajweez dena,to give an idea,I suggest we leave early.
+traffic,A2,noun,TRAF-ik,traffic / gaariyon ka rash,cars on the road,There was heavy traffic today.
+usually,A2,adverb,YOO-zhoo-uh-lee,aam tor par,most of the time,I usually sleep at eleven.
+worried,A2,adjective,WUR-eed,pareshan / fikrmand,feeling that something bad may happen,I am worried about my exam.
+excited,A2,adjective,ik-SY-tid,purjosh,very happy about something coming,I'm excited about the trip.
+confused,A2,adjective,kuhn-FYOOZD,uljha hua,not able to understand,I'm confused. Can you explain again?
+polite,A2,adjective,puh-LYT,mohazzab / ba-adab,speaking kindly and with respect,Always be polite to customers.
+comfortable,A2,adjective,KUMF-ter-buhl,aaramdeh,giving a relaxed feeling,This chair is very comfortable.
+available,A2,adjective,uh-VAY-luh-buhl,dastiyab / maujood,free to use or to meet,Are you available tomorrow?
+crowded,A2,adjective,KROW-did,bheer wala,full of people,The bus was very crowded.
+possible,A2,adjective,POS-uh-buhl,mumkin,can happen or be done,Is it possible to change my seat?
+probably,A2,adverb,PROB-uh-blee,shayad / ghaliban,very likely,I will probably come late.
+discount,A2,noun,DIS-kownt,riayat / discount,a lower price,Can you give me a discount?
+feedback,A2,noun,FEED-bak,raaye,comments about how good something is,Thank you for your feedback.
+guess,A2,verb,ges,andaza lagana,to say an answer without being sure,Can you guess my age?
+explain,A2,verb,ik-SPLAYN,wazahat karna / samjhana,to make something clear,Please explain this word.
+practice,A2,noun,PRAK-tis,mashq,doing something again and again to improve,Daily practice is important.
+habit,A2,noun,HAB-it,aadat,something you do often,Reading is a good habit.
+achieve,B1,verb,uh-CHEEV,hasil karna,to succeed in getting something by effort,She achieved her goal.
+afford,B1,verb,uh-FORD,istitaat rakhna / afford karna,to have enough money for something,I can't afford a new car.
+apparently,B1,adverb,uh-PAR-uhnt-lee,lagta hai ke / bazahir,it seems so from what you heard,Apparently the shop is closed today.
+argue,B1,verb,AR-gyoo,behas karna,to disagree in an angry way,They argue about money.
+attitude,B1,noun,AT-i-tood,rawayya,the way you think and feel about something,She has a positive attitude.
+avoid,B1,verb,uh-VOYD,bachna / gurez karna,to stay away from something,I avoid junk food.
+confident,B1,adjective,KON-fi-duhnt,pur-aitmaad,sure about your abilities,Practice makes you confident.
+convince,B1,verb,kuhn-VINS,qaail karna,to make someone believe something,I convinced my boss to give me leave.
+deadline,B1,noun,DED-lyn,aakhri tareekh,the time by which work must be done,The deadline is Friday.
+efficient,B1,adjective,i-FISH-uhnt,kaarguzar / mo'assar,working well without wasting time,This is an efficient way to work.
+encourage,B1,verb,in-KUR-ij,hosla afzai karna,to give someone support and confidence,My teacher encouraged me to speak.
+especially,B1,adverb,i-SPESH-uh-lee,khaas tor par,more than others,"I love fruit, especially mangoes."
+eventually,B1,adverb,i-VEN-choo-uh-lee,aakhir kar,"in the end, after a long time","Eventually, he found a job."
+familiar,B1,adjective,fuh-MIL-yer,maanoos / jaana pehchana,known to you,This place looks familiar.
+figure out,B1,phrase,FIG-yer owt,samajh lena / hal nikalna,to understand or solve,I can't figure out this problem.
+get along,B1,phrase,get uh-LONG,achhe taaluqaat hona,to have a friendly relationship,I get along well with my colleagues.
+honest,B1,adjective,ON-ist,imaandaar / sacha,telling the truth,"To be honest, I didn't like the movie."
+impress,B1,verb,im-PRES,mutassir karna,to make someone admire you,He impressed everyone in the interview.
+independent,B1,adjective,in-di-PEN-duhnt,khud-mukhtar,not needing others,She is very independent.
+look forward to,B1,phrase,look FOR-werd too,besabri se intezar karna,to feel happy about something coming,I look forward to meeting you.
+opportunity,B1,noun,op-er-TOO-ni-tee,mauqa,a chance to do something,This job is a great opportunity.
+patient,B1,adjective,PAY-shuhnt,sabr wala,able to wait calmly,Please be patient with me.
+persuade,B1,verb,per-SWAYD,manana / qaail karna,to make someone agree by giving reasons,I persuaded him to come.
+point of view,B1,phrase,poynt uhv vyoo,nuqta-e-nazar,the way someone thinks about something,I understand your point of view.
+postpone,B1,verb,pohst-POHN,multawi karna,to move to a later time,We postponed the meeting.
+priority,B1,noun,pry-OR-i-tee,tarjeeh / awwaleen kaam,the most important thing,My family is my priority.
+reliable,B1,adjective,ri-LY-uh-buhl,qabil-e-aitmaad,can be trusted,He is a reliable worker.
+responsible,B1,adjective,ri-SPON-suh-buhl,zimmedar,having a duty to do something,Who is responsible for this project?
+run out of,B1,phrase,run owt uhv,khatam ho jana,to have no more of something,We ran out of milk.
+solution,B1,noun,suh-LOO-shuhn,hal,a way to solve a problem,We need a quick solution.
+straightforward,B1,adjective,strayt-FOR-werd,seedha saada / aasaan,easy to understand,The process is quite straightforward.
+struggle,B1,verb,STRUG-uhl,jaddojehad karna / mushkil se karna,to try hard to do something difficult,I struggle with English pronunciation.
+suitable,B1,adjective,SOO-tuh-buhl,munasib,right for a purpose,Is this dress suitable for a wedding?
+take care of,B1,phrase,tayk kair uhv,khayal rakhna,to look after,I take care of my parents.
+temporary,B1,adjective,TEM-puh-rer-ee,aarzi,lasting a short time,This is a temporary job.
+though,B1,adverb,thoh,phir bhi / halanke,however,"It was raining. We went out, though."
+typical,B1,adjective,TIP-i-kuhl,aam / riwayati,normal for a person or thing,Tell me about a typical day in your life.
+willing,B1,adjective,WIL-ing,raazi / aamada,ready to do something,I'm willing to work hard.
+worth,B1,adjective,wurth,qabil / laiq,good enough to deserve something,The movie is worth watching.
+in charge of,B1,phrase,in charj uhv,zimmedar / incharge,having control of something,She is in charge of the team.
+accomplish,B2,verb,uh-KOM-plish,anjaam dena / mukammal karna,to finish something successfully,We accomplished a lot this week.
+acknowledge,B2,verb,uhk-NOL-ij,tasleem karna,to accept that something is true,He acknowledged his mistake.
+ambiguous,B2,adjective,am-BIG-yoo-uhs,mubham / ghair wazeh,having more than one meaning,The instructions were ambiguous.
+anticipate,B2,verb,an-TIS-i-payt,pehle se andaza lagana,to expect something before it happens,We anticipate some delays.
+assumption,B2,noun,uh-SUMP-shuhn,mafrooza,something you believe without proof,Don't make assumptions about people.
+beneficial,B2,adjective,ben-uh-FISH-uhl,faidamand,having a good effect,Exercise is beneficial for health.
+bring up,B2,phrase,bring up,zikr chherna,to start talking about a subject,She brought up an interesting point.
+compromise,B2,noun,KOM-pruh-myz,samjhota,an agreement where both sides give something,We reached a compromise.
+consistent,B2,adjective,kuhn-SIS-tuhnt,mustaqil / yaksaan,always the same,Be consistent in your practice.
+contribute,B2,verb,kuhn-TRIB-yoot,hissa dalna,to give something to help,Everyone contributed to the project.
+crucial,B2,adjective,KROO-shuhl,intehai ahem,extremely important,Communication is crucial in a team.
+deal with,B2,phrase,deel with,nimatna,to handle a problem or person,I can deal with this problem.
+determined,B2,adjective,di-TUR-mind,pukhta irada rakhne wala,having a strong wish to do something,She is determined to succeed.
+distinguish,B2,verb,di-STING-gwish,farq karna,to see the difference,Can you distinguish between the two sounds?
+elaborate,B2,verb,i-LAB-uh-rayt,tafseel se batana,to give more details,Could you elaborate on that?
+emphasize,B2,verb,EM-fuh-syz,zor dena,to show something is important,He emphasized the need for safety.
+evaluate,B2,verb,i-VAL-yoo-ayt,jaanchna / qadr ka andaza lagana,to judge how good something is,We need to evaluate the results.
+feasible,B2,adjective,FEE-zuh-buhl,qabil-e-amal,possible to do,Is this plan feasible?
+hesitate,B2,verb,HEZ-i-tayt,jhijhakna,to pause before doing something,Don't hesitate to ask questions.
+implement,B2,verb,IM-pli-ment,nafiz karna / amal mein lana,to put a plan into action,We will implement the new system next month.
+inevitable,B2,adjective,in-EV-i-tuh-buhl,na-guzeer,certain to happen,Change is inevitable.
+insight,B2,noun,IN-syt,baseerat / gehri samajh,a clear understanding,The book gave me new insights.
+keep up with,B2,phrase,keep up with,saath chalna / barabar rehna,to move at the same speed as,It's hard to keep up with technology.
+misunderstanding,B2,noun,mis-un-der-STAN-ding,ghalat fehmi,a failure to understand correctly,It was just a misunderstanding.
+negotiate,B2,verb,ni-GOH-shee-ayt,guft-o-shuneed karna / mol tol karna,to discuss to reach an agreement,I negotiated a better salary.
+overwhelmed,B2,adjective,oh-ver-WELMD,bojh tale daba hua,feeling too much pressure,I felt overwhelmed by work.
+perspective,B2,noun,per-SPEK-tiv,zaviya-e-nazar,a way of thinking about something,Try to see it from my perspective.
+point out,B2,phrase,poynt owt,nishandahi karna,to mention something important,He pointed out a mistake in my report.
+reluctant,B2,adjective,ri-LUK-tuhnt,hichkichata hua / na-raazi,not wanting to do something,He was reluctant to speak in public.
+resolve,B2,verb,ri-ZOLV,hal karna,to find a solution,We resolved the issue quickly.
+significant,B2,adjective,sig-NIF-i-kuhnt,numayan / ahem,large or important,There was a significant improvement.
+sophisticated,B2,adjective,suh-FIS-ti-kay-tid,naffees / pecheeda,advanced and complex,This is a sophisticated device.
+spontaneous,B2,adjective,spon-TAY-nee-uhs,bila-taammul / achanak,done without planning,It was a spontaneous decision.
+thorough,B2,adjective,THUR-oh,mukammal / tafseeli,careful about every detail,She did a thorough check.
+undoubtedly,B2,adverb,un-DOW-tid-lee,be-shak,without any doubt,It was undoubtedly the best day.
+vague,B2,adjective,vayg,ghair wazeh,not clear,His answer was vague.
+whereas,B2,conjunction,wair-AZ,jabke,comparing two different facts,"I like tea, whereas my wife likes coffee."
+come across,B2,phrase,kum uh-KROS,ittefaqan milna / lagna,to find by chance; to seem,I came across an old photo.
+take into account,B2,phrase,tayk IN-too uh-KOWNT,madde nazar rakhna,to consider,We must take the cost into account.
+on the other hand,B2,phrase,on thee UTH-er hand,doosri taraf,used to give the opposite point,"It's cheap. On the other hand, it's slow."
+articulate,C1,adjective,ar-TIK-yuh-luht,saaf aur mo'assar andaz mein bolne wala,able to express ideas clearly,She is very articulate in meetings.
+bear in mind,C1,phrase,bair in mynd,zehen mein rakhna,to remember something important,Bear in mind that the office closes early.
+coherent,C1,adjective,koh-HEER-uhnt,marboot / munazzam,logical and clear,Give a coherent answer.
+complacent,C1,adjective,kuhm-PLAY-suhnt,be-fikr / mutmain ho kar mehnat chhor dena,too satisfied to try harder,Don't become complacent after success.
+conscientious,C1,adjective,kon-shee-EN-shuhs,farz-shanas,careful and hard-working,He is a conscientious employee.
+constructive,C1,adjective,kuhn-STRUK-tiv,tameeri / mufeed,helpful and positive,Thanks for the constructive feedback.
+convey,C1,verb,kuhn-VAY,pohanchana / izhaar karna,to communicate an idea or feeling,It's hard to convey emotions in a text.
+detrimental,C1,adjective,det-ruh-MEN-tuhl,nuqsandeh,causing harm,Stress is detrimental to health.
+diligent,C1,adjective,DIL-i-juhnt,mehnati,showing care and effort,A diligent student practises daily.
+discrepancy,C1,noun,di-SKREP-uhn-see,tazad / farq,a difference that shouldn't exist,There is a discrepancy in the figures.
+eloquent,C1,adjective,EL-uh-kwuhnt,faseeh / khush-bayan,speaking beautifully and persuasively,He gave an eloquent speech.
+exacerbate,C1,verb,ig-ZAS-er-bayt,aur bigaarna,to make a problem worse,Shouting will only exacerbate the situation.
+facilitate,C1,verb,fuh-SIL-i-tayt,aasaan banana / sahulat dena,to make something easier,The app facilitates learning.
+far-fetched,C1,adjective,far-FECHT,baeed-az-qayas,hard to believe,His story sounds far-fetched.
+hinder,C1,verb,HIN-der,rukawat dalna,to make progress difficult,Fear can hinder your progress.
+in hindsight,C1,phrase,in HYND-syt,peeche mud kar dekhein to,thinking about the past with what you know now,"In hindsight, I should have studied more."
+intricate,C1,adjective,IN-tri-kuht,pecheeda,very detailed and complex,The design is intricate.
+meticulous,C1,adjective,muh-TIK-yuh-luhs,nihayat bareek-been,very careful about details,She is meticulous about her work.
+mitigate,C1,verb,MIT-i-gayt,kam karna (nuqsan),to make something less harmful,We need to mitigate the risks.
+nuance,C1,noun,NOO-ahns,bareek farq,a small difference in meaning,Learn the nuances of the language.
+on the verge of,C1,phrase,on thuh vurj uhv,kinaray par / qareeb,very close to doing something,He was on the verge of tears.
+paramount,C1,adjective,PAR-uh-mownt,sab se ahem,more important than anything,Safety is paramount.
+plausible,C1,adjective,PLAW-zuh-buhl,qabil-e-yaqeen,seeming reasonable,That's a plausible explanation.
+pragmatic,C1,adjective,prag-MAT-ik,amali,dealing with things sensibly,We need a pragmatic approach.
+proficient,C1,adjective,pruh-FISH-uhnt,mahir,skilled and experienced,She is proficient in three languages.
+prominent,C1,adjective,PROM-i-nuhnt,numayan / mash-hoor,important and well-known,He is a prominent writer.
+reconcile,C1,verb,REK-uhn-syl,sulah karana / ham-aahang karna,to make two things agree,It's hard to reconcile work and family.
+redundant,C1,adjective,ri-DUN-duhnt,ghair zaroori / faltu,not needed,Remove the redundant words.
+resilient,C1,adjective,ri-ZIL-yuhnt,lachakdar / mushkil se jald sambhalne wala,able to recover quickly,Children are very resilient.
+scrutinize,C1,verb,SKROO-ti-nyz,ghaur se jaanchna,to examine very carefully,The manager scrutinized the report.
+substantial,C1,adjective,suhb-STAN-shuhl,khaati / numayan miqdaar mein,large in amount,We made substantial progress.
+subtle,C1,adjective,SUT-uhl,lateef / bareek,not obvious,There is a subtle difference.
+tangible,C1,adjective,TAN-juh-buhl,thos / mehsoos kiya ja sake,real and clear,We need tangible results.
+tentative,C1,adjective,TEN-tuh-tiv,aarzi / ghair hatmi,not certain or final,We made tentative plans.
+ubiquitous,C1,adjective,yoo-BIK-wi-tuhs,har jagah maujood,found everywhere,Smartphones are ubiquitous now.
+unprecedented,C1,adjective,un-PRES-i-den-tid,be-misaal,never happened before,The city saw unprecedented rain.
+versatile,C1,adjective,VUR-suh-tuhl,hama-jahat,able to do many things,He is a versatile player.
+by and large,C1,phrase,by uhnd larj,majmooi tor par,generally,"By and large, the trip was a success."
+cut corners,C1,phrase,kut KOR-nerz,kaam mein shortcut / kotahi karna,to do something badly to save time or money,Don't cut corners on safety.
+the bottom line,C1,phrase,thuh BOT-uhm lyn,asal baat,the most important point,The bottom line is that we need more time.
