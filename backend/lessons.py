@@ -564,12 +564,62 @@ _WRITING_NITS = re.compile(r"comma|punctuat|period|full stop|apostrophe|capital|
                            r"question mark|exclamation", re.I)
 
 
+# base -> past / past participle (and other irregular forms) of common irregular verbs
+_IRREGULAR = {k: v.split() for k, v in {
+    "be": "am is are was were been being", "have": "has had having", "do": "does did done doing",
+    "go": "goes went gone going", "come": "comes came coming", "become": "becomes became becoming",
+    "get": "gets got gotten getting", "give": "gives gave given giving", "take": "took taken",
+    "make": "made", "see": "saw seen", "know": "knew known", "think": "thought", "bring": "brought",
+    "buy": "bought", "catch": "caught", "teach": "taught", "fight": "fought", "seek": "sought",
+    "find": "found", "feel": "felt", "keep": "kept", "leave": "left", "meet": "met", "sleep": "slept",
+    "sweep": "swept", "weep": "wept", "creep": "crept", "lose": "lost", "send": "sent", "spend": "spent",
+    "lend": "lent", "build": "built", "bend": "bent", "mean": "meant", "deal": "dealt", "dream": "dreamt dreamed",
+    "learn": "learnt learned", "burn": "burnt burned", "spell": "spelt spelled", "smell": "smelt smelled",
+    "say": "said", "pay": "paid", "lay": "laid", "lie": "lay lain lying lied", "tell": "told", "sell": "sold",
+    "hold": "held", "stand": "stood", "understand": "understood", "hear": "heard", "win": "won",
+    "run": "ran", "begin": "began begun", "drink": "drank drunk", "sing": "sang sung", "ring": "rang rung",
+    "swim": "swam swum", "sink": "sank sunk", "shrink": "shrank shrunk", "stink": "stank stunk",
+    "write": "wrote written", "ride": "rode ridden", "rise": "rose risen", "arise": "arose arisen",
+    "drive": "drove driven", "hide": "hid hidden", "bite": "bit bitten", "eat": "ate eaten",
+    "fall": "fell fallen", "forget": "forgot forgotten", "forgive": "forgave forgiven", "freeze": "froze frozen",
+    "speak": "spoke spoken", "steal": "stole stolen", "break": "broke broken", "choose": "chose chosen",
+    "wake": "woke woken", "wear": "wore worn", "tear": "tore torn", "bear": "bore born borne",
+    "swear": "swore sworn", "shake": "shook shaken", "mistake": "mistook mistaken", "undertake": "undertook undertaken",
+    "overcome": "overcame", "draw": "drew drawn", "grow": "grew grown", "throw": "threw thrown",
+    "blow": "blew blown", "fly": "flew flown flies", "show": "showed shown", "sew": "sewed sewn",
+    "fit": "fitted", "sit": "sat", "spit": "spat", "light": "lit lighted", "slide": "slid",
+    "feed": "fed", "lead": "led", "bleed": "bled", "breed": "bred", "speed": "sped", "flee": "fled",
+    "stick": "stuck", "strike": "struck", "hang": "hung", "dig": "dug", "spin": "spun", "swing": "swung",
+    "shine": "shone shined", "shoot": "shot", "withdraw": "withdrew withdrawn", "forbid": "forbade forbidden",
+    "foresee": "foresaw foreseen", "seek out": "sought out", "go through": "went through gone through",
+}.items()}
+
+
+def _forms(part: str) -> set[str]:
+    """Spoken forms of one word: come -> comes, came, coming; study -> studied; stop -> stopped."""
+    f = {part, part + "s", part + "es", part + "ed", part + "ing", part + "d", part + "'s"}
+    if part.endswith("e"):
+        f |= {part[:-1] + "ing", part[:-1] + "ed"}
+    if part.endswith("y") and len(part) > 2 and part[-2] not in "aeiou":
+        f |= {part[:-1] + "ies", part[:-1] + "ied"}
+    if len(part) >= 3 and part[-1] not in "aeiouwxy" and part[-2] in "aeiou" and part[-3] not in "aeiou":
+        f |= {part + part[-1] + "ed", part + part[-1] + "ing"}  # stop -> stopped, plan -> planning
+    if part.endswith("ie"):
+        f.add(part[:-2] + "ying")
+    f.update(_IRREGULAR.get(part, []))
+    for base, more in _IRREGULAR.items():  # compounds: overcome -> overcame
+        if part != base and part.endswith(base) and len(part) - len(base) >= 2:
+            f.update(part[:-len(base)] + m for m in more)
+    return f
+
+
 def _uses_word(word: str, sentence: str) -> bool:
-    """Is the target word (or a form of it: decided, deciding, studies...) in the sentence?"""
+    """Is the target word or phrase in the sentence, in any form? (came across, decided, studies, went through)"""
     toks = _norm_words(sentence)
     for part in _norm_words(word):
+        forms = _forms(part)
         stem = part[:-1] if len(part) > 4 and part[-1] in "ey" else part
-        if not any(t == part or t.startswith(stem) for t in toks):
+        if not any(t in forms or (len(stem) >= 5 and t.startswith(stem)) for t in toks):
             return False
     return True
 
