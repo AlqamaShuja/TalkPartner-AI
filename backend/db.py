@@ -80,6 +80,9 @@ CREATE TABLE IF NOT EXISTS pattern_attempts (
 CREATE TABLE IF NOT EXISTS pattern_days (day TEXT PRIMARY KEY, pattern_id TEXT);
 CREATE TABLE IF NOT EXISTS pattern_examples (pattern_id TEXT PRIMARY KEY, data TEXT);
 
+-- things the learner marked as read (kind = word | pattern), so revision can skip them
+CREATE TABLE IF NOT EXISTS read_marks (kind TEXT, item TEXT, day TEXT, PRIMARY KEY (kind, item));
+
 -- example sentences per word for the Word Bank, made by the AI once and kept
 CREATE TABLE IF NOT EXISTS word_examples (word_id INTEGER PRIMARY KEY, data TEXT);
 

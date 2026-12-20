@@ -124,3 +124,7 @@ mark.diff-new { background: #d3f9d8; color: #2b8a3e; font-weight: 600; padding: 
 .pattern-row:hover, .pattern-row.active { background: #f3f6ff; }
 .pattern-row + .pattern-row { border-top: 1px solid #f0f2f7; }
 .pattern-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #c5cbd8; display: inline-block; }
+
+/* read items fade so the eye goes to what is left */
+.wb-row.is-read { opacity: 0.6; }
+.wb-row.is-read:hover { opacity: 1; }

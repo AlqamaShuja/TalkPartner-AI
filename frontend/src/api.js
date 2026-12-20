@@ -35,6 +35,7 @@ export const api = {
   saveSettings: (s) => request('/api/settings', { method: 'POST', body: s }),
   stats: () => request('/api/stats'),
   myWords: () => request('/api/my-words'),
+  markRead: (kind, items, read = true) => request(`/api/read/${kind}`, { method: 'POST', body: { items: items.map(String), read } }),
   addWord: (word) => request('/api/words/mine', { method: 'POST', body: { word } }),
   deleteWord: (id) => request(`/api/words/mine/${id}`, { method: 'DELETE' }),
   wordExamples: (id, n) => request(`/api/words/${id}/examples?n=${n}`),

@@ -103,6 +103,16 @@ async def words_upgrade(body: UpgradeIn):
                                        {"natural": "", "phrases": [], "skipped": True})
 
 
+class ReadIn(BaseModel):
+    items: list[str]
+    read: bool = True
+
+
+@app.post("/api/read/{kind}")
+def mark_read(kind: str, body: ReadIn):
+    return lessons.mark_read(kind, body.items, body.read)
+
+
 @app.get("/api/my-words")
 def my_words():
     return lessons.my_words()

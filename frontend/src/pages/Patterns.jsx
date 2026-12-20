@@ -1,5 +1,5 @@
-import { CheckCircleFilled, ReloadOutlined, SendOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Col, Collapse, Empty, Flex, Input, Progress, Row, Segmented, Spin, Tag, Typography } from 'antd'
+import { CheckCircleFilled, CheckOutlined, EyeOutlined, ReloadOutlined, SendOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Card, Checkbox, Col, Collapse, Empty, Flex, Input, Progress, Row, Segmented, Spin, Tag, Typography } from 'antd'
 import { useEffect, useState } from 'react'
 import { api } from '../api'
 import { speaker } from '../audio'
@@ -158,7 +158,7 @@ function Practice({ p, goal, mode, onProgress }) {
   )
 }
 
-function PatternView({ p, goal, mode, onProgress, isToday }) {
+function PatternView({ p, goal, mode, onProgress, isToday, onRead }) {
   return (
     <Card className="pattern-card" styles={{ body: { padding: 20 } }}>
       <Flex gap={6} align="center" wrap style={{ marginBottom: 10 }}>
@@ -166,6 +166,8 @@ function PatternView({ p, goal, mode, onProgress, isToday }) {
         <Tag color="geekblue">{p.level} · {LEVEL_NAMES[p.level]}</Tag>
         <Tag>{p.group}</Tag>
         {p.learned && <Tag color="green" icon={<CheckCircleFilled />}>Seekh liya</Tag>}
+        <Button size="small" style={{ marginLeft: 'auto' }} type={p.read ? 'primary' : 'default'} ghost={p.read} icon={<CheckOutlined />}
+          onClick={() => onRead(p, !p.read)}>{p.read ? 'Parh liya' : 'Parh liya?'}</Button>
       </Flex>
       <Formula text={p.formula} />
       <Row gutter={16} style={{ marginTop: 16 }}>
@@ -191,6 +193,17 @@ export default function Patterns({ settings }) {
   const { data, setData, error, reload } = useLoad(api.patterns)
   const [openId, setOpenId] = useState(null)
   const [group, setGroup] = useState('all')
+  const [hideRead, setHideRead] = useState(() => localStorage.getItem('tp-pat-hide') === '1')
+  const { message } = App.useApp()
+  const onRead = async (p, read) => {
+    setData((d) => ({ ...d, patterns: d.patterns.map((x) => (x.id === p.id ? { ...x, read } : x)) }))
+    try {
+      await api.markRead('pattern', [p.id], read)
+    } catch (e) {
+      message.error(e.message)
+      reload()
+    }
+  }
 
   if (error) {
     return <div className="page"><Alert type="error" showIcon title="Patterns load nahi hue" description={error}
@@ -223,10 +236,14 @@ export default function Patterns({ settings }) {
       {openId && openId !== data.today && (
         <Button type="link" style={{ paddingLeft: 0 }} onClick={() => setOpenId(null)}>← Aaj ke pattern par wapas</Button>
       )}
-      {shown ? <PatternView p={shown} goal={data.goal} mode={mode} onProgress={onProgress} isToday={shown.id === data.today} />
+      {shown ? <PatternView p={shown} goal={data.goal} mode={mode} onProgress={onProgress} isToday={shown.id === data.today} onRead={onRead} />
         : <Empty />}
 
       <Typography.Title level={4} style={{ marginTop: 28 }}>Sab patterns</Typography.Title>
+      <Checkbox checked={hideRead} style={{ marginBottom: 10 }}
+        onChange={(e) => { setHideRead(e.target.checked); localStorage.setItem('tp-pat-hide', e.target.checked ? '1' : '0') }}>
+        Parhe hue patterns chhupayen ({data.patterns.filter((p) => p.read).length})
+      </Checkbox>
       <Flex gap={6} wrap style={{ marginBottom: 12 }}>
         {['all', ...new Set(data.patterns.map((p) => p.group))].map((g) => {
           const ps = g === 'all' ? data.patterns : data.patterns.filter((p) => p.group === g)
@@ -238,14 +255,15 @@ export default function Patterns({ settings }) {
         })}
       </Flex>
       <Collapse key={group} defaultActiveKey={group === 'all' ? [shown?.level] : Object.keys(LEVEL_NAMES)} items={Object.keys(LEVEL_NAMES).map((lv) => {
-        const ps = data.patterns.filter((p) => p.level === lv && (group === 'all' || p.group === group))
+        const ps = data.patterns.filter((p) => p.level === lv && (group === 'all' || p.group === group) && !(hideRead && p.read && p.id !== shownId))
         if (!ps.length) return null
         return {
           key: lv,
           label: <span><b>{lv}</b> · {LEVEL_NAMES[lv]} <Typography.Text type="secondary">({ps.filter((p) => p.learned).length}/{ps.length})</Typography.Text></span>,
           children: ps.map((p) => (
             <Flex key={p.id} className={`pattern-row ${p.id === shownId ? 'active' : ''}`} align="center" gap={10} wrap onClick={() => open(p.id)}>
-              {p.learned ? <CheckCircleFilled style={{ color: '#389e0d' }} /> : <span className="pattern-dot" />}
+              {p.learned ? <CheckCircleFilled title="Seekh liya" style={{ color: '#389e0d' }} />
+                : p.read ? <EyeOutlined title="Parh liya" style={{ color: '#3b5bdb' }} /> : <span className="pattern-dot" />}
               <Formula text={p.formula} size="small" />
               <Typography.Text type="secondary" style={{ marginLeft: 'auto' }}>{p.meaning}</Typography.Text>
             </Flex>

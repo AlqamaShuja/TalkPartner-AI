@@ -538,9 +538,11 @@ def patterns_view() -> dict:
     items = _patterns()
     done = {r["pattern_id"]: r["n"] for r in db.rows(
         "SELECT pattern_id, COUNT(DISTINCT lower(sentence)) n FROM pattern_attempts WHERE correct = 1 GROUP BY pattern_id")}
+    read = _read_marks("pattern")
     for p in items:
         p["correct"] = min(done.get(p["id"], 0), PATTERN_GOAL)
         p["learned"] = p["correct"] >= PATTERN_GOAL
+        p["read"] = p["id"] in read
     t = db.today()
     row = db.one("SELECT pattern_id FROM pattern_days WHERE day = ?", (t,))
     today = row["pattern_id"] if row and any(p["id"] == row["pattern_id"] for p in items) else None
@@ -1157,9 +1159,30 @@ def my_words(status: str = "all") -> list[dict]:
     last = {}
     for a in my:
         last[a["word_id"]] = a["sentence"]
+    read = _read_marks("word")
     for r in rows:
         r["my_sentence"] = last.get(r["id"], "")
+        r["read"] = str(r["id"]) in read
     return rows
+
+
+READ_KINDS = ("word", "pattern")
+
+
+def _read_marks(kind: str) -> set[str]:
+    return {r["item"] for r in db.rows("SELECT item FROM read_marks WHERE kind = ?", (kind,))}
+
+
+def mark_read(kind: str, items: list[str], read: bool) -> dict:
+    """Mark words or patterns as read (or unread again)."""
+    if kind not in READ_KINDS:
+        raise ValueError("Unknown kind")
+    for item in items[:500]:
+        if read:
+            db.execute("INSERT OR IGNORE INTO read_marks(kind, item, day) VALUES (?, ?, ?)", (kind, str(item), db.today()))
+        else:
+            db.execute("DELETE FROM read_marks WHERE kind = ? AND item = ?", (kind, str(item)))
+    return {"ok": True}
 
 
 EXAMPLE_COUNTS = (3, 5, 10)

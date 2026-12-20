@@ -1,4 +1,4 @@
-import { CheckCircleFilled, DeleteOutlined, DownOutlined, PlusOutlined, UpOutlined } from '@ant-design/icons'
+import { CheckCircleFilled, CheckOutlined, DeleteOutlined, DownOutlined, PlusOutlined, UpOutlined } from '@ant-design/icons'
 import { Alert, App, Button, Card, Empty, Flex, Input, Popconfirm, Segmented, Spin, Tag, Typography } from 'antd'
 import { useEffect, useMemo, useState } from 'react'
 import { BANK_CHANGED } from '../components/AddToBank'
@@ -45,10 +45,10 @@ function Sentences({ w, n }) {
   )
 }
 
-function WordRow({ w, n, startOpen, onDelete }) {
+function WordRow({ w, n, startOpen, onDelete, onRead }) {
   const [open, setOpen] = useState(!!startOpen)
   return (
-    <div className="wb-row">
+    <div className={`wb-row ${w.read ? 'is-read' : ''}`}>
       <Flex align="center" gap={10} wrap>
         <SpeakButton text={w.word} opts={{ speed: 0.85 }} />
         <Typography.Text strong style={{ fontSize: 17 }}>{w.word}</Typography.Text>
@@ -58,6 +58,9 @@ function WordRow({ w, n, startOpen, onDelete }) {
         <Typography.Text style={{ flex: 1, minWidth: 200 }}>{w.meaning_en}</Typography.Text>
         <Button size="small" type={open ? 'primary' : 'default'} icon={open ? <UpOutlined /> : <DownOutlined />}
           onClick={() => setOpen(!open)}>{n} sentences</Button>
+        <Button size="small" type={w.read ? 'primary' : 'default'} ghost={w.read} icon={<CheckOutlined />}
+          title={w.read ? 'Wapas "baqi" mein daalein' : 'Parh liya – agli dafa chhupa dein'}
+          onClick={() => { onRead([w], !w.read); if (!w.read) setOpen(false) }}>{w.read ? 'Parh liya' : 'Parh liya?'}</Button>
         {w.source === 'mine' && (
           <Popconfirm title={`“${w.word}” delete karein?`} okText="Delete" cancelText="Nahi" onConfirm={() => onDelete(w)}>
             <Button size="small" type="text" danger icon={<DeleteOutlined />} />
@@ -72,7 +75,19 @@ function WordRow({ w, n, startOpen, onDelete }) {
 /** Every word met so far, grouped by the day it was new, with as many example sentences as the learner wants. */
 export default function WordBank() {
   const { message } = App.useApp()
-  const { data, error, reload } = useLoad(api.myWords)
+  const { data, setData, error, reload } = useLoad(api.myWords)
+  const [show, setShow] = useState(() => localStorage.getItem('tp-wb-show') || 'left')
+  const changeShow = (v) => { setShow(v); localStorage.setItem('tp-wb-show', v) }
+  const markRead = async (ws, read) => {
+    const ids = new Set(ws.map((w) => w.id))
+    setData((d) => d.map((w) => (ids.has(w.id) ? { ...w, read } : w)))  // at once; the server follows
+    try {
+      await api.markRead('word', [...ids], read)
+    } catch (e) {
+      message.error(e.message)
+      reload()
+    }
+  }
   const [newWord, setNewWord] = useState('')
   const [adding, setAdding] = useState(false)
   const [justAdded, setJustAdded] = useState(null)
@@ -115,11 +130,12 @@ export default function WordBank() {
     const groups = new Map()
     for (const w of data || []) {
       if (q && !`${w.word} ${w.meaning_en}`.toLowerCase().includes(q.toLowerCase())) continue
+      if ((show === 'left' && w.read) || (show === 'read' && !w.read)) continue
       if (!groups.has(w.first_seen)) groups.set(w.first_seen, [])
       groups.get(w.first_seen).push(w)
     }
     return [...groups.entries()].sort((a, b) => b[0].localeCompare(a[0]))
-  }, [data, q])
+  }, [data, q, show])
 
   if (error) {
     return <div className="page"><Alert type="error" showIcon title="Words load nahi hue" description={error}
@@ -151,13 +167,22 @@ export default function WordBank() {
         <Typography.Text>Har word ke sentences:</Typography.Text>
         <Segmented value={n} onChange={changeN} options={COUNTS.map((c) => ({ value: c, label: String(c) }))} />
         <Input.Search allowClear placeholder="Word ya meaning dhoondein" style={{ width: 240 }} onChange={(e) => setQ(e.target.value)} />
+        <Segmented value={show} onChange={changeShow} options={[
+          { value: 'left', label: `Baqi (${data.filter((w) => !w.read).length})` },
+          { value: 'read', label: `Parh liye (${data.filter((w) => w.read).length})` },
+          { value: 'all', label: 'Sab' },
+        ]} />
       </Flex>
 
-      {days.length === 0 && <Empty description={q ? 'Koi word nahi mila' : 'Abhi koi word nahi – New Words se shuru karein'} />}
+      {days.length === 0 && <Empty description={q ? 'Koi word nahi mila'
+        : show === 'left' && data.length ? 'Shabash! Sab words parh liye 🎉 – "Parh liye" ya "Sab" mein dekh sakte hain.'
+          : show === 'read' ? 'Abhi koi word "parh liya" mark nahi kiya.' : 'Abhi koi word nahi – New Words se shuru karein'} />}
       {days.map(([day, words]) => (
         <Card key={day} size="small" style={{ marginBottom: 14 }}
-          title={`${weekday(day)}, ${shortDay(day)}`} extra={<Typography.Text type="secondary">{words.length} words</Typography.Text>}>
-          {words.map((w) => <WordRow key={w.id} w={w} n={n} startOpen={w.id === justAdded} onDelete={remove} />)}
+          title={`${weekday(day)}, ${shortDay(day)}`}
+          extra={<Flex gap={8} align="center"><Typography.Text type="secondary">{words.length} words</Typography.Text>
+            {words.some((w) => !w.read) && <Button size="small" icon={<CheckOutlined />} onClick={() => markRead(words.filter((w) => !w.read), true)}>Sab parh liye</Button>}</Flex>}>
+          {words.map((w) => <WordRow key={w.id} w={w} n={n} startOpen={w.id === justAdded} onDelete={remove} onRead={markRead} />)}
         </Card>
       ))}
     </div>
