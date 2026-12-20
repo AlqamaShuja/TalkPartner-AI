@@ -237,6 +237,31 @@ def check_examples(sentences: list[str]) -> str:
             "If you have any doubt, mark it false.\n" + "\n".join(f"{i + 1}. {s}" for i, s in enumerate(sentences)))
 
 
+def check_pattern(formula: str, meaning: str, sentence: str, level: str) -> str:
+    return (
+        f"An English learner (CEFR {level}, native Urdu speaker) is practising the sentence pattern "
+        f"\"{formula}\" (meaning: {meaning}). They made this sentence:\n\"{sentence}\"\n\n"
+        + SPOKEN_RULES +
+        "Judge it kindly, like a friendly teacher.\n"
+        "- corrected: the sentence with only the real mistakes fixed, smallest possible changes, keeping the "
+        "pattern (repeat it unchanged if it is correct). Do not add optional words or rephrase for style.\n"
+        f"- explanation: the real mistake and why, in {explain_lang(level)}. If correct, an empty string. "
+        "Max 2 short sentences. Never mention punctuation or capital letters.\n"
+        "- spoken_feedback: one or two warm sentences a teacher would say out loud (English only)."
+    )
+
+
+def pattern_examples(formula: str, meaning: str, level: str, n: int, have: list[str]) -> str:
+    return (
+        f"Write {n} different example sentences in natural, everyday spoken English that use the pattern "
+        f"\"{formula}\" (meaning: {meaning}) for a CEFR {level} learner. Each sentence: 5 to 16 words, follows "
+        "the pattern exactly, and shows a different real-life situation: home, work, friends, family, shopping, "
+        "travel, study, feelings, weather. Every sentence must be perfectly correct, natural English that a "
+        "teacher would happily use. English only."
+        + (" Do not repeat these: " + " | ".join(have[:12]) if have else "")
+    )
+
+
 def new_words(level: str, count: int, avoid: list[str]) -> str:
     return (
         f"Give {count} useful English words for a CEFR {level} learner whose native language is Urdu. "

@@ -1,5 +1,6 @@
 import {
   BarChartOutlined, BookOutlined, CommentOutlined, CoffeeOutlined, DashboardOutlined, FireOutlined, HomeOutlined,
+  BlockOutlined,
   AudioOutlined,
   ProfileOutlined,
   SoundOutlined,
@@ -19,6 +20,7 @@ import Onboarding from './pages/Onboarding'
 import ProgressPage from './pages/Progress'
 import Reading from './pages/Reading'
 import Settings from './pages/Settings'
+import Patterns from './pages/Patterns'
 import Pronunciation from './pages/Pronunciation'
 import Twisters from './pages/Twisters'
 import WordBank from './pages/WordBank'
@@ -26,7 +28,7 @@ import Words from './pages/Words'
 
 const { Sider, Header, Content } = Layout
 const DAILY_GOAL_MIN = 20
-const PRACTICE_PAGES = new Set(['words', 'reading', 'topic', 'roleplay', 'free', 'twisters', 'pronunciation'])
+const PRACTICE_PAGES = new Set(['words', 'reading', 'topic', 'roleplay', 'free', 'twisters', 'pronunciation', 'patterns'])
 const LESSON_PAGES = new Set(['words', 'reading', 'topic', 'roleplay'])  // can also open an earlier day's lesson
 
 /** Page (and earlier lesson day) live in the address, so a browser refresh stays where you were: #words@2026-12-17 */
@@ -47,6 +49,7 @@ const MENU = [
   { key: 'feedback', icon: <TrophyOutlined />, label: '5. Feedback' },
   { type: 'divider' },
   { key: 'free', icon: <WechatOutlined />, label: 'Free Talk' },
+  { key: 'patterns', icon: <BlockOutlined />, label: 'Sentence Patterns' },
   { key: 'wordbank', icon: <ProfileOutlined />, label: 'Word Bank' },
   { key: 'pronunciation', icon: <AudioOutlined />, label: 'Pronunciation' },
   { key: 'twisters', icon: <SoundOutlined />, label: 'Tongue Twisters' },
@@ -140,6 +143,7 @@ export default function App() {
     roleplay: <Conversation key={`roleplay-${lessonKey}-${lesson.today?.roleplay?.id}`} mode="roleplay" {...lesson} />,
     free: <Conversation key="free" mode="free" {...common} />,
     pronunciation: <Pronunciation />,
+    patterns: <Patterns settings={s} />,
     twisters: <Twisters />,
     wordbank: <WordBank />,
     feedback: <Feedback {...common} />,

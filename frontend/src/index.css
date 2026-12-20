@@ -105,3 +105,22 @@ mark.diff-new { background: #d3f9d8; color: #2b8a3e; font-weight: 600; padding: 
 
 /* floating '+ Word Bank' button over selected text */
 .select-to-bank { position: fixed; z-index: 1100; filter: drop-shadow(0 4px 12px rgba(30, 45, 90, 0.25)); }
+
+/* sentence patterns: the formula as coloured blocks, like a teacher's board */
+.formula-part-wrap { display: inline-flex; align-items: center; gap: 6px; }
+.formula-plus { color: #8a94a6; font-weight: 600; }
+.formula-part { border-radius: 8px; font-weight: 600; white-space: nowrap; }
+.formula.large .formula-part { padding: 6px 12px; font-size: 18px; }
+.formula.small .formula-part { padding: 1px 7px; font-size: 13px; }
+.formula-part.p0 { background: #e7f5ff; color: #1864ab; }
+.formula-part.p1 { background: #f3f0ff; color: #5f3dc4; }
+.formula-part.p2 { background: #fff4e6; color: #a8590d; }
+.formula-part.p3 { background: #ebfbee; color: #2b8a3e; }
+.formula-part.p4 { background: #fff0f6; color: #a61e4d; }
+.pattern-examples { margin: 0; padding-left: 22px; line-height: 1.6; }
+.pattern-examples li + li { margin-top: 8px; }
+.pattern-practice { background: #fbfcff; border-color: #dbe4ff; }
+.pattern-row { padding: 8px 6px; border-radius: 8px; cursor: pointer; }
+.pattern-row:hover, .pattern-row.active { background: #f3f6ff; }
+.pattern-row + .pattern-row { border-top: 1px solid #f0f2f7; }
+.pattern-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #c5cbd8; display: inline-block; }

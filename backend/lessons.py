@@ -505,6 +505,126 @@ def save_pron_quiz(unit_id: str, score: int, total: int) -> dict:
     return {"ok": True}
 
 
+# ------------------------------------------------------------------ sentence patterns
+PATTERN_GOAL = 3  # correct sentences before a pattern counts as learned
+
+
+def _patterns() -> list[dict]:
+    return json.loads((config.DATA_DIR / "patterns.json").read_text(encoding="utf-8"))["patterns"]
+
+
+def _pattern(pattern_id: str) -> dict:
+    p = next((x for x in _patterns() if x["id"] == pattern_id), None)
+    if not p:
+        raise ValueError("Unknown sentence pattern")
+    return p
+
+
+def _follows(p: dict, sentence: str) -> bool:
+    s = " ".join(sentence.lower().replace("’", "'").split())
+    return all(re.search(r, s) for r in p["require"])
+
+
+def patterns_view() -> dict:
+    """All patterns with progress, and the pattern of the day (the next one not learned yet, from the learner's level)."""
+    items = _patterns()
+    done = {r["pattern_id"]: r["n"] for r in db.rows(
+        "SELECT pattern_id, COUNT(DISTINCT lower(sentence)) n FROM pattern_attempts WHERE correct = 1 GROUP BY pattern_id")}
+    for p in items:
+        p["correct"] = min(done.get(p["id"], 0), PATTERN_GOAL)
+        p["learned"] = p["correct"] >= PATTERN_GOAL
+    t = db.today()
+    row = db.one("SELECT pattern_id FROM pattern_days WHERE day = ?", (t,))
+    today = row["pattern_id"] if row and any(p["id"] == row["pattern_id"] for p in items) else None
+    if not today:
+        level = db.get_settings()["level"]
+        start = config.LEVELS.index(level) if level in config.LEVELS else 0
+        order = sorted(items, key=lambda p: (config.LEVELS.index(p["level"]) < start, config.LEVELS.index(p["level"])))
+        nxt = next((p for p in order if not p["learned"]), order[0])
+        today = nxt["id"]
+        db.execute("INSERT OR REPLACE INTO pattern_days(day, pattern_id) VALUES (?, ?)", (t, today))
+    return {"today": today, "goal": PATTERN_GOAL, "patterns": items}
+
+
+async def check_pattern(pattern_id: str, sentence: str) -> dict:
+    p = _pattern(pattern_id)
+    level = db.get_settings()["level"]
+    follows = _follows(p, sentence)
+    res = {"corrected": "", "explanation": "", "spoken_feedback": ""}
+    changed: list[str] = []
+    if follows:
+        schema = {"type": "object", "properties": {k: {"type": "string"} for k in ("corrected", "explanation", "spoken_feedback")},
+                  "required": ["corrected", "explanation", "spoken_feedback"]}
+        for _ in range(2):  # the bigger model: these are exactly the classic mistakes a weaker check lets through
+            res = await llm.chat([{"role": "user", "content": prompts.check_pattern(
+                p["formula"], p["meaning"], sentence, level)}], schema=schema, temperature=0.3, num_predict=350,
+                model=config.EXAMPLES_MODEL)
+            if (res.get("corrected") or "").strip():
+                break
+        res["corrected"] = (res.get("corrected") or "").strip() or sentence
+        changed = _real_changes(sentence, res["corrected"], strict=True)
+        if res.get("corrected") and not _follows(p, res["corrected"]):
+            changed = []  # the "correction" dropped the pattern itself: not a usable correction
+            res["corrected"] = ""
+    correct = follows and not changed
+    res["tip"] = ""
+    if correct:
+        if res.get("corrected") and _norm_words(res["corrected"]) != _norm_words(sentence):
+            res["tip"] = res["corrected"]  # only small glue words differ
+        res["explanation"] = "Shabash! Pattern bhi sahi aur grammar bhi."
+        res["spoken_feedback"] = "Great sentence! Well done."
+    elif not follows:
+        res["explanation"] = f"Is jumle mein pattern nahi mila. Formula yaad rakhein: {p['formula']}"
+        res["spoken_feedback"] = "Nice try, but use the pattern in your sentence. Try once more."
+        res["corrected"] = ""
+    else:
+        expl = _drop_writing_nits(res.get("explanation", ""))
+        parts = [s for s in re.split(r"(?<=[.!?;])\s+", expl) if set(changed) & set(_norm_words(s))]
+        res["explanation"] = " ".join(parts) or "Hare words dekhein – wahan galti thi."
+    res.update(correct=correct, follows=follows)
+    db.execute("INSERT INTO pattern_attempts(day, pattern_id, sentence, correct, feedback) VALUES (?, ?, ?, ?, ?)",
+               (db.today(), pattern_id, sentence.strip(), int(correct), json.dumps(res)))
+    res["progress"] = min(PATTERN_GOAL, db.one(
+        "SELECT COUNT(DISTINCT lower(sentence)) n FROM pattern_attempts WHERE pattern_id = ? AND correct = 1", (pattern_id,))["n"])
+    return res
+
+
+async def pattern_examples(pattern_id: str, n: int) -> list[dict]:
+    """The pattern's own examples (with Roman Urdu), then AI sentences checked like the Word Bank ones."""
+    p = _pattern(pattern_id)
+    n = max(1, min(10, n))
+    own = p["examples"]
+    extra = db.get_json("SELECT data FROM pattern_examples WHERE pattern_id = ?", (pattern_id,)) or []
+    rounds = 2 if extra else 4
+    seen = {_norm_text(x["en"]) for x in own} | {_norm_text(x) for x in extra}
+    level = db.get_settings()["level"]
+    for _ in range(rounds):
+        if len(own) + len(extra) >= n:
+            break
+        want = min(14, max(5, 2 * (n - len(own) - len(extra))))
+        try:
+            res = await llm.chat([{"role": "user", "content": prompts.pattern_examples(
+                p["formula"], p["meaning"], level, want, [x["en"] for x in own] + extra)}],
+                schema={"type": "object", "properties": {"sentences": {"type": "array", "items": {"type": "string"},
+                                                                       "minItems": want, "maxItems": want}},
+                        "required": ["sentences"]}, temperature=0.8, num_predict=120 + 40 * want,
+                model=config.EXAMPLES_MODEL)
+        except llm.LLMError as e:
+            if "invalid JSON" not in str(e):
+                raise
+            continue
+        fresh = []
+        for x in res.get("sentences") or []:
+            x = " ".join((x or "").split()).strip("\"' ")
+            key = _norm_text(x)
+            if 4 <= len(key.split()) <= 25 and key not in seen and _follows(p, x) and not _URDU_SCRIPT.search(x):
+                seen.add(key)
+                fresh.append(x)
+        extra += await _correct_only(fresh)
+    db.execute("INSERT OR REPLACE INTO pattern_examples(pattern_id, data) VALUES (?, ?)", (pattern_id, json.dumps(extra)))
+    return (own + [{"en": x, "ur": ""} for x in extra])[:n]
+
+
 def _repeat_unit(words: list[str]) -> int:
     """Length of the part that the twister repeats (the whole text if it doesn't repeat)."""
     for times in range(len(words), 1, -1):
@@ -751,7 +871,7 @@ _MINOR_WORDS = {
 }
 
 
-def _real_changes(said: str, corrected: str) -> list[str]:
+def _real_changes(said: str, corrected: str, strict: bool = False) -> list[str]:
     """
     Real mistakes the correction fixed, ignoring punctuation/capitals.
     A word REPLACED by another (go -> went) is a mistake. Only adding/dropping small glue words is not.
@@ -782,6 +902,9 @@ def _real_changes(said: str, corrected: str) -> list[str]:
         elif op == "insert":
             # a word the learner left out is a real mistake; a word they ADDED that the model dropped is just style
             out += [t for t in new if t not in _MINOR_WORDS]
+        elif op == "delete" and strict:
+            # in pattern practice a dropped word is the fix itself ("too much hot", "such a weather")
+            out += old
     return out
 
 

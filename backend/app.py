@@ -242,6 +242,28 @@ def pronunciation_quiz(body: PronQuizIn):
     return lessons.save_pron_quiz(body.unit, body.score, body.total)
 
 
+@app.get("/api/patterns")
+def patterns():
+    return lessons.patterns_view()
+
+
+@app.get("/api/patterns/{pattern_id}/examples")
+async def pattern_examples(pattern_id: str, n: int = 5):
+    return await lessons.pattern_examples(pattern_id, n)
+
+
+class PatternCheckIn(BaseModel):
+    id: str
+    sentence: str
+
+
+@app.post("/api/patterns/check")
+async def pattern_check(body: PatternCheckIn):
+    if not body.sentence.strip():
+        raise HTTPException(400, "Empty sentence")
+    return await lessons.check_pattern(body.id, body.sentence.strip())
+
+
 class SentenceIn(BaseModel):
     word_id: int
     sentence: str
@@ -306,7 +328,7 @@ def export_csv(what: str):
 
 
 # ---------------------------------------------------------------- speech
-SOURCES = {"words", "topic", "roleplay", "free", "reading", "mictest", "twister", "pron"}
+SOURCES = {"words", "topic", "roleplay", "free", "reading", "mictest", "twister", "pron", "patterns"}
 
 
 def _save_recording(data: bytes, source: str, text: str) -> str:

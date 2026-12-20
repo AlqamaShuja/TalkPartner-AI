@@ -72,6 +72,14 @@ CREATE TABLE IF NOT EXISTS pron_attempts (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+-- sentence patterns (data/patterns.json): practice sentences, the pattern of each day, AI example sentences
+CREATE TABLE IF NOT EXISTS pattern_attempts (
+    id INTEGER PRIMARY KEY, day TEXT, pattern_id TEXT, sentence TEXT, correct INTEGER, feedback TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS pattern_days (day TEXT PRIMARY KEY, pattern_id TEXT);
+CREATE TABLE IF NOT EXISTS pattern_examples (pattern_id TEXT PRIMARY KEY, data TEXT);
+
 -- example sentences per word for the Word Bank, made by the AI once and kept
 CREATE TABLE IF NOT EXISTS word_examples (word_id INTEGER PRIMARY KEY, data TEXT);
 
