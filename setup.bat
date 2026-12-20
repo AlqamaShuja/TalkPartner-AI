@@ -29,6 +29,8 @@ if errorlevel 1 (
     )
 )
 ollama pull qwen2.5:3b || goto :error
+REM bigger model for Word Bank sentences, own words and "Speak like a pro"
+ollama pull qwen2.5:7b || goto :error
 
 echo.
 echo Setup complete. Run start.bat to open TalkPartner.
