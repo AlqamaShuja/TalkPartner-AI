@@ -27,7 +27,7 @@ function Formula({ text, size = 'large' }) {
 }
 
 function Examples({ p }) {
-  const [n, setN] = useState(() => Number(localStorage.getItem('tp-pat-n')) || 5)
+  const [n, setN] = useState(() => Number(localStorage.getItem('tp-pat-n')) || 3)
   const [list, setList] = useState(() => exCache.get(p.id) || p.examples)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(null)

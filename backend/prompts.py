@@ -202,7 +202,8 @@ def upgrade_sentence(word: str, sentence: str) -> str:
 def word_examples(word: str, pos: str, meaning: str, level: str, n: int, have: list[str]) -> str:
     return (
         f"Write {n} different example sentences in natural, everyday spoken English using \"{word}\" "
-        f"({pos}: {meaning}) for a CEFR {level} learner. Each sentence: 6 to 16 words, uses \"{word}\" "
+        f"({pos}: {meaning}) for a CEFR {level} learner, like the examples in a good learner's dictionary. "
+        f"Each sentence: short (5 to 12 words), one clear idea, uses \"{word}\" "
         "(any form, e.g. a different tense) with this meaning, and shows a different real-life situation: "
         "home, work, friends, family, shopping, travel, study, feelings. Mix statements, questions and "
         "negatives, and past, present and future. Every sentence must be perfectly correct, natural English "

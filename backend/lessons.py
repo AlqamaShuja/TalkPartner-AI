@@ -599,6 +599,16 @@ async def check_pattern(pattern_id: str, sentence: str) -> dict:
 
 async def pattern_examples(pattern_id: str, n: int) -> list[dict]:
     """The pattern's own examples (with Roman Urdu), then AI sentences checked like the Word Bank ones."""
+    async with _example_lock(f"p{pattern_id}"):
+        return await _pattern_examples(pattern_id, n)
+
+
+def prefetch_pattern_examples(pattern_id: str, n: int = 10):
+    """Make the day's examples while the learner reads the formula; gives way to anything they are waiting for."""
+    asyncio.create_task(llm.run_in_background(pattern_examples(pattern_id, n), None))
+
+
+async def _pattern_examples(pattern_id: str, n: int) -> list[dict]:
     p = _pattern(pattern_id)
     n = max(1, min(10, n))
     own = p["examples"]
@@ -609,14 +619,13 @@ async def pattern_examples(pattern_id: str, n: int) -> list[dict]:
     for _ in range(rounds):
         if len(own) + len(extra) >= n:
             break
-        want = min(14, max(5, 2 * (n - len(own) - len(extra))))
+        want = min(12, max(4, 2 * (n - len(own) - len(extra))))
         try:
             res = await llm.chat([{"role": "user", "content": prompts.pattern_examples(
                 p["formula"], p["meaning"], level, want, [x["en"] for x in own] + extra)}],
                 schema={"type": "object", "properties": {"sentences": {"type": "array", "items": {"type": "string"},
                                                                        "minItems": want, "maxItems": want}},
-                        "required": ["sentences"]}, temperature=0.8, num_predict=120 + 40 * want,
-                model=config.EXAMPLES_MODEL)
+                        "required": ["sentences"]}, temperature=0.8, num_predict=100 + 30 * want)
         except llm.LLMError as e:
             if "invalid JSON" not in str(e):
                 raise
@@ -1156,8 +1165,20 @@ def my_words(status: str = "all") -> list[dict]:
 EXAMPLE_COUNTS = (3, 5, 10)
 
 
+_example_locks: dict[str, asyncio.Lock] = {}
+
+
+def _example_lock(key: str) -> asyncio.Lock:
+    return _example_locks.setdefault(key, asyncio.Lock())
+
+
 async def word_examples(word_id: int, n: int) -> list[str]:
     """n everyday sentences using one word, made once by the AI and kept, so repeating is instant."""
+    async with _example_lock(f"w{word_id}"):
+        return await _word_examples(word_id, n)
+
+
+async def _word_examples(word_id: int, n: int) -> list[str]:
     w = db.one("SELECT * FROM words WHERE id = ?", (word_id,))
     if not w:
         raise ValueError("Unknown word")
@@ -1171,15 +1192,14 @@ async def word_examples(word_id: int, n: int) -> list[str]:
     for _ in range(rounds):
         if len(have) >= n:
             break
-        want = min(14, max(5, 2 * (n - len(have))))  # about half fail the strict checks below
+        want = min(12, max(4, 2 * (n - len(have))))  # about half fail the strict checks below
         try:
-            # the bigger model: learners copy these sentences, so they must be correct English
+            # the small model writes quickly; _correct_only below has both models check every sentence
             res = await llm.chat([{"role": "user", "content": prompts.word_examples(
                 w["word"], w["pos"], w["meaning_en"], level, want, have)}],
                 schema={"type": "object", "properties": {"sentences": {"type": "array", "items": {"type": "string"},
                                                                        "minItems": want, "maxItems": want}},
-                        "required": ["sentences"]}, temperature=0.8, num_predict=120 + 40 * want,
-                model=config.EXAMPLES_MODEL)
+                        "required": ["sentences"]}, temperature=0.8, num_predict=100 + 30 * want)
         except llm.LLMError as e:
             if "invalid JSON" not in str(e):
                 raise

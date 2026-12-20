@@ -243,8 +243,10 @@ def pronunciation_quiz(body: PronQuizIn):
 
 
 @app.get("/api/patterns")
-def patterns():
-    return lessons.patterns_view()
+async def patterns():
+    view = lessons.patterns_view()
+    lessons.prefetch_pattern_examples(view["today"])
+    return view
 
 
 @app.get("/api/patterns/{pattern_id}/examples")
