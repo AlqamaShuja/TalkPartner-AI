@@ -10,6 +10,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { api } from './api'
 import { agoLabel, shortDay } from './dates'
 import { useLoad } from './hooks'
+import { SelectionToBank } from './components/AddToBank'
 import Conversation from './pages/Conversation'
 import Dashboard from './pages/Dashboard'
 import Feedback from './pages/Feedback'
@@ -173,6 +174,7 @@ export default function App() {
           </Flex>
         </Header>
         <Content>
+          <SelectionToBank />
           {problems.length > 0 && (
             <div style={{ maxWidth: 920, margin: '16px auto 0', padding: '0 20px' }}>
               <Alert type="warning" showIcon title="Setup needed"

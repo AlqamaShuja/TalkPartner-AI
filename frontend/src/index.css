@@ -97,3 +97,6 @@ mark.diff-new { background: #d3f9d8; color: #2b8a3e; font-weight: 600; padding: 
   background: #fff; border: 1px solid #e3e7f0; border-radius: 14px;
   padding: 10px 16px; box-shadow: 0 6px 24px rgba(30, 45, 90, 0.14);
 }
+
+/* floating '+ Word Bank' button over selected text */
+.select-to-bank { position: fixed; z-index: 1100; filter: drop-shadow(0 4px 12px rgba(30, 45, 90, 0.25)); }

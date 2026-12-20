@@ -1,6 +1,7 @@
 import { CheckCircleFilled, DeleteOutlined, DownOutlined, PlusOutlined, UpOutlined } from '@ant-design/icons'
 import { Alert, App, Button, Card, Empty, Flex, Input, Popconfirm, Segmented, Spin, Tag, Typography } from 'antd'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { BANK_CHANGED } from '../components/AddToBank'
 import { api } from '../api'
 import SpeakButton from '../components/SpeakButton'
 import { shortDay, weekday } from '../dates'
@@ -75,6 +76,10 @@ export default function WordBank() {
   const [newWord, setNewWord] = useState('')
   const [adding, setAdding] = useState(false)
   const [justAdded, setJustAdded] = useState(null)
+  useEffect(() => {
+    window.addEventListener(BANK_CHANGED, reload)
+    return () => window.removeEventListener(BANK_CHANGED, reload)
+  }, [reload])
 
   const add = async () => {
     const t = newWord.trim()

@@ -2,6 +2,7 @@ import { Flex, Popover, Spin, Typography } from 'antd'
 import { useState } from 'react'
 import { api } from '../api'
 import SpeakButton from '../components/SpeakButton'
+import { AddToBankButton } from './AddToBank'
 
 const cache = new Map()
 
@@ -30,6 +31,7 @@ export default function WordPopover({ word, context, children, known }) {
       {info.pronunciation && <Typography.Text type="secondary">/{info.pronunciation}/</Typography.Text>}
       <Typography.Text>{info.meaning_en}</Typography.Text>
       {info.example && <Typography.Text italic type="secondary">“{info.example}”</Typography.Text>}
+      <div style={{ marginTop: 4 }}><AddToBankButton key={info.word || word} word={info.word || word} /></div>
     </Flex>
   ) : err ? <Typography.Text type="danger">{err}</Typography.Text> : <Spin size="small" />
 
