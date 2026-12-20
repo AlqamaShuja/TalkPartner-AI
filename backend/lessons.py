@@ -520,6 +520,14 @@ def _pattern(pattern_id: str) -> dict:
     return p
 
 
+def _fix_double_comparative(said: str, corrected: str) -> str:
+    """'more taller' -> 'taller', 'most tallest' -> 'tallest': the model sometimes 'fixes' it to 'more tall'."""
+    m = re.search(r"\b(more|most) (\w+?)(er|est)\b", said, re.I)
+    if m and re.search(rf"\b{m.group(1)} {m.group(2)}\b", corrected, re.I):
+        return said[:m.start()] + m.group(2) + m.group(3) + said[m.end():]
+    return corrected
+
+
 def _follows(p: dict, sentence: str) -> bool:
     s = " ".join(sentence.lower().replace("’", "'").split())
     return all(re.search(r, s) for r in p["require"])
@@ -561,7 +569,7 @@ async def check_pattern(pattern_id: str, sentence: str) -> dict:
                 model=config.EXAMPLES_MODEL)
             if (res.get("corrected") or "").strip():
                 break
-        res["corrected"] = (res.get("corrected") or "").strip() or sentence
+        res["corrected"] = _fix_double_comparative(sentence, (res.get("corrected") or "").strip() or sentence)
         changed = _real_changes(sentence, res["corrected"], strict=True)
         if res.get("corrected") and not _follows(p, res["corrected"]):
             changed = []  # the "correction" dropped the pattern itself: not a usable correction
@@ -893,8 +901,10 @@ def _real_changes(said: str, corrected: str, strict: bool = False) -> list[str]:
             old_c = [t for t in old if t not in _MINOR_WORDS]
             new_c = [t for t in new if t not in _MINOR_WORDS]
             # sound-alike swap (visually -> usually) is a speech-recognition mis-hearing, not the learner's mistake
+            # (but tall -> taller, clean -> cleaned is grammar: one word is the other plus an ending)
             if len(old) == len(new) == 1 and old_c and new_c and \
-                    difflib.SequenceMatcher(a=old[0], b=new[0]).ratio() >= 0.75:
+                    difflib.SequenceMatcher(a=old[0], b=new[0]).ratio() >= 0.75 and \
+                    not (old[0].startswith(new[0]) or new[0].startswith(old[0])):
                 continue
             # "go"->"went" (content word changed) or "in"->"on" swapped 1:1 is a real slip
             if old_c or new_c or (len(old) == len(new) == 1):

@@ -22,7 +22,8 @@
      "en": "These shoes are expensive.",
      "ur": "Ye joote mehnge hain."
     }
-   ]
+   ],
+   "group": "Basics"
   },
   {
    "id": "there-is",
@@ -46,7 +47,8 @@
      "en": "There was a lot of traffic today.",
      "ur": "Aaj bohat traffic tha."
     }
-   ]
+   ],
+   "group": "Basics"
   },
   {
    "id": "have-has",
@@ -70,7 +72,8 @@
      "en": "We have a meeting at ten.",
      "ur": "Hamari das baje meeting hai."
     }
-   ]
+   ],
+   "group": "Basics"
   },
   {
    "id": "like-ing",
@@ -94,7 +97,8 @@
      "en": "He hates waking up early.",
      "ur": "Use jaldi uthna bilkul pasand nahi."
     }
-   ]
+   ],
+   "group": "Verb + verb"
   },
   {
    "id": "want-to",
@@ -118,7 +122,8 @@
      "en": "They wanted to watch a movie.",
      "ur": "Woh film dekhna chahte the."
     }
-   ]
+   ],
+   "group": "Verb + verb"
   },
   {
    "id": "can",
@@ -142,7 +147,8 @@
      "en": "Can you help me, please?",
      "ur": "Kya aap meri madad kar sakte hain?"
     }
-   ]
+   ],
+   "group": "Modals"
   },
   {
    "id": "present-cont",
@@ -166,7 +172,8 @@
      "en": "They are waiting for the bus.",
      "ur": "Woh bus ka intezar kar rahe hain."
     }
-   ]
+   ],
+   "group": "Tenses"
   },
   {
    "id": "past-simple",
@@ -190,7 +197,8 @@
      "en": "She called me two days ago.",
      "ur": "Us ne mujhe do din pehle call ki."
     }
-   ]
+   ],
+   "group": "Tenses"
   },
   {
    "id": "going-to",
@@ -213,6 +221,182 @@
     {
      "en": "He is going to buy a car.",
      "ur": "Woh gaari kharidne wala hai."
+    }
+   ],
+   "group": "Tenses"
+  },
+  {
+   "id": "imperative",
+   "level": "A1",
+   "group": "Requests & suggestions",
+   "formula": "(Please) + verb + …  /  Don't + verb",
+   "meaning": "Hukm ya darkhwast – karo / mat karo",
+   "use": "Hidayat dene, rasta batane ya darkhwast ke liye. 'Please' laga kar narm ho jata hai.",
+   "require": [
+    "^(please |don't |do not |kindly )?(open|close|come|go|sit|stand|take|give|bring|turn|call|wait|stop|look|listen|tell|send|keep|let|put|try|read|write|eat|drink|be|help|pass|switch|check|follow|wash|clean|move|show|remember|forget|make|speak|use|walk|drive|touch)\\b"
+   ],
+   "examples": [
+    {
+     "en": "Please close the door.",
+     "ur": "Barah-e-karam darwaza band kar dein."
+    },
+    {
+     "en": "Don't touch the wire.",
+     "ur": "Taar ko haath mat lagao."
+    },
+    {
+     "en": "Turn left at the signal.",
+     "ur": "Signal se baayen mur jayein."
+    }
+   ]
+  },
+  {
+   "id": "lets",
+   "level": "A1",
+   "group": "Requests & suggestions",
+   "formula": "Let's + verb",
+   "meaning": "Chalo … karte hain (mashwara)",
+   "use": "Jab aap kisi ko saath kuch karne ka kahein.",
+   "require": [
+    "\\blet's\\b|\\blet us\\b"
+   ],
+   "examples": [
+    {
+     "en": "Let's go for a walk.",
+     "ur": "Chalo walk par chalte hain."
+    },
+    {
+     "en": "Let's order some food.",
+     "ur": "Chalo kuch khana mangwate hain."
+    },
+    {
+     "en": "Let's not argue about it.",
+     "ur": "Chalo is par behas nahi karte."
+    }
+   ]
+  },
+  {
+   "id": "would-like",
+   "level": "A1",
+   "group": "Requests & suggestions",
+   "formula": "Sub + would like + noun / to + verb",
+   "meaning": "Kuch chahna – adab se",
+   "use": "'I want' ki jagah adab wala tareeqa, khaas taur par dukaan ya restaurant mein.",
+   "require": [
+    "\\bwould( \\w+)? like\\b|'d like\\b"
+   ],
+   "examples": [
+    {
+     "en": "I would like a cup of tea, please.",
+     "ur": "Mujhe ek cup chai chahiye, please."
+    },
+    {
+     "en": "She'd like to speak to the manager.",
+     "ur": "Woh manager se baat karna chahti hain."
+    },
+    {
+     "en": "Would you like some water?",
+     "ur": "Kya aap paani lenge?"
+    }
+   ]
+  },
+  {
+   "id": "comparative",
+   "level": "A1",
+   "group": "Comparison & degree",
+   "formula": "Sub + be + adjective-er / more + adjective + than …",
+   "meaning": "Do cheezon ka muqabla – zyada / kam",
+   "use": "Chhote adjective ke saath -er (taller), lambe ke saath more (more expensive).",
+   "require": [
+    "\\b(\\w+er|more|less|better|worse) (\\w+ )?than\\b"
+   ],
+   "examples": [
+    {
+     "en": "My brother is taller than me.",
+     "ur": "Mera bhai mujh se lamba hai."
+    },
+    {
+     "en": "This phone is more expensive than that one.",
+     "ur": "Ye phone us wale se mehnga hai."
+    },
+    {
+     "en": "Lahore is bigger than Multan.",
+     "ur": "Lahore Multan se bara hai."
+    }
+   ]
+  },
+  {
+   "id": "superlative",
+   "level": "A1",
+   "group": "Comparison & degree",
+   "formula": "Sub + be + the + adjective-est / most + adjective + (in/of …)",
+   "meaning": "Sab se zyada – sab se achha, sab se bara",
+   "use": "Teen ya zyada cheezon mein se sab se upar wali.",
+   "require": [
+    "\\bthe (\\w+est|most \\w+|least \\w+|best|worst)\\b"
+   ],
+   "examples": [
+    {
+     "en": "She is the smartest student in the class.",
+     "ur": "Woh class ki sab se zaheen student hai."
+    },
+    {
+     "en": "This is the most beautiful place I have seen.",
+     "ur": "Ye sab se khoobsurat jagah hai jo main ne dekhi."
+    },
+    {
+     "en": "It was the worst day of my life.",
+     "ur": "Woh meri zindagi ka sab se bura din tha."
+    }
+   ]
+  },
+  {
+   "id": "future-will",
+   "level": "A1",
+   "group": "Tenses",
+   "formula": "Sub + will + verb",
+   "meaning": "Aage ho ga – waada, faisla ya andaza",
+   "use": "Usi waqt ka faisla, waada ya andaza. 'going to' pehle se bana plan hai.",
+   "require": [
+    "\\b(will|won't)\\b|'ll\\b"
+   ],
+   "examples": [
+    {
+     "en": "I will call you tonight.",
+     "ur": "Main aaj raat tumhe call karunga."
+    },
+    {
+     "en": "I think it will rain tomorrow.",
+     "ur": "Mera khayal hai kal baarish hogi."
+    },
+    {
+     "en": "Don't worry, I won't tell anyone.",
+     "ur": "Fikar mat karo, main kisi ko nahi bataunga."
+    }
+   ]
+  },
+  {
+   "id": "wh-question",
+   "level": "A1",
+   "group": "Questions",
+   "formula": "Wh-word + do/does/did + Sub + verb …?",
+   "meaning": "Sawal poochna – kya, kahan, kab, kyun, kaise",
+   "use": "Sawal mein helping verb (do/does/did) subject se pehle aata hai.",
+   "require": [
+    "^(what|where|when|why|how|who|which)( \\w+)? (do|does|did|is|are|was|were|can|could|will|would|should|have|has)\\b"
+   ],
+   "examples": [
+    {
+     "en": "Where do you live?",
+     "ur": "Aap kahan rehte hain?"
+    },
+    {
+     "en": "What time does the shop open?",
+     "ur": "Dukaan kitne baje khulti hai?"
+    },
+    {
+     "en": "Why did you leave so early?",
+     "ur": "Tum itni jaldi kyun chale gaye?"
     }
    ]
   },
@@ -238,7 +422,8 @@
      "en": "Children are afraid of the dark.",
      "ur": "Bachche andhere se darte hain."
     }
-   ]
+   ],
+   "group": "Adjective + preposition"
   },
   {
    "id": "used-to",
@@ -262,7 +447,8 @@
      "en": "She used to drink tea, but now she drinks coffee.",
      "ur": "Woh pehle chai peeti thi, ab coffee peeti hai."
     }
-   ]
+   ],
+   "group": "Tenses"
   },
   {
    "id": "have-to",
@@ -286,7 +472,8 @@
      "en": "We had to wait for an hour.",
      "ur": "Hamein ek ghanta intezar karna para."
     }
-   ]
+   ],
+   "group": "Modals"
   },
   {
    "id": "should",
@@ -310,7 +497,8 @@
      "en": "Should I call him now?",
      "ur": "Kya main use abhi call karoon?"
     }
-   ]
+   ],
+   "group": "Modals"
   },
   {
    "id": "too-to",
@@ -334,7 +522,8 @@
      "en": "This box is too heavy for me to lift.",
      "ur": "Ye dabba itna bhari hai ke main utha nahi sakta."
     }
-   ]
+   ],
+   "group": "Comparison & degree"
   },
   {
    "id": "enough-to",
@@ -358,7 +547,8 @@
      "en": "I don't have enough money to buy it.",
      "ur": "Mere paas ise kharidne ke liye kaafi paise nahi."
     }
-   ]
+   ],
+   "group": "Comparison & degree"
   },
   {
    "id": "so-that",
@@ -382,7 +572,8 @@
      "en": "She saves money so that she can travel.",
      "ur": "Woh paise bachati hai taake safar kar sake."
     }
-   ]
+   ],
+   "group": "Linking"
   },
   {
    "id": "first-cond",
@@ -407,7 +598,8 @@
      "en": "I'll call you if I need help.",
      "ur": "Agar mujhe madad chahiye hui to main tumhe call karunga."
     }
-   ]
+   ],
+   "group": "If sentences"
   },
   {
    "id": "present-perfect",
@@ -430,6 +622,483 @@
     {
      "en": "She has just left the office.",
      "ur": "Woh abhi abhi office se nikli hai."
+    }
+   ],
+   "group": "Tenses"
+  },
+  {
+   "id": "make-adj",
+   "level": "A2",
+   "group": "Causative (karwana)",
+   "formula": "Sub + make/made + someone + adjective",
+   "meaning": "Kisi ko koi ehsaas dena – khush, udaas, ghussa karna",
+   "use": "Jab koi cheez kisi ki halat badal de.",
+   "require": [
+    "\\b(make|makes|made|making)\\b( \\w+){1,2} (happy|sad|angry|tired|sick|nervous|proud|hungry|sleepy|bored|excited|comfortable|uncomfortable|worried|upset|jealous|calm|crazy|better|worse|famous|rich|strong|weak|afraid|easy|difficult|possible|clear)\\b"
+   ],
+   "examples": [
+    {
+     "en": "The good news made me happy.",
+     "ur": "Achhi khabar ne mujhe khush kar diya."
+    },
+    {
+     "en": "Long meetings make me tired.",
+     "ur": "Lambi meetings mujhe thaka deti hain."
+    },
+    {
+     "en": "His rude reply made her angry.",
+     "ur": "Us ke badtameez jawab ne use ghussa dila diya."
+    }
+   ]
+  },
+  {
+   "id": "help-someone",
+   "level": "A2",
+   "group": "Causative (karwana)",
+   "formula": "Sub + help + person + (to) + verb",
+   "meaning": "Kisi ki koi kaam karne mein madad karna",
+   "use": "'help' ke baad 'to' lagana optional hai: help me carry = help me to carry.",
+   "require": [
+    "\\b(help|helps|helped|helping)\\b \\w+( to)? \\w+"
+   ],
+   "examples": [
+    {
+     "en": "Can you help me carry this bag?",
+     "ur": "Kya aap ye bag uthane mein meri madad karenge?"
+    },
+    {
+     "en": "My sister helped me to prepare for the exam.",
+     "ur": "Behen ne exam ki tayyari mein meri madad ki."
+    },
+    {
+     "en": "Music helps me relax.",
+     "ur": "Music se mujhe sukoon milta hai."
+    }
+   ]
+  },
+  {
+   "id": "could-you",
+   "level": "A2",
+   "group": "Requests & suggestions",
+   "formula": "Could/Can you (please) + verb …?",
+   "meaning": "Adab se kisi se kaam ki darkhwast",
+   "use": "Kisi se madad ya kaam maangne ka shareef tareeqa.",
+   "require": [
+    "\\b(could|can|would|will) you( please)? \\w+"
+   ],
+   "examples": [
+    {
+     "en": "Could you please lower your voice?",
+     "ur": "Kya aap please aahista bol sakte hain?"
+    },
+    {
+     "en": "Can you send me the file?",
+     "ur": "Kya aap mujhe file bhej sakte hain?"
+    },
+    {
+     "en": "Would you open the window, please?",
+     "ur": "Kya aap please khirki khol denge?"
+    }
+   ]
+  },
+  {
+   "id": "why-dont",
+   "level": "A2",
+   "group": "Requests & suggestions",
+   "formula": "Why don't you/we + verb …?",
+   "meaning": "Mashwara – kyun na … karein",
+   "use": "Dosti wala mashwara dene ke liye.",
+   "require": [
+    "\\bwhy don't (you|we|i|they)\\b|\\bwhy not\\b"
+   ],
+   "examples": [
+    {
+     "en": "Why don't we eat out tonight?",
+     "ur": "Kyun na aaj raat bahar khana khayein?"
+    },
+    {
+     "en": "Why don't you take a break?",
+     "ur": "Tum thora aaram kyun nahi kar lete?"
+    },
+    {
+     "en": "Why don't you ask your teacher?",
+     "ur": "Apne ustaad se kyun nahi pooch lete?"
+    }
+   ]
+  },
+  {
+   "id": "how-about",
+   "level": "A2",
+   "group": "Requests & suggestions",
+   "formula": "How about / What about + verb-ing / noun?",
+   "meaning": "… ke baare mein kya khayal hai? (mashwara)",
+   "use": "Kisi option ka mashwara dene ke liye. Iske baad verb-ing aata hai.",
+   "require": [
+    "\\b(how|what) about\\b"
+   ],
+   "examples": [
+    {
+     "en": "How about going to the beach on Sunday?",
+     "ur": "Itwar ko samandar chalne ka kya khayal hai?"
+    },
+    {
+     "en": "What about pizza for dinner?",
+     "ur": "Raat ke khane mein pizza kaisa rahega?"
+    },
+    {
+     "en": "How about calling him now?",
+     "ur": "Use abhi call karne ke baare mein kya khayal hai?"
+    }
+   ]
+  },
+  {
+   "id": "would-you-like",
+   "level": "A2",
+   "group": "Requests & suggestions",
+   "formula": "Would you like + noun / to + verb?",
+   "meaning": "Kisi ko kuch pesh karna (offer)",
+   "use": "Mehmaan ya dost ko kuch offer karne ka adab wala tareeqa.",
+   "require": [
+    "\\bwould you like\\b|\\bdo you want\\b"
+   ],
+   "examples": [
+    {
+     "en": "Would you like to join us for lunch?",
+     "ur": "Kya aap hamare saath lunch karenge?"
+    },
+    {
+     "en": "Would you like some more rice?",
+     "ur": "Kya aap aur chawal lenge?"
+    },
+    {
+     "en": "Do you want to come with me?",
+     "ur": "Kya tum mere saath chaloge?"
+    }
+   ]
+  },
+  {
+   "id": "as-as",
+   "level": "A2",
+   "group": "Comparison & degree",
+   "formula": "Sub + be + (not) as + adjective + as …",
+   "meaning": "Barabar hona / utna nahi",
+   "use": "Do cheezein ek jaisi hon, ya (not) ke saath ek doosri se kam ho.",
+   "require": [
+    "\\bas \\w+ as\\b|\\bas (much|many) \\w+ as\\b"
+   ],
+   "examples": [
+    {
+     "en": "My bag is as heavy as yours.",
+     "ur": "Mera bag tumhare jitna bhari hai."
+    },
+    {
+     "en": "This film is not as good as the first one.",
+     "ur": "Ye film pehli jitni achhi nahi."
+    },
+    {
+     "en": "I can run as fast as my brother.",
+     "ur": "Main apne bhai jitna tez daur sakta hoon."
+    }
+   ]
+  },
+  {
+   "id": "what-a",
+   "level": "A2",
+   "group": "Everyday expressions",
+   "formula": "What a/an + adjective + noun!  /  How + adjective!",
+   "meaning": "Kya … hai! (hairat ya taareef)",
+   "use": "Hairaani, khushi ya taareef zahir karne ke liye.",
+   "require": [
+    "^(what (a|an) \\w+|how \\w+)"
+   ],
+   "examples": [
+    {
+     "en": "What a beautiful day!",
+     "ur": "Kya khoobsurat din hai!"
+    },
+    {
+     "en": "What an amazing idea!",
+     "ur": "Kya zabardast khayal hai!"
+    },
+    {
+     "en": "How kind of you!",
+     "ur": "Aap kitne meharbaan hain!"
+    }
+   ]
+  },
+  {
+   "id": "must",
+   "level": "A2",
+   "group": "Modals",
+   "formula": "Sub + must / mustn't + verb",
+   "meaning": "Lazmi hai / bilkul mana hai",
+   "use": "Qaida ya zaroori baat. mustn't = mana hai (don't have to = zaroori nahi).",
+   "require": [
+    "\\b(must|mustn't)\\b"
+   ],
+   "examples": [
+    {
+     "en": "You must wear a seat belt.",
+     "ur": "Aap ko seat belt lazmi pehenni hai."
+    },
+    {
+     "en": "We mustn't be late for the interview.",
+     "ur": "Hamein interview ke liye late bilkul nahi hona."
+    },
+    {
+     "en": "I must call my mother today.",
+     "ur": "Mujhe aaj ammi ko zaroor call karni hai."
+    }
+   ]
+  },
+  {
+   "id": "need-to",
+   "level": "A2",
+   "group": "Modals",
+   "formula": "Sub + need/needs + to + verb  /  don't need to",
+   "meaning": "Zaroorat hona / zaroorat nahi",
+   "use": "Zaroori kaam batane ke liye.",
+   "require": [
+    "\\b(need|needs|needed) to\\b|\\bneedn't\\b"
+   ],
+   "examples": [
+    {
+     "en": "I need to buy some medicine.",
+     "ur": "Mujhe kuch dawai kharidni hai."
+    },
+    {
+     "en": "You don't need to bring anything.",
+     "ur": "Aap ko kuch lane ki zaroorat nahi."
+    },
+    {
+     "en": "She needs to rest for a few days.",
+     "ur": "Use kuch din aaram karna hai."
+    }
+   ]
+  },
+  {
+   "id": "might",
+   "level": "A2",
+   "group": "Modals",
+   "formula": "Sub + may/might + verb",
+   "meaning": "Shayad … (pakka nahi)",
+   "use": "Jab aap ko yaqeen na ho.",
+   "require": [
+    "\\b(may|might|mightn't)\\b"
+   ],
+   "examples": [
+    {
+     "en": "It might rain this evening.",
+     "ur": "Shayad aaj shaam baarish ho."
+    },
+    {
+     "en": "I may be a little late.",
+     "ur": "Shayad main thora late ho jaoon."
+    },
+    {
+     "en": "She might not come to the party.",
+     "ur": "Shayad woh party mein na aaye."
+    }
+   ]
+  },
+  {
+   "id": "be-able-to",
+   "level": "A2",
+   "group": "Modals",
+   "formula": "Sub + be + able to + verb",
+   "meaning": "Kar paana – salahiyat (har tense mein)",
+   "use": "'can' har tense mein nahi lagta; will be able to, was able to, have been able to.",
+   "require": [
+    "\\bable to\\b"
+   ],
+   "examples": [
+    {
+     "en": "I will be able to finish it by Friday.",
+     "ur": "Main ise Jumma tak khatam kar paunga."
+    },
+    {
+     "en": "She was able to fix the problem.",
+     "ur": "Woh masla theek kar payi."
+    },
+    {
+     "en": "I haven't been able to sleep well.",
+     "ur": "Main theek se so nahi pa raha."
+    }
+   ]
+  },
+  {
+   "id": "because-of",
+   "level": "A2",
+   "group": "Linking",
+   "formula": "… because of + noun  /  … because + Sub + verb",
+   "meaning": "Ki wajah se",
+   "use": "'because' ke baad poora jumla, 'because of' ke baad sirf noun.",
+   "require": [
+    "\\bbecause of\\b|\\bdue to\\b"
+   ],
+   "examples": [
+    {
+     "en": "The match was cancelled because of the rain.",
+     "ur": "Baarish ki wajah se match cancel ho gaya."
+    },
+    {
+     "en": "I couldn't sleep because of the noise.",
+     "ur": "Shor ki wajah se main so nahi saka."
+    },
+    {
+     "en": "The flight was late due to bad weather.",
+     "ur": "Kharab mausam ki wajah se flight late thi."
+    }
+   ]
+  },
+  {
+   "id": "in-order-to",
+   "level": "A2",
+   "group": "Linking",
+   "formula": "Sub + verb + (in order) to + verb",
+   "meaning": "… karne ke liye (maqsad)",
+   "use": "Kaam ka maqsad batane ke liye. 'for going' nahi, 'to go' kehte hain.",
+   "require": [
+    "\\bin order to\\b|\\b(went|go|goes|came|come|called|saved|save|saves|left|woke|wake|use|used|study|studied|work|worked|bought|buy)( \\w+){1,3} to \\w+"
+   ],
+   "examples": [
+    {
+     "en": "I went to the bank to withdraw some money.",
+     "ur": "Main paise nikalwane bank gaya."
+    },
+    {
+     "en": "She saves money in order to buy a house.",
+     "ur": "Woh ghar kharidne ke liye paise bachati hai."
+    },
+    {
+     "en": "We left early to avoid the traffic.",
+     "ur": "Hum traffic se bachne ke liye jaldi nikle."
+    }
+   ]
+  },
+  {
+   "id": "both-and",
+   "level": "A2",
+   "group": "Linking",
+   "formula": "Both + A + and + B",
+   "meaning": "Dono – A bhi aur B bhi",
+   "use": "Do cheezon ko ek saath jorne ke liye.",
+   "require": [
+    "\\bboth\\b",
+    "\\band\\b"
+   ],
+   "examples": [
+    {
+     "en": "Both my brother and I like cricket.",
+     "ur": "Mujhe aur mere bhai dono ko cricket pasand hai."
+    },
+    {
+     "en": "She speaks both Urdu and English.",
+     "ur": "Woh Urdu aur English dono bolti hai."
+    },
+    {
+     "en": "This job is both easy and well paid.",
+     "ur": "Ye naukri aasaan bhi hai aur tankhwah bhi achhi hai."
+    }
+   ]
+  },
+  {
+   "id": "how-long",
+   "level": "A2",
+   "group": "Questions",
+   "formula": "How long / How often / How much / How many + …?",
+   "meaning": "Kitna arsa / kitni dafa / kitna / kitne",
+   "use": "Waqt, ginti ya miqdaar poochne ke liye. Ginne wali cheez = many, na ginne wali = much.",
+   "require": [
+    "\\bhow (long|often|much|many|far|old)\\b"
+   ],
+   "examples": [
+    {
+     "en": "How long have you been learning English?",
+     "ur": "Aap kab se English seekh rahe hain?"
+    },
+    {
+     "en": "How often do you go to the gym?",
+     "ur": "Aap kitni dafa gym jate hain?"
+    },
+    {
+     "en": "How much does this shirt cost?",
+     "ur": "Ye shirt kitne ki hai?"
+    }
+   ]
+  },
+  {
+   "id": "spend-time",
+   "level": "A2",
+   "group": "Verb + verb",
+   "formula": "Sub + spend/spent + time/money + verb-ing / on + noun",
+   "meaning": "Waqt ya paise kisi kaam mein lagana",
+   "use": "'spend' ke baad kaam ho to verb-ing, cheez ho to 'on'.",
+   "require": [
+    "\\b(spend|spends|spent|spending)\\b"
+   ],
+   "examples": [
+    {
+     "en": "I spend two hours a day studying.",
+     "ur": "Main roz do ghante parhne mein lagata hoon."
+    },
+    {
+     "en": "She spent all her money on clothes.",
+     "ur": "Us ne saare paise kapron par laga diye."
+    },
+    {
+     "en": "We spent the weekend visiting relatives.",
+     "ur": "Hum ne weekend rishtedaron se milne mein guzara."
+    }
+   ]
+  },
+  {
+   "id": "good-at",
+   "level": "A2",
+   "group": "Adjective + preposition",
+   "formula": "Sub + be + good/bad at + noun/verb-ing",
+   "meaning": "Kisi kaam mein achha / kamzor hona",
+   "use": "'at' ke baad noun ya verb-ing. 'good in' nahi, 'good at'.",
+   "require": [
+    "\\b(good|bad|great|better|best|excellent|terrible|poor) at\\b"
+   ],
+   "examples": [
+    {
+     "en": "She is good at maths.",
+     "ur": "Woh math mein achhi hai."
+    },
+    {
+     "en": "I'm not good at remembering names.",
+     "ur": "Mujhe naam yaad rakhne mein mushkil hoti hai."
+    },
+    {
+     "en": "My father is great at fixing things.",
+     "ur": "Abbu cheezein theek karne mein bohat maahir hain."
+    }
+   ]
+  },
+  {
+   "id": "interested-in",
+   "level": "A2",
+   "group": "Adjective + preposition",
+   "formula": "Sub + be + interested in / worried about / proud of + noun/verb-ing",
+   "meaning": "Kisi cheez mein dilchaspi / fikr / fakhr hona",
+   "use": "Har adjective ke saath apna preposition aata hai – inhein jor ke yaad karein.",
+   "require": [
+    "\\b(interested in|worried about|proud of|tired of|fond of|famous for|responsible for|excited about|angry with|angry about|bored with|keen on|married to|similar to|different from)\\b"
+   ],
+   "examples": [
+    {
+     "en": "I am interested in learning photography.",
+     "ur": "Mujhe photography seekhne mein dilchaspi hai."
+    },
+    {
+     "en": "My mother is worried about my health.",
+     "ur": "Ammi ko meri sehat ki fikr hai."
+    },
+    {
+     "en": "We are proud of our team.",
+     "ur": "Hamein apni team par fakhr hai."
     }
    ]
   },
@@ -456,7 +1125,8 @@
      "en": "It has been raining for three hours.",
      "ur": "Teen ghante se baarish ho rahi hai."
     }
-   ]
+   ],
+   "group": "Tenses"
   },
   {
    "id": "used-to-ing",
@@ -480,7 +1150,8 @@
      "en": "We are not used to spicy food.",
      "ur": "Hamein tez masale wale khane ki aadat nahi."
     }
-   ]
+   ],
+   "group": "Adjective + preposition"
   },
   {
    "id": "it-takes",
@@ -504,7 +1175,8 @@
      "en": "How long does it take to cook rice?",
      "ur": "Chawal pakane mein kitna waqt lagta hai?"
     }
-   ]
+   ],
+   "group": "Everyday expressions"
   },
   {
    "id": "instead-of",
@@ -528,7 +1200,8 @@
      "en": "He played games instead of studying.",
      "ur": "Us ne parhne ki bajaye games kheli."
     }
-   ]
+   ],
+   "group": "Linking"
   },
   {
    "id": "not-only",
@@ -553,7 +1226,8 @@
      "en": "This phone is not only cheap but also fast.",
      "ur": "Ye phone na sirf sasta hai balke tez bhi."
     }
-   ]
+   ],
+   "group": "Linking"
   },
   {
    "id": "would-rather",
@@ -577,7 +1251,8 @@
      "en": "Would you rather have tea or coffee?",
      "ur": "Aap chai lena pasand karenge ya coffee?"
     }
-   ]
+   ],
+   "group": "Modals"
   },
   {
    "id": "had-better",
@@ -601,7 +1276,8 @@
      "en": "He'd better not be late again.",
      "ur": "Behtar hai woh dobara late na ho."
     }
-   ]
+   ],
+   "group": "Modals"
   },
   {
    "id": "wish-past",
@@ -625,7 +1301,8 @@
      "en": "I wish it were Friday.",
      "ur": "Kaash aaj Jumma hota."
     }
-   ]
+   ],
+   "group": "If sentences"
   },
   {
    "id": "second-cond",
@@ -650,7 +1327,8 @@
      "en": "What would you do if you won a lot of money?",
      "ur": "Agar tum bohat paise jeet jao to kya karoge?"
     }
-   ]
+   ],
+   "group": "If sentences"
   },
   {
    "id": "make-someone",
@@ -674,7 +1352,8 @@
      "en": "The teacher made us repeat the sentence.",
      "ur": "Ustaad ne hum se jumla dobara bulwaya."
     }
-   ]
+   ],
+   "group": "Causative (karwana)"
   },
   {
    "id": "let-someone",
@@ -698,7 +1377,8 @@
      "en": "They don't let children play here.",
      "ur": "Woh bachchon ko yahan khelne nahi dete."
     }
-   ]
+   ],
+   "group": "Causative (karwana)"
   },
   {
    "id": "ask-to",
@@ -722,7 +1402,8 @@
      "en": "I asked him not to be late.",
      "ur": "Main ne us se kaha ke late na ho."
     }
-   ]
+   ],
+   "group": "Reported speech"
   },
   {
    "id": "so-that-result",
@@ -746,7 +1427,8 @@
      "en": "It was so cold that the water froze.",
      "ur": "Itni sardi thi ke paani jam gaya."
     }
-   ]
+   ],
+   "group": "Comparison & degree"
   },
   {
    "id": "passive",
@@ -770,7 +1452,8 @@
      "en": "My phone was stolen yesterday.",
      "ur": "Kal mera phone chori ho gaya."
     }
-   ]
+   ],
+   "group": "Passive"
   },
   {
    "id": "relative-who",
@@ -793,6 +1476,434 @@
     {
      "en": "I have a friend whose father is a pilot.",
      "ur": "Mera ek dost hai jis ke walid pilot hain."
+    }
+   ],
+   "group": "Linking"
+  },
+  {
+   "id": "have-done",
+   "level": "B1",
+   "group": "Causative (karwana)",
+   "formula": "Sub + have/has/had + object + verb 3rd form",
+   "meaning": "Koi kaam kisi aur se karwana (paise de kar / service)",
+   "use": "Jab kaam aap ne khud nahi kiya, kisi aur ne aap ke liye kiya – haircut, repair, cleaning.",
+   "require": [
+    "\\b(have|has|had|having|'ve|'d)\\b( \\w+){1,3} (\\w+ed|done|cut|made|built|fixed|repaired|cleaned|painted|checked|washed|delivered|taken|written|sent|serviced|installed|changed|ironed|printed|shortened|tested|stitched|polished)\\b"
+   ],
+   "examples": [
+    {
+     "en": "I had my car repaired yesterday.",
+     "ur": "Main ne kal apni gaari theek karwai."
+    },
+    {
+     "en": "She has her hair cut every month.",
+     "ur": "Woh har mahine baal katwati hai."
+    },
+    {
+     "en": "We are having our house painted.",
+     "ur": "Hum apna ghar paint karwa rahe hain."
+    }
+   ]
+  },
+  {
+   "id": "get-done",
+   "level": "B1",
+   "group": "Causative (karwana)",
+   "formula": "Sub + get/got + object + verb 3rd form",
+   "meaning": "Koi kaam karwana (bol chaal mein zyada aam)",
+   "use": "'have something done' jaisa hi, lekin rozmarra ki baat cheet mein zyada bola jata hai.",
+   "require": [
+    "\\b(get|gets|got|getting|gotten)\\b( \\w+){1,3} (\\w+ed|done|cut|made|built|fixed|repaired|cleaned|painted|checked|washed|delivered|taken|written|sent|serviced|installed|changed|ironed|printed|shortened|tested|stitched|polished)\\b"
+   ],
+   "examples": [
+    {
+     "en": "I got my room cleaned.",
+     "ur": "Main ne apna kamra saaf karwaya."
+    },
+    {
+     "en": "You should get your eyes checked.",
+     "ur": "Aap ko apni aankhen check karwani chahiyein."
+    },
+    {
+     "en": "He is getting his suit stitched for the wedding.",
+     "ur": "Woh shaadi ke liye suit silwa raha hai."
+    }
+   ]
+  },
+  {
+   "id": "get-someone-to",
+   "level": "B1",
+   "group": "Causative (karwana)",
+   "formula": "Sub + get/got + person + to + verb",
+   "meaning": "Kisi ko mana kar / keh kar kaam karwana",
+   "use": "Jab aap ne kisi ko raazi kar ke kaam karwaya ho.",
+   "require": [
+    "\\b(get|gets|got|getting)\\b( \\w+){1,2} to \\w+"
+   ],
+   "examples": [
+    {
+     "en": "I got my brother to help me with the shifting.",
+     "ur": "Main ne bhai ko shifting mein madad ke liye mana liya."
+    },
+    {
+     "en": "She got her friend to drive her home.",
+     "ur": "Us ne dost se ghar chhorwa liya."
+    },
+    {
+     "en": "Can you get him to call me back?",
+     "ur": "Kya aap us se mujhe wapas call karwa sakte hain?"
+    }
+   ]
+  },
+  {
+   "id": "do-you-mind",
+   "level": "B1",
+   "group": "Requests & suggestions",
+   "formula": "Do/Would you mind + verb-ing …?",
+   "meaning": "Kya aap ko bura to nahi lagega agar … (bohat adab se)",
+   "use": "Bohat narm darkhwast. Jawab 'No, not at all' ka matlab hai 'haan, kar deta hoon'.",
+   "require": [
+    "\\b(do|would)( \\w+)? mind \\w+ing\\b|\\bmind if\\b"
+   ],
+   "examples": [
+    {
+     "en": "Do you mind closing the window?",
+     "ur": "Aap ko bura to nahi lagega agar khirki band kar dein?"
+    },
+    {
+     "en": "Would you mind waiting for a minute?",
+     "ur": "Kya aap ek minute intezar karenge?"
+    },
+    {
+     "en": "Do you mind if I sit here?",
+     "ur": "Agar main yahan baith jaoon to aap ko aitraaz to nahi?"
+    }
+   ]
+  },
+  {
+   "id": "prefer-to",
+   "level": "B1",
+   "group": "Comparison & degree",
+   "formula": "Sub + prefer + noun/verb-ing + to + noun/verb-ing",
+   "meaning": "Ek cheez ko doosri par tarjeeh dena",
+   "use": "Pasand batane ke liye: 'than' nahi, 'to' aata hai.",
+   "require": [
+    "\\b(prefer|prefers|preferred)\\b"
+   ],
+   "examples": [
+    {
+     "en": "I prefer tea to coffee.",
+     "ur": "Mujhe coffee se zyada chai pasand hai."
+    },
+    {
+     "en": "She prefers walking to driving.",
+     "ur": "Use gaari chalane se zyada paidal chalna pasand hai."
+    },
+    {
+     "en": "We prefer to stay at home on Sundays.",
+     "ur": "Hum itwar ko ghar par rehna pasand karte hain."
+    }
+   ]
+  },
+  {
+   "id": "past-cont-when",
+   "level": "B1",
+   "group": "Tenses",
+   "formula": "Sub + was/were + verb-ing + when + Sub + past",
+   "meaning": "Jab ek kaam chal raha tha, doosra ho gaya",
+   "use": "Lamba chalta hua kaam (was -ing) aur beech mein achanak hone wala kaam (past).",
+   "require": [
+    "\\b(was|were)\\b( not)? \\w+ing\\b",
+    "\\b(when|while)\\b"
+   ],
+   "examples": [
+    {
+     "en": "I was cooking when the lights went out.",
+     "ur": "Main khana bana raha tha jab bijli chali gayi."
+    },
+    {
+     "en": "She was sleeping when I called her.",
+     "ur": "Woh so rahi thi jab main ne use call ki."
+    },
+    {
+     "en": "While we were driving, it started to rain.",
+     "ur": "Jab hum gaari chala rahe the, baarish shuru ho gayi."
+    }
+   ]
+  },
+  {
+   "id": "about-to",
+   "level": "B1",
+   "group": "Tenses",
+   "formula": "Sub + am/is/are/was + about to + verb",
+   "meaning": "Bas … hone wala hai / tha",
+   "use": "Jo kaam bilkul shuru hone wala ho.",
+   "require": [
+    "\\babout to\\b"
+   ],
+   "examples": [
+    {
+     "en": "Hurry up, the train is about to leave.",
+     "ur": "Jaldi karo, train bas chalne wali hai."
+    },
+    {
+     "en": "I was about to call you.",
+     "ur": "Main bas tumhe call karne hi wala tha."
+    },
+    {
+     "en": "The movie is about to start.",
+     "ur": "Film bas shuru hone wali hai."
+    }
+   ]
+  },
+  {
+   "id": "past-perfect",
+   "level": "B1",
+   "group": "Tenses",
+   "formula": "Sub + had + verb 3rd form + (before / by the time …)",
+   "meaning": "Kisi aur kaam se pehle ho chuka tha",
+   "use": "Guzre hue do kaamon mein se jo pehle hua.",
+   "require": [
+    "\\b(had|'d)\\b( \\w+)? (\\w+ed|been|gone|done|left|seen|eaten|finished|taken|made|written|forgotten|lost|bought|met|spent|known|begun|started|arrived|closed)\\b"
+   ],
+   "examples": [
+    {
+     "en": "When I reached the station, the train had left.",
+     "ur": "Jab main station pahuncha, train ja chuki thi."
+    },
+    {
+     "en": "She had finished her work before the meeting.",
+     "ur": "Us ne meeting se pehle apna kaam khatam kar liya tha."
+    },
+    {
+     "en": "I had never seen snow before that trip.",
+     "ur": "Us safar se pehle main ne kabhi barf nahi dekhi thi."
+    }
+   ]
+  },
+  {
+   "id": "should-have",
+   "level": "B1",
+   "group": "Modals",
+   "formula": "Sub + should have / shouldn't have + verb 3rd form",
+   "meaning": "… karna chahiye tha (afsos)",
+   "use": "Guzri hui baat par afsos ya tanqeed.",
+   "require": [
+    "\\b(should|shouldn't) have\\b|\\bshould've\\b"
+   ],
+   "examples": [
+    {
+     "en": "I should have studied harder.",
+     "ur": "Mujhe zyada mehnat se parhna chahiye tha."
+    },
+    {
+     "en": "You shouldn't have said that.",
+     "ur": "Tumhe aisa nahi kehna chahiye tha."
+    },
+    {
+     "en": "We should have left earlier.",
+     "ur": "Hamein pehle nikalna chahiye tha."
+    }
+   ]
+  },
+  {
+   "id": "reported-said",
+   "level": "B1",
+   "group": "Reported speech",
+   "formula": "Sub + said (that) + Sub + past …",
+   "meaning": "Kisi ki kahi hui baat aage batana – us ne kaha ke …",
+   "use": "'said' ke baad tense aksar ek qadam peeche: is → was, will → would.",
+   "require": [
+    "\\b(said|told \\w+)( that)?\\b \\w+"
+   ],
+   "examples": [
+    {
+     "en": "He said that he was busy.",
+     "ur": "Us ne kaha ke woh masroof hai."
+    },
+    {
+     "en": "She told me she would come at five.",
+     "ur": "Us ne mujhe bataya ke woh paanch baje aayegi."
+    },
+    {
+     "en": "My friend said he had lost his wallet.",
+     "ur": "Mere dost ne kaha ke us ka batua kho gaya hai."
+    }
+   ]
+  },
+  {
+   "id": "either-or",
+   "level": "B1",
+   "group": "Linking",
+   "formula": "Either A or B  /  Neither A nor B",
+   "meaning": "Ya A ya B  /  na A na B",
+   "use": "Do options mein se ek, ya dono mein se koi nahi.",
+   "require": [
+    "\\b(either|neither)\\b",
+    "\\b(or|nor)\\b"
+   ],
+   "examples": [
+    {
+     "en": "We can either eat here or order online.",
+     "ur": "Hum ya yahan kha sakte hain ya online order kar sakte hain."
+    },
+    {
+     "en": "Neither my father nor my mother smokes.",
+     "ur": "Na mere abbu cigarette peete hain na ammi."
+    },
+    {
+     "en": "You can pay either by card or in cash.",
+     "ur": "Aap card se ya naqad, kisi tarah bhi pay kar sakte hain."
+    }
+   ]
+  },
+  {
+   "id": "so-do-i",
+   "level": "B1",
+   "group": "Linking",
+   "formula": "So + do/am/can + I  /  Neither + do/am/can + I",
+   "meaning": "Main bhi (haan mein) / main bhi nahi (na mein)",
+   "use": "Kisi ki baat se ittefaq karne ka chhota tareeqa.",
+   "require": [
+    "\\b(so|neither|nor) (do|does|did|am|is|are|was|were|can|could|have|has|will|would) (i|we|you|he|she|they|my)\\b|\\bme (too|neither)\\b"
+   ],
+   "examples": [
+    {
+     "en": "I love biryani. – So do I.",
+     "ur": "Mujhe biryani pasand hai. – Mujhe bhi."
+    },
+    {
+     "en": "She can't swim, and neither can I.",
+     "ur": "Woh tair nahi sakti, aur main bhi nahi."
+    },
+    {
+     "en": "I was tired, and so was my brother.",
+     "ur": "Main thaka hua tha, aur mera bhai bhi."
+    }
+   ]
+  },
+  {
+   "id": "tag-question",
+   "level": "B1",
+   "group": "Questions",
+   "formula": "… , isn't it? / don't you? / can she?",
+   "meaning": "…, hai na? – tasdeeq ke liye",
+   "use": "Jumla haan wala ho to tag na wala, aur ulta. Helping verb wahi rehta hai.",
+   "require": [
+    ", (isn't|aren't|wasn't|weren't|don't|doesn't|didn't|can't|couldn't|won't|wouldn't|haven't|hasn't|shouldn't|is|are|was|were|do|does|did|can|will|would|have|has|should) (it|he|she|they|you|we|i|there)\\b"
+   ],
+   "examples": [
+    {
+     "en": "It's very hot today, isn't it?",
+     "ur": "Aaj bohat garmi hai, hai na?"
+    },
+    {
+     "en": "You live in Lahore, don't you?",
+     "ur": "Tum Lahore mein rehte ho, na?"
+    },
+    {
+     "en": "She can't drive, can she?",
+     "ur": "Woh gaari nahi chala sakti, hai na?"
+    }
+   ]
+  },
+  {
+   "id": "feel-like",
+   "level": "B1",
+   "group": "Verb + verb",
+   "formula": "Sub + feel/feels like + verb-ing / noun",
+   "meaning": "Dil chahna – mood hona",
+   "use": "Jab aap ka kuch karne ka mood ho ya na ho.",
+   "require": [
+    "\\b(feel|feels|felt|feeling) like\\b"
+   ],
+   "examples": [
+    {
+     "en": "I feel like eating ice cream.",
+     "ur": "Mera ice cream khane ko dil chah raha hai."
+    },
+    {
+     "en": "I don't feel like going out today.",
+     "ur": "Aaj bahar jaane ka dil nahi chah raha."
+    },
+    {
+     "en": "Do you feel like a cup of tea?",
+     "ur": "Kya chai ka dil chah raha hai?"
+    }
+   ]
+  },
+  {
+   "id": "remember-to",
+   "level": "B1",
+   "group": "Verb + verb",
+   "formula": "Sub + remember / forget + to + verb",
+   "meaning": "Kaam karna yaad rakhna / bhool jaana",
+   "use": "Aane wale kaam ke liye 'to'. (remember + -ing = guzri yaad)",
+   "require": [
+    "\\b(remember|remembered|forget|forgot|forgotten)\\b to \\w+"
+   ],
+   "examples": [
+    {
+     "en": "Please remember to lock the door.",
+     "ur": "Barah-e-karam darwaza band karna yaad rakhna."
+    },
+    {
+     "en": "I forgot to bring my charger.",
+     "ur": "Main charger lana bhool gaya."
+    },
+    {
+     "en": "Don't forget to call your mother.",
+     "ur": "Apni ammi ko call karna mat bhoolna."
+    }
+   ]
+  },
+  {
+   "id": "stop-ing",
+   "level": "B1",
+   "group": "Verb + verb",
+   "formula": "Sub + stop / start / keep / finish + verb-ing",
+   "meaning": "Koi kaam rokna / shuru karna / karte rehna / khatam karna",
+   "use": "In verbs ke baad doosra kaam -ing form mein aata hai.",
+   "require": [
+    "\\b(stop|stopped|stops|start|started|starts|keep|keeps|kept|finish|finished|finishes|quit)\\b \\w+ing\\b"
+   ],
+   "examples": [
+    {
+     "en": "He stopped smoking last year.",
+     "ur": "Us ne pichle saal cigarette chhor di."
+    },
+    {
+     "en": "Keep practising every day.",
+     "ur": "Roz practice karte raho."
+    },
+    {
+     "en": "I finished reading the book last night.",
+     "ur": "Main ne kal raat kitaab parh kar khatam ki."
+    }
+   ]
+  },
+  {
+   "id": "its-time",
+   "level": "B1",
+   "group": "Everyday expressions",
+   "formula": "It's time + to + verb  /  It's time + Sub + past",
+   "meaning": "Waqt ho gaya hai ke …",
+   "use": "Jab koi kaam ab kar lena chahiye.",
+   "require": [
+    "\\b(it's|it is) (high |about )?time\\b"
+   ],
+   "examples": [
+    {
+     "en": "It's time to go home.",
+     "ur": "Ghar jaane ka waqt ho gaya."
+    },
+    {
+     "en": "It's time you started saving money.",
+     "ur": "Ab waqt hai ke tum paise bachana shuru karo."
+    },
+    {
+     "en": "It's high time we fixed this problem.",
+     "ur": "Ab is masle ko theek karne ka waqt aa gaya hai."
     }
    ]
   },
@@ -818,7 +1929,8 @@
      "en": "I enjoyed the trip, although it was short.",
      "ur": "Mujhe safar acha laga, halaanke chhota tha."
     }
-   ]
+   ],
+   "group": "Linking"
   },
   {
    "id": "unless",
@@ -842,7 +1954,8 @@
      "en": "Don't call me unless it's urgent.",
      "ur": "Mujhe call mat karna jab tak zaroori na ho."
     }
-   ]
+   ],
+   "group": "If sentences"
   },
   {
    "id": "as-soon-as",
@@ -866,7 +1979,8 @@
      "en": "Please reply as soon as possible.",
      "ur": "Barah-e-karam jitni jaldi ho sake jawab dein."
     }
-   ]
+   ],
+   "group": "Linking"
   },
   {
    "id": "look-forward",
@@ -890,7 +2004,8 @@
      "en": "We look forward to hearing from you.",
      "ur": "Hamein aap ke jawab ka intezar rahega."
     }
-   ]
+   ],
+   "group": "Verb + verb"
   },
   {
    "id": "it-is-adj-to",
@@ -914,7 +2029,8 @@
      "en": "Is it easy to learn Urdu?",
      "ur": "Kya Urdu seekhna aasaan hai?"
     }
-   ]
+   ],
+   "group": "Everyday expressions"
   },
   {
    "id": "supposed-to",
@@ -938,7 +2054,8 @@
      "en": "I'm supposed to finish this today.",
      "ur": "Mujhe ye aaj khatam karna hai."
     }
-   ]
+   ],
+   "group": "Modals"
   },
   {
    "id": "no-matter",
@@ -962,7 +2079,8 @@
      "en": "No matter where I go, I miss home.",
      "ur": "Main kahin bhi jaoon, mujhe ghar yaad aata hai."
     }
-   ]
+   ],
+   "group": "Linking"
   },
   {
    "id": "the-more",
@@ -986,7 +2104,8 @@
      "en": "The more I read, the less I know.",
      "ur": "Jitna zyada parhta hoon, utna kam lagta hai ke jaanta hoon."
     }
-   ]
+   ],
+   "group": "Comparison & degree"
   },
   {
    "id": "such-a",
@@ -1009,6 +2128,309 @@
     {
      "en": "They are such kind people.",
      "ur": "Woh bohat meharbaan log hain."
+    }
+   ],
+   "group": "Comparison & degree"
+  },
+  {
+   "id": "have-someone-do",
+   "level": "B2",
+   "group": "Causative (karwana)",
+   "formula": "Sub + have/had + person + verb",
+   "meaning": "Kisi (aksar kaam wale) se kaam karwana – hukm ke andaz mein",
+   "use": "Boss, customer ya ghar wale jab kisi ko kaam par lagayein.",
+   "require": [
+    "\\b(have|has|had)\\b (the|my|his|her|our|their|a|an|\\w+)( \\w+)? (check|fix|clean|bring|call|carry|send|look|deliver|paint|repair|take|wash|cook|make|explain|install|print|show|help)\\b"
+   ],
+   "examples": [
+    {
+     "en": "I had the mechanic check the brakes.",
+     "ur": "Main ne mechanic se brakes check karwaye."
+    },
+    {
+     "en": "The manager had his assistant send the email.",
+     "ur": "Manager ne assistant se email bhijwai."
+    },
+    {
+     "en": "We'll have the waiter bring the bill.",
+     "ur": "Hum waiter se bill mangwa lenge."
+    }
+   ]
+  },
+  {
+   "id": "would-habit",
+   "level": "B2",
+   "group": "Tenses",
+   "formula": "Sub + would + verb (purani aadat)",
+   "meaning": "Pehle aisa kiya karte the (yaadein)",
+   "use": "'used to' jaisa, purani yaadon ki kahani mein. Sirf kaam ke liye, halat ke liye nahi.",
+   "require": [
+    "\\b(would|'d)\\b \\w+",
+    "\\b(every|when|always|often|as a child|in childhood|summer|used to)\\b"
+   ],
+   "examples": [
+    {
+     "en": "When I was a child, my grandmother would tell me stories.",
+     "ur": "Bachpan mein dadi mujhe kahaniyan sunaya karti thi."
+    },
+    {
+     "en": "Every summer we would visit our village.",
+     "ur": "Har garmi hum apne gaon jaya karte the."
+    },
+    {
+     "en": "He would always bring sweets on Eid.",
+     "ur": "Woh har Eid par mithai laya karta tha."
+    }
+   ]
+  },
+  {
+   "id": "must-have",
+   "level": "B2",
+   "group": "Modals",
+   "formula": "Sub + must have / can't have + verb 3rd form",
+   "meaning": "Zaroor … hua hoga (pakka andaza)",
+   "use": "Guzri hui baat ka saboot ki bunyaad par andaza.",
+   "require": [
+    "\\b(must|can't|cannot|couldn't) have\\b|\\bmust've\\b"
+   ],
+   "examples": [
+    {
+     "en": "The roads are wet, it must have rained.",
+     "ur": "Sarkein geeli hain, zaroor baarish hui hogi."
+    },
+    {
+     "en": "He must have forgotten our meeting.",
+     "ur": "Woh zaroor hamari meeting bhool gaya hoga."
+    },
+    {
+     "en": "She can't have seen me, it was too dark.",
+     "ur": "Us ne mujhe nahi dekha hoga, bohat andhera tha."
+    }
+   ]
+  },
+  {
+   "id": "could-have",
+   "level": "B2",
+   "group": "Modals",
+   "formula": "Sub + could have + verb 3rd form",
+   "meaning": "… ho sakta tha (magar nahi hua)",
+   "use": "Guzra hua mauqa ya khatra jo sach nahi hua.",
+   "require": [
+    "\\bcould have\\b|\\bcould've\\b"
+   ],
+   "examples": [
+    {
+     "en": "You could have told me earlier.",
+     "ur": "Tum mujhe pehle bata sakte the."
+    },
+    {
+     "en": "We could have won the match.",
+     "ur": "Hum match jeet sakte the."
+    },
+    {
+     "en": "That accident could have been serious.",
+     "ur": "Woh hadsa sangeen ho sakta tha."
+    }
+   ]
+  },
+  {
+   "id": "third-cond",
+   "level": "B2",
+   "group": "If sentences",
+   "formula": "If + Sub + had + verb 3rd form, Sub + would have + verb 3rd form",
+   "meaning": "Agar aisa hota to waisa ho jata (guzri baat ka afsos)",
+   "use": "Guzri hui baat jo ab badli nahi ja sakti.",
+   "require": [
+    "\\bif\\b",
+    "\\b(would|could|might)( not)? have\\b|\\b(would|could|might)n't have\\b|\\bwould've\\b"
+   ],
+   "examples": [
+    {
+     "en": "If I had left earlier, I would have caught the bus.",
+     "ur": "Agar main pehle nikalta to bus pakar leta."
+    },
+    {
+     "en": "If she had studied, she would have passed.",
+     "ur": "Agar woh parhti to pass ho jati."
+    },
+    {
+     "en": "We would have come if you had invited us.",
+     "ur": "Agar tum hamein bulate to hum aate."
+    }
+   ]
+  },
+  {
+   "id": "in-case",
+   "level": "B2",
+   "group": "If sentences",
+   "formula": "… in case + Sub + present",
+   "meaning": "Kahin aisa na ho ke … (ehtiyaat)",
+   "use": "Ehtiyaat ke taur par kuch karna.",
+   "require": [
+    "\\bin case\\b"
+   ],
+   "examples": [
+    {
+     "en": "Take an umbrella in case it rains.",
+     "ur": "Chhatri le lo, kahin baarish na ho jaye."
+    },
+    {
+     "en": "I saved your number in case I need help.",
+     "ur": "Main ne tumhara number save kar liya, agar madad chahiye ho."
+    },
+    {
+     "en": "Keep some cash in case the card doesn't work.",
+     "ur": "Kuch naqad paise rakh lo, kahin card na chale."
+    }
+   ]
+  },
+  {
+   "id": "reported-question",
+   "level": "B2",
+   "group": "Reported speech",
+   "formula": "Sub + asked (me) + if/whether/wh- + Sub + verb",
+   "meaning": "Kisi ka poocha hua sawal aage batana",
+   "use": "Sawal ki tarah ulta word order nahi hota: 'where I lived', 'where did I live' nahi.",
+   "require": [
+    "\\b(asked|wondered|wanted to know)\\b( \\w+)? (if|whether|what|where|when|why|how|who)\\b"
+   ],
+   "examples": [
+    {
+     "en": "She asked me if I was hungry.",
+     "ur": "Us ne mujh se poocha ke kya mujhe bhook lagi hai."
+    },
+    {
+     "en": "He asked where I lived.",
+     "ur": "Us ne poocha ke main kahan rehta hoon."
+    },
+    {
+     "en": "They asked whether we could help.",
+     "ur": "Unhon ne poocha ke kya hum madad kar sakte hain."
+    }
+   ]
+  },
+  {
+   "id": "despite",
+   "level": "B2",
+   "group": "Linking",
+   "formula": "Despite / In spite of + noun/verb-ing, …",
+   "meaning": "… ke bawajood",
+   "use": "'although' jaisa, lekin iske baad noun ya verb-ing aata hai, poora jumla nahi.",
+   "require": [
+    "\\bdespite\\b|\\bin spite of\\b"
+   ],
+   "examples": [
+    {
+     "en": "Despite the rain, we played the match.",
+     "ur": "Baarish ke bawajood hum ne match khela."
+    },
+    {
+     "en": "In spite of being tired, she finished her work.",
+     "ur": "Thakne ke bawajood us ne apna kaam khatam kiya."
+    },
+    {
+     "en": "He failed despite working hard.",
+     "ur": "Mehnat ke bawajood woh fail ho gaya."
+    }
+   ]
+  },
+  {
+   "id": "the-reason",
+   "level": "B2",
+   "group": "Linking",
+   "formula": "The reason (why) + Sub + verb + is that …",
+   "meaning": "Wajah ye hai ke …",
+   "use": "Kisi baat ki wajah saaf batane ke liye.",
+   "require": [
+    "\\bthe reason\\b"
+   ],
+   "examples": [
+    {
+     "en": "The reason I'm late is that my car broke down.",
+     "ur": "Mere late hone ki wajah ye hai ke meri gaari kharab ho gayi."
+    },
+    {
+     "en": "The reason why she left is still unknown.",
+     "ur": "Us ke jaane ki wajah abhi tak maloom nahi."
+    },
+    {
+     "en": "That's the reason I called you.",
+     "ur": "Yahi wajah hai ke main ne tumhe call ki."
+    }
+   ]
+  },
+  {
+   "id": "cant-help",
+   "level": "B2",
+   "group": "Verb + verb",
+   "formula": "Sub + can't help + verb-ing",
+   "meaning": "Khud ko rok na paana",
+   "use": "Jab koi cheez aap se khud ba khud ho jaye.",
+   "require": [
+    "\\b(can't|cannot|couldn't) help\\b"
+   ],
+   "examples": [
+    {
+     "en": "I can't help laughing at his jokes.",
+     "ur": "Main us ke latifon par hanse baghair nahi reh sakta."
+    },
+    {
+     "en": "She couldn't help crying at the end of the movie.",
+     "ur": "Film ke aakhir mein woh roye baghair na reh saki."
+    },
+    {
+     "en": "I can't help thinking about the exam.",
+     "ur": "Main exam ke baare mein soche baghair nahi reh pata."
+    }
+   ]
+  },
+  {
+   "id": "be-worth",
+   "level": "B2",
+   "group": "Everyday expressions",
+   "formula": "Sub + be + (not) worth + verb-ing / noun",
+   "meaning": "… ke qaabil / faida hona",
+   "use": "Ye batane ke liye ke koi kaam waqt ya paise ke laaiq hai ya nahi.",
+   "require": [
+    "\\bworth\\b"
+   ],
+   "examples": [
+    {
+     "en": "This movie is worth watching.",
+     "ur": "Ye film dekhne ke qaabil hai."
+    },
+    {
+     "en": "It's not worth arguing about.",
+     "ur": "Is par behas karne ka koi faida nahi."
+    },
+    {
+     "en": "The trip was worth every rupee.",
+     "ur": "Ye safar har rupay ke laaiq tha."
+    }
+   ]
+  },
+  {
+   "id": "seem-as-if",
+   "level": "B2",
+   "group": "Everyday expressions",
+   "formula": "Sub + look/seem/sound + as if / like + clause",
+   "meaning": "Aisa lagta hai jaise …",
+   "use": "Jo dekh ya sun kar lage.",
+   "require": [
+    "\\b(look|looks|looked|seem|seems|seemed|sound|sounds|sounded|feel|feels|felt) (as if|as though|like (he|she|it|they|you|we|i|the|a))\\b"
+   ],
+   "examples": [
+    {
+     "en": "It looks as if it's going to rain.",
+     "ur": "Aisa lagta hai baarish hone wali hai."
+    },
+    {
+     "en": "You sound like you have a cold.",
+     "ur": "Tumhari awaaz se lagta hai tumhe zukaam hai."
+    },
+    {
+     "en": "She seemed as if she was worried.",
+     "ur": "Woh pareshan si lag rahi thi."
     }
    ]
   }

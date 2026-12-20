@@ -244,7 +244,10 @@ def check_pattern(formula: str, meaning: str, sentence: str, level: str) -> str:
         + SPOKEN_RULES +
         "Judge it kindly, like a friendly teacher.\n"
         "- corrected: the sentence with only the real mistakes fixed, smallest possible changes, keeping the "
-        "pattern (repeat it unchanged if it is correct). Do not add optional words or rephrase for style.\n"
+        "pattern (repeat it unchanged if it is correct). Do not add optional words or rephrase for style. "
+        "The corrected sentence must be fully standard English - e.g. 'more taller' -> 'taller' (never 'more tall'), "
+        "'could you to send' -> 'could you send', 'prefer tea than coffee' -> 'prefer tea to coffee', "
+        "'If it will rain' -> 'If it rains'.\n"
         f"- explanation: the real mistake and why, in {explain_lang(level)}. If correct, an empty string. "
         "Max 2 short sentences. Never mention punctuation or capital letters.\n"
         "- spoken_feedback: one or two warm sentences a teacher would say out loud (English only)."

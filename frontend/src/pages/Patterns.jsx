@@ -164,6 +164,7 @@ function PatternView({ p, goal, mode, onProgress, isToday }) {
       <Flex gap={6} align="center" wrap style={{ marginBottom: 10 }}>
         {isToday && <Tag color="purple">Aaj ka pattern</Tag>}
         <Tag color="geekblue">{p.level} · {LEVEL_NAMES[p.level]}</Tag>
+        <Tag>{p.group}</Tag>
         {p.learned && <Tag color="green" icon={<CheckCircleFilled />}>Seekh liya</Tag>}
       </Flex>
       <Formula text={p.formula} />
@@ -189,6 +190,7 @@ export default function Patterns({ settings }) {
   const mode = settings.input_mode || 'speak'
   const { data, setData, error, reload } = useLoad(api.patterns)
   const [openId, setOpenId] = useState(null)
+  const [group, setGroup] = useState('all')
 
   if (error) {
     return <div className="page"><Alert type="error" showIcon title="Patterns load nahi hue" description={error}
@@ -225,8 +227,19 @@ export default function Patterns({ settings }) {
         : <Empty />}
 
       <Typography.Title level={4} style={{ marginTop: 28 }}>Sab patterns</Typography.Title>
-      <Collapse defaultActiveKey={[shown?.level]} items={Object.keys(LEVEL_NAMES).map((lv) => {
-        const ps = data.patterns.filter((p) => p.level === lv)
+      <Flex gap={6} wrap style={{ marginBottom: 12 }}>
+        {['all', ...new Set(data.patterns.map((p) => p.group))].map((g) => {
+          const ps = g === 'all' ? data.patterns : data.patterns.filter((p) => p.group === g)
+          return (
+            <Button key={g} size="small" type={group === g ? 'primary' : 'default'} onClick={() => setGroup(g)}>
+              {g === 'all' ? 'Sab' : g} ({ps.filter((p) => p.learned).length}/{ps.length})
+            </Button>
+          )
+        })}
+      </Flex>
+      <Collapse key={group} defaultActiveKey={group === 'all' ? [shown?.level] : Object.keys(LEVEL_NAMES)} items={Object.keys(LEVEL_NAMES).map((lv) => {
+        const ps = data.patterns.filter((p) => p.level === lv && (group === 'all' || p.group === group))
+        if (!ps.length) return null
         return {
           key: lv,
           label: <span><b>{lv}</b> · {LEVEL_NAMES[lv]} <Typography.Text type="secondary">({ps.filter((p) => p.learned).length}/{ps.length})</Typography.Text></span>,
@@ -238,7 +251,7 @@ export default function Patterns({ settings }) {
             </Flex>
           )),
         }
-      })} />
+      }).filter(Boolean)} />
     </div>
   )
 }
