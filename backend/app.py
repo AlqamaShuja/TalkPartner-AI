@@ -108,6 +108,20 @@ def my_words():
     return lessons.my_words()
 
 
+class OwnWordIn(BaseModel):
+    word: str
+
+
+@app.post("/api/words/mine")
+async def add_own_word(body: OwnWordIn):
+    return await lessons.add_own_word(body.word)
+
+
+@app.delete("/api/words/mine/{word_id}")
+def delete_own_word(word_id: int):
+    return lessons.delete_own_word(word_id)
+
+
 @app.get("/api/words/{word_id}/examples")
 async def word_examples(word_id: int, n: int = 5):
     return await lessons.word_examples(word_id, n)

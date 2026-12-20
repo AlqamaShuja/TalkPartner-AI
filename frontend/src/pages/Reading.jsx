@@ -102,14 +102,24 @@ export default function Reading({ go, today }) {
           })}
         </div>
 
-        <Flex gap={16} align="center" wrap style={{ marginTop: 20 }}>
+      </Card>
+
+      {/* stays at the bottom of the screen while the passage scrolls, so the buttons are always in reach */}
+      <div className="reading-bar">
+        <Flex gap={14} align="center" wrap>
           <SpeakButton text={data.text} opts={{ speed: 0.85 }} size="large" type="default">
             {sp.text === data.text && sp.status === 'playing' ? 'Stop' : sp.text === data.text && sp.status === 'loading' ? 'Loading…' : 'Listen'}
           </SpeakButton>
+          <SpeakButton text={data.text} opts={{ speed: 0.65 }} size="large" type="text">Slow</SpeakButton>
           <MicButton state={voice.state} level={voice.level} onStart={readAloud} onStop={voice.stop} disabled={renewing} />
-          {result && <Button icon={<ReloadOutlined />} onClick={() => setResult(null)}>Clear marks</Button>}
+          {result && (
+            <Flex gap={10} align="center" style={{ marginLeft: 'auto' }}>
+              <Progress type="circle" percent={result.accuracy} size={44} />
+              <Button icon={<ReloadOutlined />} onClick={() => setResult(null)}>Clear marks</Button>
+            </Flex>
+          )}
         </Flex>
-      </Card>
+      </div>
 
       {result && (
         <Card style={{ marginTop: 16 }}>

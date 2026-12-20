@@ -1,5 +1,5 @@
-import { CheckCircleFilled, DownOutlined, UpOutlined } from '@ant-design/icons'
-import { Alert, Button, Card, Empty, Flex, Input, Segmented, Spin, Tag, Typography } from 'antd'
+import { CheckCircleFilled, DeleteOutlined, DownOutlined, PlusOutlined, UpOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Card, Empty, Flex, Input, Popconfirm, Segmented, Spin, Tag, Typography } from 'antd'
 import { useMemo, useState } from 'react'
 import { api } from '../api'
 import SpeakButton from '../components/SpeakButton'
@@ -44,18 +44,24 @@ function Sentences({ w, n }) {
   )
 }
 
-function WordRow({ w, n }) {
-  const [open, setOpen] = useState(false)
+function WordRow({ w, n, startOpen, onDelete }) {
+  const [open, setOpen] = useState(!!startOpen)
   return (
     <div className="wb-row">
       <Flex align="center" gap={10} wrap>
         <SpeakButton text={w.word} opts={{ speed: 0.85 }} />
         <Typography.Text strong style={{ fontSize: 17 }}>{w.word}</Typography.Text>
         {w.pos && <Tag>{w.pos}</Tag>}
+        {w.source === 'mine' && <Tag color="purple">Mera word</Tag>}
         {w.learned && <CheckCircleFilled title="Sahi sentence bana chuke hain" style={{ color: '#389e0d' }} />}
         <Typography.Text style={{ flex: 1, minWidth: 200 }}>{w.meaning_en}</Typography.Text>
         <Button size="small" type={open ? 'primary' : 'default'} icon={open ? <UpOutlined /> : <DownOutlined />}
           onClick={() => setOpen(!open)}>{n} sentences</Button>
+        {w.source === 'mine' && (
+          <Popconfirm title={`“${w.word}” delete karein?`} okText="Delete" cancelText="Nahi" onConfirm={() => onDelete(w)}>
+            <Button size="small" type="text" danger icon={<DeleteOutlined />} />
+          </Popconfirm>
+        )}
       </Flex>
       {open && <Sentences w={w} n={n} />}
     </div>
@@ -64,7 +70,38 @@ function WordRow({ w, n }) {
 
 /** Every word met so far, grouped by the day it was new, with as many example sentences as the learner wants. */
 export default function WordBank() {
+  const { message } = App.useApp()
   const { data, error, reload } = useLoad(api.myWords)
+  const [newWord, setNewWord] = useState('')
+  const [adding, setAdding] = useState(false)
+  const [justAdded, setJustAdded] = useState(null)
+
+  const add = async () => {
+    const t = newWord.trim()
+    if (!t) return
+    setAdding(true)
+    try {
+      const r = await api.addWord(t)
+      setNewWord('')
+      setQ('')
+      setJustAdded(r.id)
+      await reload()
+      message.success(r.already ? `“${r.word}” pehle se list mein hai.` : `“${r.word}” add ho gaya – meaning aur example AI ne likh diye.`)
+    } catch (e) {
+      message.error(e.message, 6)
+    } finally {
+      setAdding(false)
+    }
+  }
+  const remove = async (w) => {
+    try {
+      await api.deleteWord(w.id)
+      await reload()
+      message.success(`“${w.word}” hata diya.`)
+    } catch (e) {
+      message.error(e.message)
+    }
+  }
   const [n, setN] = useState(() => Number(localStorage.getItem('tp-wb-n')) || 5)
   const [q, setQ] = useState('')
   const changeN = (v) => { setN(v); localStorage.setItem('tp-wb-n', String(v)) }
@@ -95,6 +132,16 @@ export default function WordBank() {
         Repeat karne ke liye: word suniye, sentences zor se padhiye, phir apna ek sentence bana kar boliye.
       </Typography.Paragraph>
 
+      <Card size="small" style={{ marginBottom: 16 }}>
+        <Flex gap={8} wrap align="center">
+          <Typography.Text strong>Apna word add karein:</Typography.Text>
+          <Input style={{ flex: 1, minWidth: 220 }} value={newWord} maxLength={40} disabled={adding}
+            placeholder="koi bhi English word ya phrase, e.g. reluctant, figure out"
+            onChange={(e) => setNewWord(e.target.value)} onPressEnter={add} />
+          <Button type="primary" icon={<PlusOutlined />} loading={adding} onClick={add}>{adding ? 'AI likh raha hai…' : 'Add'}</Button>
+        </Flex>
+      </Card>
+
       <Flex gap={12} wrap align="center" style={{ marginBottom: 16 }}>
         <Typography.Text>Har word ke sentences:</Typography.Text>
         <Segmented value={n} onChange={changeN} options={COUNTS.map((c) => ({ value: c, label: String(c) }))} />
@@ -105,7 +152,7 @@ export default function WordBank() {
       {days.map(([day, words]) => (
         <Card key={day} size="small" style={{ marginBottom: 14 }}
           title={`${weekday(day)}, ${shortDay(day)}`} extra={<Typography.Text type="secondary">{words.length} words</Typography.Text>}>
-          {words.map((w) => <WordRow key={w.id} w={w} n={n} />)}
+          {words.map((w) => <WordRow key={w.id} w={w} n={n} startOpen={w.id === justAdded} onDelete={remove} />)}
         </Card>
       ))}
     </div>

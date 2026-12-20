@@ -213,6 +213,23 @@ def word_examples(word: str, pos: str, meaning: str, level: str, n: int, have: l
     )
 
 
+def own_word(word: str, level: str) -> str:
+    return (
+        f"A CEFR {level} English learner (native Urdu speaker) wants to add \"{word}\" to their word list.\n"
+        "- is_english: true only if it is a real English word or common phrase (any form, e.g. 'came across'). "
+        "False for misspellings, Urdu/Roman Urdu or nonsense.\n"
+        "- suggestion: if is_english is false but they probably meant an English word, that word correctly spelt; "
+        "else an empty string.\n"
+        "- word: the dictionary form in lowercase (e.g. 'came across' -> 'come across', 'children' -> 'child'), "
+        "unless the phrase is fixed.\n"
+        "- pos: noun, verb, adjective, adverb, phrase or other.\n"
+        "- meaning_en: a very simple English meaning (max 12 words) using easy everyday words; never use a "
+        "harder word than the word itself.\n"
+        "- example: one short, natural everyday sentence that uses the word correctly.\n"
+        "Everything in English."
+    )
+
+
 def check_examples(sentences: list[str]) -> str:
     return ("You are a strict English teacher checking example sentences for learners. For each numbered sentence "
             "decide if a careful native speaker would say it exactly like this: correct grammar, the word's normal "

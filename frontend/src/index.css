@@ -90,3 +90,10 @@ mark.diff-new { background: #d3f9d8; color: #2b8a3e; font-weight: 600; padding: 
 .pron-target { color: #3b5bdb; border-bottom: 3px solid #3b5bdb; }
 .pron-steps { margin: 0; padding-left: 20px; line-height: 1.8; }
 .pron-steps li + li { margin-top: 6px; }
+
+/* reading: listen / speak controls pinned to the bottom of the screen */
+.reading-bar {
+  position: sticky; bottom: 12px; z-index: 5; margin-top: 12px;
+  background: #fff; border: 1px solid #e3e7f0; border-radius: 14px;
+  padding: 10px 16px; box-shadow: 0 6px 24px rgba(30, 45, 90, 0.14);
+}

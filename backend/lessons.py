@@ -1004,7 +1004,7 @@ def _drop_urdu_script(fb: dict):
 def my_words(status: str = "all") -> list[dict]:
     """Every word met so far (each day's new words are added when the day's lesson is made), newest first."""
     rows = db.rows(
-        "SELECT w.id, w.word, w.level, w.pos, w.pronunciation, w.meaning_en, w.example, "
+        "SELECT w.id, w.word, w.level, w.pos, w.pronunciation, w.meaning_en, w.example, w.source, "
         "p.first_seen, p.last_seen, p.times_correct, p.times_wrong, p.box, p.next_review "
         "FROM word_progress p JOIN words w ON w.id = p.word_id ORDER BY p.last_seen DESC, w.word")
     t = db.today()
@@ -1081,6 +1081,69 @@ async def _correct_only(sentences: list[str]) -> list[str]:
         ok = {c.get("n") for c in r.get("checks") or [] if c.get("correct") is True}
         sentences = [s for i, s in enumerate(sentences) if i + 1 in ok]
     return sentences
+
+
+async def add_own_word(text: str) -> dict:
+    """A word the learner wants to learn: the AI writes its meaning and example, then it joins the Word Bank today."""
+    word = " ".join(re.sub(r"[^A-Za-z' -]", " ", text).split()).strip(" '-")
+    if not word or len(word) > 40 or len(word.split()) > 5:
+        raise ValueError("Ek English word ya chhota phrase likhein (sirf English letters).")
+    t = db.today()
+    known = db.one("SELECT * FROM words WHERE word = ?", (word,))
+    if not known:
+        schema = {"type": "object", "properties": {
+            "is_english": {"type": "boolean"}, "suggestion": {"type": "string"}, "word": {"type": "string"},
+            "pos": {"type": "string"}, "meaning_en": {"type": "string"}, "example": {"type": "string"}},
+            "required": ["is_english", "suggestion", "word", "pos", "meaning_en", "example"]}
+        res = None
+        for _ in range(2):
+            try:
+                res = await llm.chat([{"role": "user", "content": prompts.own_word(word, db.get_settings()["level"])}],
+                                     schema=schema, temperature=0.2, num_predict=250, model=config.EXAMPLES_MODEL)
+                break
+            except llm.LLMError as e:
+                if "invalid JSON" not in str(e):
+                    raise
+        if not res:
+            raise llm.LLMError("AI ne jawab nahi diya – dobara try karein.")
+        if not res.get("is_english"):
+            hint = (res.get("suggestion") or "").strip()
+            if hint.lower() == word.lower():
+                hint = ""
+            raise ValueError(f"“{word}” English word nahi laga." + (f" Kya aap ka matlab “{hint}” tha?" if hint else ""))
+        base = " ".join(_norm_words(res.get("word") or "")) or word.lower()
+        if not _uses_word(base, word) and not _uses_word(word, base):
+            base = word.lower()  # the model changed it into a different word: keep what the learner typed
+        known = db.one("SELECT * FROM words WHERE word = ?", (base,))
+        if not known:
+            example = (res.get("example") or "").strip()
+            if not _uses_word(base, example) or _URDU_SCRIPT.search(example):
+                example = ""
+            meaning = (res.get("meaning_en") or "").strip()
+            if _URDU_SCRIPT.search(meaning):
+                meaning = ""
+            pos = (res.get("pos") or "").strip().lower()
+            wid = db.execute(
+                "INSERT INTO words(word, level, pos, pronunciation, meaning_ur, meaning_en, example, source) "
+                "VALUES (?, ?, ?, '', '', ?, ?, 'mine')",
+                (base, db.get_settings()["level"], pos if pos in ("noun", "verb", "adjective", "adverb", "phrase") else "",
+                 meaning, example))
+            known = db.one("SELECT * FROM words WHERE id = ?", (wid,))
+    # in the Word Bank from today (an existing word keeps the day it was first met)
+    db.execute("INSERT OR IGNORE INTO word_progress(word_id, first_seen, last_seen, next_review) VALUES (?, ?, ?, ?)",
+               (known["id"], t, t, (date.today() + timedelta(days=1)).isoformat()))
+    first = db.one("SELECT first_seen FROM word_progress WHERE word_id = ?", (known["id"],))["first_seen"]
+    return {"id": known["id"], "word": known["word"], "already": first != t or known["source"] != "mine", "first_seen": first}
+
+
+def delete_own_word(word_id: int) -> dict:
+    w = db.one("SELECT source FROM words WHERE id = ?", (word_id,))
+    if not w or w["source"] != "mine":
+        raise ValueError("Sirf apne add kiye hue words delete ho sakte hain.")
+    for q in ("DELETE FROM word_examples WHERE word_id = ?", "DELETE FROM word_attempts WHERE word_id = ?",
+              "DELETE FROM word_progress WHERE word_id = ?", "DELETE FROM words WHERE id = ?"):
+        db.execute(q, (word_id,))
+    return {"ok": True}
 
 
 def _norm_text(text: str) -> str:
