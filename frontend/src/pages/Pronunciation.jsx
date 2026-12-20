@@ -14,19 +14,43 @@ const shuffle = (xs) => xs.map((x) => [Math.random(), x]).sort((a, b) => a[0] - 
 const sayLine = (w) => `The word is ${w}.`
 
 /* ---------------------------------------------------------------- 1. learn */
+function Word({ w, tip }) {
+  return (
+    <Flex vertical gap={2} align="center" style={{ flex: 1, minWidth: 0 }}>
+      <Flex gap={2} align="center">
+        <SpeakButton as="tag" text={w} opts={{ speed: 0.8 }}>{w}</SpeakButton>
+        <SpeakButton text={w} opts={{ speed: 0.5 }} type="link" size="small" style={{ fontSize: 12, padding: 0 }}>slow</SpeakButton>
+      </Flex>
+      {tip && <Typography.Text type="secondary" style={{ fontSize: 12, textAlign: 'center' }}>{tip}</Typography.Text>}
+    </Flex>
+  )
+}
+
 function Learn({ u }) {
   return (
     <div>
-      <Alert type="info" showIcon title="Munh aur zaban kaise rakhein" description={u.how} style={{ marginBottom: 16 }} />
+      <Card size="small" title="Kaise bolein – qadam ba qadam" style={{ marginBottom: 12 }}>
+        <ol className="pron-steps">{u.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+      </Card>
+      <Row gutter={12}>
+        <Col xs={24} md={12}>
+          <Alert type="success" showIcon title="Khud check karein" description={u.check} style={{ marginBottom: 12, height: 'calc(100% - 12px)' }} />
+        </Col>
+        <Col xs={24} md={12}>
+          <Alert type="warning" showIcon title="Aam galti" description={u.mistake} style={{ marginBottom: 12, height: 'calc(100% - 12px)' }} />
+        </Col>
+      </Row>
       {u.kind === 'pairs' && (
         <>
-          <Typography.Text type="secondary">Har jodi ke dono word suniye – farq sirf ek awaaz ka hai:</Typography.Text>
+          <Typography.Text type="secondary">
+            Har jodi suniye – pehle normal, phir <b>slow</b> par. Word ke neeche likha hai munh kaise rakhna hai:
+          </Typography.Text>
           <div className="pron-pairs">
             {u.pairs.map((p) => (
-              <Flex key={p.a} gap={8} align="center" className="pron-pair">
-                <SpeakButton as="tag" text={p.a} opts={{ speed: 0.8 }}>{p.a}</SpeakButton>
-                <Typography.Text type="secondary">vs</Typography.Text>
-                <SpeakButton as="tag" text={p.b} opts={{ speed: 0.8 }}>{p.b}</SpeakButton>
+              <Flex key={p.a} gap={8} align="start" justify="center" className="pron-pair">
+                <Word w={p.a} tip={u.a_tip} />
+                <Typography.Text type="secondary" style={{ paddingTop: 2, whiteSpace: 'nowrap' }}>vs</Typography.Text>
+                <Word w={p.b} tip={u.b_tip} />
               </Flex>
             ))}
           </div>
@@ -38,9 +62,7 @@ function Learn({ u }) {
             <Col xs={24} md={8} key={k}>
               <Card size="small" title={label} style={{ marginBottom: 12 }}>
                 <Flex wrap gap={6}>
-                  {u.words.filter((w) => w.sound === k).map((w) => (
-                    <SpeakButton key={w.word} as="tag" text={w.word} opts={{ speed: 0.8 }}>{w.word}</SpeakButton>
-                  ))}
+                  {u.words.filter((w) => w.sound === k).map((w) => <Word key={w.word} w={w.word} />)}
                 </Flex>
               </Card>
             </Col>
@@ -51,7 +73,7 @@ function Learn({ u }) {
         <div className="pron-pairs">
           {u.words.map((w) => (
             <Flex key={w.word} gap={8} align="center" className="pron-pair">
-              <SpeakButton as="tag" text={w.word} opts={{ speed: 0.8 }}>{w.word}</SpeakButton>
+              <Word w={w.word} />
               <Typography.Text type="secondary">/{w.say}/</Typography.Text>
             </Flex>
           ))}
@@ -186,8 +208,13 @@ function Speak({ u, onSaved }) {
       <Typography.Text type="secondary">Ye poora jumla boliye (sirf akela word AI theek se nahi sun pata):</Typography.Text>
       <Typography.Title level={2} style={{ margin: 0 }}>The word is <span className="pron-target">{word}</span>.</Typography.Title>
       {info?.say && <Typography.Text type="secondary">/{info.say}/</Typography.Text>}
+      {u.kind === 'pairs' && (() => {
+        const p = u.pairs.find((q) => q.a === word || q.b === word)
+        return <Typography.Text type="secondary">{p.a === word ? u.a_tip : u.b_tip} – “{p.a === word ? p.b : p.a}” jaisa nahi</Typography.Text>
+      })()}
       <Flex gap={14} align="center">
         <SpeakButton text={sayLine(word)} opts={{ speed: 0.85 }} size="large" type="default">Pehle suniye</SpeakButton>
+        <SpeakButton text={word} opts={{ speed: 0.5 }} size="large" type="default">Slow</SpeakButton>
         <MicButton state={voice.state} level={voice.level} onStart={record} onStop={voice.stop} />
       </Flex>
       {verdict && (

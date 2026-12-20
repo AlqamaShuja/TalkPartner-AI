@@ -53,7 +53,16 @@
     "Very well, we will visit the village.",
     "I want a vest, not a west wind.",
     "Wine is made from a vine."
-   ]
+   ],
+   "a_tip": "daant hont par",
+   "b_tip": "hont gol, 'oo' se shuru",
+   "steps": [
+    "W ke liye: pehle hont gol karein jaise 'oo' bolne lage hon (jaise seeti bajane se pehle). Phir hont kholte hue word bolein. wine = 'oo-ain', west = 'oo-est'. Daant hont ko bilkul nahi chhute.",
+    "V ke liye: upar ke daant neeche wale hont par halke se rakh dein (dabayein nahi). Ab gale se awaaz nikalein – hont par gudgudi / thar-thar mehsoos hogi: 'vvvvv'. Phir word: vine = 'vvv-ain'.",
+    "Farq ek line mein: W = hont GOL, daant door. V = daant HONT PAR."
+   ],
+   "check": "Sheesha dekhein: V bolte waqt upar ke daant nazar aayein aur neeche ka hont un ke neeche dabe. W bolte waqt daant nazar na aayein, sirf gol hont. Ya ungli hont par rakhein: V par thar-thar hogi, W par nahi.",
+   "mistake": "Urdu ka 'و' (jaise 'wala') dono ke beech ki awaaz hai, is liye hum vine aur wine dono 'waain' bol dete hain. English mein dono alag hain."
   },
   {
    "id": "th-t",
@@ -107,7 +116,16 @@
    "sentences": [
     "Thank you for the three thick books.",
     "I think both of them are thirty."
-   ]
+   ],
+   "a_tip": "zaban daanton ke beech, sirf hawa",
+   "b_tip": "zaban daanton ke peeche",
+   "steps": [
+    "Zaban ki nok ko upar aur neeche ke daanton ke beech halki si bahar nikaalein – itni ke sheeshe mein thori si dikhe.",
+    "Ab zaban wahin rakh kar hawa phoonkein: 'thhhh' – jaise thanda saans bahar nikaal rahe hon. Gale se awaaz nahi, sirf hawa.",
+    "Phir baqi word bolein: thin = 'thhh-in', three = 'thhh-ree'. T ke liye zaban andar, daanton ke peeche upar lagti hai: tin, tree."
+   ],
+   "check": "Haath ki hatheli munh ke saamne rakhein: TH par lagaataar thandi hawa aayegi. Sheeshe mein zaban ki nok dikhni chahiye. T par zaban nazar nahi aati.",
+   "mistake": "Hum TH ko Urdu 'ت' ya 'تھ' (jaise 'thali') bol dete hain – isse 'thin' 'tin' ban jata hai aur 'three' 'tree'. 'تھ' TH nahi hai."
   },
   {
    "id": "th-d",
@@ -161,7 +179,16 @@
    "sentences": [
     "This is the thing they want.",
     "Their brother is there with them."
-   ]
+   ],
+   "a_tip": "zaban daanton ke beech + awaaz",
+   "b_tip": "zaban daanton ke peeche",
+   "steps": [
+    "Zaban ki nok bilkul pichle wale TH ki tarah daanton ke beech rakhein.",
+    "Is dafa sirf hawa nahi – gale se awaaz bhi nikalein, zaban par halki thar-thar ho: 'dhhh'. they = 'dhh-ay', then = 'dhh-en'.",
+    "D ke liye zaban daanton ke peeche upar lagti hai (Urdu 'د'): day, den. 'the, this, that, they, there, then' – sab mein ye daanton wala TH hai."
+   ],
+   "check": "Gale par ungliyan rakhein: TH (they) par thar-thar hogi. Sheeshe mein zaban ki nok daanton ke beech dikhni chahiye – D par nahi dikhti.",
+   "mistake": "'they' ko 'day' aur 'the' ko 'da' bolna. Ye English bolne walon ko foran pata chal jata hai."
   },
   {
    "id": "i-ee",
@@ -225,7 +252,16 @@
    "sentences": [
     "Please sit in this seat.",
     "I will leave, but I live here."
-   ]
+   ],
+   "a_tip": "chhoti, dheeli 'i'",
+   "b_tip": "lambi 'eee', muskurahat",
+   "steps": [
+    "Long EE (sheep): hont aise phailayein jaise photo ke liye 'cheese' keh rahe hon, aur awaaz lambi khenchein: 'sheeeep'. Urdu 'ی' jaise 'teer' (تیر) mein.",
+    "Short I (ship): munh dheela chhor dein, muskurahat nahi. Awaaz chhoti aur jaldi khatam: 'ship'. Urdu 'ِ' (zer) jaise 'dil', 'kis' mein.",
+    "Pehle dono ko bohat mubalighe se bolein: 'sheeeeep' – 'shp'. Phir aahista aahista normal karein."
+   ],
+   "check": "Sheesha dekhein: sheep par hont kaanon ki taraf khinch jayein (muskurahat). Ship par chehra dheela. Waqt ginein: EE ko 'ek-do' tak khenchein, I ek dum chhota.",
+   "mistake": "Dono ko ek jaisa bolne se 'I live here' 'I leave here' ban jata hai, aur 'sheet' / 'beach' bohat sharminda karne wale words ban jate hain."
   },
   {
    "id": "p-f",
@@ -279,7 +315,16 @@
    "sentences": [
     "Four friends found a fine fan.",
     "Please pour the coffee."
-   ]
+   ],
+   "a_tip": "dono hont band → jhatka",
+   "b_tip": "daant hont par, hawa",
+   "steps": [
+    "P: dono hont band kar ke hawa roken, phir ek jhatke se kholein – 'p!' (Urdu 'پ' jaise 'paani'). pan, pool.",
+    "F: upar ke daant neeche wale hont par rakhein (V ki tarah), lekin is dafa sirf hawa nikalein, awaaz nahi: 'ffff'. Phir word: fan = 'fff-an'.",
+    "F mein hont KABHI band nahi hote – hawa daant aur hont ke beech se lagaataar nikalti hai."
+   ],
+   "check": "Hatheli munh ke saamne: P par ek jhatka (dhamaka) lagega, F par lambi narm hawa. Sheeshe mein F par upar ke daant dikhne chahiye.",
+   "mistake": "Urdu 'ف' ko 'پھ' bolna (jaise 'phal') – isse 'fan' 'pan' sunai deta hai aur 'coffee' 'copy'."
   },
   {
    "id": "s-z",
@@ -333,7 +378,16 @@
    "sentences": [
     "The prize is a nice price.",
     "He plays in this place."
-   ]
+   ],
+   "a_tip": "sirf hawa 'sss'",
+   "b_tip": "hawa + awaaz 'zzz'",
+   "steps": [
+    "Dono ke liye zaban bilkul ek hi jagah – daanton ke peeche, jaise Urdu 'س'.",
+    "S: sirf hawa, saanp ki tarah 'ssss'. Z: wahi, lekin gale se awaaz bhi chalu karein – makkhi ki tarah 'zzzz' (Urdu 'ز' jaise 'zameen').",
+    "Bohat se English words mein 's' likha hota hai lekin 'z' bolte hain: is, was, has, rise, plays, eyes, those."
+   ],
+   "check": "Gale par ungliyan rakhein aur 'sssszzzzssss' bolein: Z par thar-thar shuru hogi aur S par band. Bas yahi farq hai.",
+   "mistake": "Z ko J bolna ('zero' → 'jero') ya 's' wale words mein Z na bolna ('is' → 'iss')."
   },
   {
    "id": "e-a",
@@ -387,7 +441,16 @@
    "sentences": [
     "The man has a bad pen.",
     "Many men sat on the bed."
-   ]
+   ],
+   "a_tip": "munh thoda khula",
+   "b_tip": "jabra neeche, munh zyada khula",
+   "steps": [
+    "E (pen): munh thoda sa khula, jaise Urdu 'میز' ka 'e' lekin chhota: 'pen', 'men'.",
+    "A (pan): jabra neeche giraayein, munh kaafi khol dein – 'aa' aur 'e' ke beech ki awaaz, thori chapti: 'pæn'. Aisa jaise kisi baat par 'aah!' kehne lage aur beech mein 'e' bol diya.",
+    "Mubaligha karein: 'pen' (chhota munh) – 'paaan' (bara munh). Phir normal."
+   ],
+   "check": "Thodi (chin) ke neeche haath rakhein: pan / man / bad par jabra 'pen / men / bed' se zyada neeche jana chahiye.",
+   "mistake": "Urdu mein ye farq nahi, is liye 'man' aur 'men', 'bad' aur 'bed' ek jaise ho jate hain – aur matlab badal jata hai."
   },
   {
    "id": "u-oo",
@@ -431,7 +494,16 @@
    "sentences": [
     "Look, the pool is full.",
     "Could you pull the good book?"
-   ]
+   ],
+   "a_tip": "chhoti, dheele hont",
+   "b_tip": "lambi 'ooo', hont aage",
+   "steps": [
+    "Long OO (fool, pool): hont gol aur aage nikaal kar seeti ki tarah, awaaz lambi: 'fooool' (Urdu 'و' jaise 'phool' mein).",
+    "Short U (full, pull): hont halke se gol, dheele, awaaz chhoti aur jaldi khatam: 'full'. Jaise Urdu 'ُ' (pesh) – 'kul', 'gul'.",
+    "book, look, good, could, foot – in sab mein CHHOTI wali awaaz hai, 'boook' nahi."
+   ],
+   "check": "Sheesha dekhein: fool par hont aage nikle hue, full par hont aaram se. Waqt: OO lamba, U chhota.",
+   "mistake": "'full' ko 'fool' bolna – 'I am full' (pet bhar gaya) 'I am fool' sunai deta hai."
   },
   {
    "id": "s-cluster",
@@ -503,7 +575,14 @@
    "sentences": [
     "The student speaks at school.",
     "Stop at the small station."
-   ]
+   ],
+   "steps": [
+    "Pehle sirf 'sssss' lamba bolein – saanp ki tarah, munh band nahi.",
+    "Awaaz rokay baghair agla hissa jod dein: 'sssss-kool' → 'skool'. 'sssss-treet' → 'street'.",
+    "Ab 'sss' chhota karte jayein jab tak ek hi jhatke mein 'school' na nikal aaye. Shuru mein 'i' ya 'a' bilkul nahi."
+   ],
+   "check": "Apni recording sunein: agar 'is-kool' ya 'a-school' jaisa lage to shuru mein extra awaaz aa rahi hai. Word hamesha 'S' se shuru hona chahiye.",
+   "mistake": "Urdu mein word do consonant se shuru nahi hota, is liye hum 'iskool', 'istation', 'isteel' bol dete hain."
   },
   {
    "id": "ed",
@@ -615,7 +694,14 @@
    "sentences": [
     "I worked, played and then rested.",
     "She wanted to stop, so she stopped."
-   ]
+   ],
+   "steps": [
+    "Word ke aakhri awaaz par dhyan dein (spelling par nahi).",
+    "Agar aakhri awaaz sirf hawa wali ho – p, k, f, s, sh, ch – to -ed ko 'T' bolein: worked = 'workt', stopped = 'stopt', watched = 'watcht'.",
+    "Agar word T ya D par khatam ho to hi alag hissa banta hai: wanted = 'WAN-tid', needed = 'NEE-did'. Baqi sab mein sirf 'D': played = 'playd', called = 'calld'."
+   ],
+   "check": "Ginein ke word mein kitne hisse (syllables) hain: 'worked' ek hissa hai (work-ed nahi), 'wanted' do hisse. Agar aap 'work-ed' bol rahe hain to ek hissa zyada hai.",
+   "mistake": "Har -ed ko 'id' bolna: 'work-id', 'play-id', 'stop-id'."
   },
   {
    "id": "tricky",
@@ -727,7 +813,14 @@
    "sentences": [
     "I often walk to the island on Wednesday.",
     "Listen, this vegetable recipe is interesting."
-   ]
+   ],
+   "steps": [
+    "Spelling bhool jayein – pehle 🔊 se 2-3 dafa suniye.",
+    "Neeche likhi chhoti awaaz (jaise /VEJ-tuh-bul/) parhein: BARE harf wala hissa zor se bolein.",
+    "Phir 'Bolein' tab mein bol kar check karein, aur apni recording AI ki awaaz se milayein."
+   ],
+   "check": "Khamosh harf: island ka 's', Wednesday ka pehla 'd', debt/doubt ka 'b', knife ka 'k', listen/often ka 't', walk ka 'l', honest/hour ka 'h' – ye bole hi nahi jate.",
+   "mistake": "Har harf parh dena: 'veg-e-ta-ble', 'Wed-nes-day', 'is-land', 'li-sten'."
   }
  ]
 }
