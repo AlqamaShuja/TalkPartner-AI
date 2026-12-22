@@ -37,7 +37,7 @@ function Learn({ u }) {
           <Alert type="success" showIcon title="Check yourself" description={u.check} style={{ marginBottom: 12, height: 'calc(100% - 12px)' }} />
         </Col>
         <Col xs={24} md={12}>
-          <Alert type="warning" showIcon title="Aam galti" description={u.mistake} style={{ marginBottom: 12, height: 'calc(100% - 12px)' }} />
+          <Alert type="warning" showIcon title="Common mistake" description={u.mistake} style={{ marginBottom: 12, height: 'calc(100% - 12px)' }} />
         </Col>
       </Row>
       {u.kind === 'pairs' && (

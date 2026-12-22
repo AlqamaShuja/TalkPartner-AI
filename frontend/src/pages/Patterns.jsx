@@ -118,7 +118,7 @@ function Practice({ p, goal, mode, onProgress }) {
   return (
     <Card size="small" className="pattern-practice"
       title={<Flex justify="space-between" align="center"><span>Your turn – make your own sentence with this pattern</span>
-        <Tag color={p.correct >= goal ? 'green' : 'blue'}>{p.correct}/{goal} sahi</Tag></Flex>}>
+        <Tag color={p.correct >= goal ? 'green' : 'blue'}>{p.correct}/{goal} correct</Tag></Flex>}>
       <Flex gap={10} align="center">
         {canSpeak && <MicButton size={canType ? 'middle' : 'large'} label={!canType} state={voice.state} level={voice.level}
           onStart={speak} onStop={voice.stop} disabled={checking} />}
