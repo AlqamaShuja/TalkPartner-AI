@@ -6,7 +6,7 @@
    "kind": "pairs",
    "a": "V",
    "b": "W",
-   "how": "V: upar ke daant neeche wale hont par halka sa rakhein aur awaaz nikalein – hont mein gudgudi si ho. W: hont gol kar ke aage karein (jaise 'oo'), daant hont ko bilkul na chhuen. Urdu ka 'و' dono ke beech hai, is liye dono ek jaise lagte hain.",
+   "how": "V: put your top teeth lightly on your bottom lip and make a sound – your lip should tickle. W: make your lips round and push them forward (like 'oo'); your teeth do not touch your lip at all. The Urdu letter 'و' is between these two sounds, so V and W sound the same to us.",
    "pairs": [
     {
      "a": "vest",
@@ -54,15 +54,15 @@
     "I want a vest, not a west wind.",
     "Wine is made from a vine."
    ],
-   "a_tip": "daant hont par",
-   "b_tip": "hont gol, 'oo' se shuru",
+   "a_tip": "teeth on lip",
+   "b_tip": "round lips, start with 'oo'",
    "steps": [
-    "W ke liye: pehle hont gol karein jaise 'oo' bolne lage hon (jaise seeti bajane se pehle). Phir hont kholte hue word bolein. wine = 'oo-ain', west = 'oo-est'. Daant hont ko bilkul nahi chhute.",
-    "V ke liye: upar ke daant neeche wale hont par halke se rakh dein (dabayein nahi). Ab gale se awaaz nikalein – hont par gudgudi / thar-thar mehsoos hogi: 'vvvvv'. Phir word: vine = 'vvv-ain'.",
-    "Farq ek line mein: W = hont GOL, daant door. V = daant HONT PAR."
+    "For W: first make your lips round, as if you are about to say 'oo' (like just before you whistle). Then open your lips as you say the word. wine = 'oo-ain', west = 'oo-est'. Your teeth do not touch your lip at all.",
+    "For V: put your top teeth lightly on your bottom lip (do not press). Now make a sound from your throat – you will feel a tickle / buzz on your lip: 'vvvvv'. Then the word: vine = 'vvv-ain'.",
+    "The difference in one line: W = lips ROUND, teeth away. V = teeth ON THE LIP."
    ],
-   "check": "Sheesha dekhein: V bolte waqt upar ke daant nazar aayein aur neeche ka hont un ke neeche dabe. W bolte waqt daant nazar na aayein, sirf gol hont. Ya ungli hont par rakhein: V par thar-thar hogi, W par nahi.",
-   "mistake": "Urdu ka 'و' (jaise 'wala') dono ke beech ki awaaz hai, is liye hum vine aur wine dono 'waain' bol dete hain. English mein dono alag hain."
+   "check": "Look in a mirror: when you say V, you should see your top teeth, with your bottom lip under them. When you say W, you should not see your teeth, only round lips. Or put a finger on your lips: V buzzes, W does not.",
+   "mistake": "The Urdu 'و' (as in 'wala') is a sound between the two, so we say both vine and wine as 'waain'. In English they are different sounds."
   },
   {
    "id": "th-t",
@@ -70,7 +70,7 @@
    "kind": "pairs",
    "a": "TH",
    "b": "T",
-   "how": "TH (thin): zaban ki nok upar aur neeche ke daanton ke beech halki si bahar nikaalein aur hawa phoonkein – awaaz nahi, sirf hawa. T (tin): zaban daanton ke peeche upar lagti hai. Urdu wala 'ت' ya 'ٹھ' TH nahi hai.",
+   "how": "TH (thin): put the tip of your tongue a little out between your top and bottom teeth and blow air – no voice, only air. T (tin): your tongue touches behind your top teeth. The Urdu 'ت' or 'ٹھ' is not TH.",
    "pairs": [
     {
      "a": "thin",
@@ -117,15 +117,15 @@
     "Thank you for the three thick books.",
     "I think both of them are thirty."
    ],
-   "a_tip": "zaban daanton ke beech, sirf hawa",
-   "b_tip": "zaban daanton ke peeche",
+   "a_tip": "tongue between teeth, air only",
+   "b_tip": "tongue behind teeth",
    "steps": [
-    "Zaban ki nok ko upar aur neeche ke daanton ke beech halki si bahar nikaalein – itni ke sheeshe mein thori si dikhe.",
-    "Ab zaban wahin rakh kar hawa phoonkein: 'thhhh' – jaise thanda saans bahar nikaal rahe hon. Gale se awaaz nahi, sirf hawa.",
-    "Phir baqi word bolein: thin = 'thhh-in', three = 'thhh-ree'. T ke liye zaban andar, daanton ke peeche upar lagti hai: tin, tree."
+    "Put the tip of your tongue a little out between your top and bottom teeth – enough to see it a little in the mirror.",
+    "Keep your tongue there and blow air: 'thhhh' – like breathing out cool air. No voice from the throat, only air.",
+    "Then say the rest of the word: thin = 'thhh-in', three = 'thhh-ree'. For T, your tongue stays inside and touches behind your top teeth: tin, tree."
    ],
-   "check": "Haath ki hatheli munh ke saamne rakhein: TH par lagaataar thandi hawa aayegi. Sheeshe mein zaban ki nok dikhni chahiye. T par zaban nazar nahi aati.",
-   "mistake": "Hum TH ko Urdu 'ت' ya 'تھ' (jaise 'thali') bol dete hain – isse 'thin' 'tin' ban jata hai aur 'three' 'tree'. 'تھ' TH nahi hai."
+   "check": "Hold your palm in front of your mouth: on TH you will feel a steady stream of cool air. In the mirror you should see the tip of your tongue. On T you cannot see your tongue.",
+   "mistake": "We say TH like the Urdu 'ت' or 'تھ' (as in 'thali') – so 'thin' becomes 'tin' and 'three' becomes 'tree'. 'تھ' is not TH."
   },
   {
    "id": "th-d",
@@ -133,7 +133,7 @@
    "kind": "pairs",
    "a": "TH",
    "b": "D",
-   "how": "TH (they): zaban daanton ke beech, lekin is dafa gale se awaaz bhi – zaban par halki thar-thar mehsoos ho. D (day): zaban daanton ke peeche upar lagti hai. 'the, this, that, they, there' sab mein yahi TH hai.",
+   "how": "TH (they): tongue between the teeth, but this time add voice from your throat – you feel a light buzz on your tongue. D (day): your tongue touches behind your top teeth. 'the, this, that, they, there' all use this TH.",
    "pairs": [
     {
      "a": "they",
@@ -180,15 +180,15 @@
     "This is the thing they want.",
     "Their brother is there with them."
    ],
-   "a_tip": "zaban daanton ke beech + awaaz",
-   "b_tip": "zaban daanton ke peeche",
+   "a_tip": "tongue between teeth + voice",
+   "b_tip": "tongue behind teeth",
    "steps": [
-    "Zaban ki nok bilkul pichle wale TH ki tarah daanton ke beech rakhein.",
-    "Is dafa sirf hawa nahi – gale se awaaz bhi nikalein, zaban par halki thar-thar ho: 'dhhh'. they = 'dhh-ay', then = 'dhh-en'.",
-    "D ke liye zaban daanton ke peeche upar lagti hai (Urdu 'د'): day, den. 'the, this, that, they, there, then' – sab mein ye daanton wala TH hai."
+    "Put the tip of your tongue between your teeth, exactly like the last TH.",
+    "This time not only air – add voice from your throat, so your tongue buzzes a little: 'dhhh'. they = 'dhh-ay', then = 'dhh-en'.",
+    "For D, your tongue touches behind your top teeth (like Urdu 'د'): day, den. 'the, this, that, they, there, then' – all of these use the TH between the teeth."
    ],
-   "check": "Gale par ungliyan rakhein: TH (they) par thar-thar hogi. Sheeshe mein zaban ki nok daanton ke beech dikhni chahiye – D par nahi dikhti.",
-   "mistake": "'they' ko 'day' aur 'the' ko 'da' bolna. Ye English bolne walon ko foran pata chal jata hai."
+   "check": "Put your fingers on your throat: TH (they) will buzz. In the mirror you should see the tip of your tongue between your teeth – on D you cannot see it.",
+   "mistake": "Saying 'they' as 'day' and 'the' as 'da'. English speakers notice this right away."
   },
   {
    "id": "i-ee",
@@ -196,7 +196,7 @@
    "kind": "pairs",
    "a": "short i",
    "b": "long ee",
-   "how": "Short i (ship): chhoti, dheeli awaaz, munh thoda khula, jaldi khatam. Long ee (sheep): lambi awaaz, hont muskurahat ki tarah phaile hue. Inko ek jaisa bolne se 'live' aur 'leave' ka matlab badal jata hai.",
+   "how": "Short i (ship): a short, relaxed sound, mouth a little open, ends quickly. Long ee (sheep): a long sound, lips spread like a smile. If you say them the same, 'live' and 'leave' change meaning.",
    "pairs": [
     {
      "a": "ship",
@@ -253,15 +253,15 @@
     "Please sit in this seat.",
     "I will leave, but I live here."
    ],
-   "a_tip": "chhoti, dheeli 'i'",
-   "b_tip": "lambi 'eee', muskurahat",
+   "a_tip": "short, relaxed 'i'",
+   "b_tip": "long 'eee', smile",
    "steps": [
-    "Long EE (sheep): hont aise phailayein jaise photo ke liye 'cheese' keh rahe hon, aur awaaz lambi khenchein: 'sheeeep'. Urdu 'ی' jaise 'teer' (تیر) mein.",
-    "Short I (ship): munh dheela chhor dein, muskurahat nahi. Awaaz chhoti aur jaldi khatam: 'ship'. Urdu 'ِ' (zer) jaise 'dil', 'kis' mein.",
-    "Pehle dono ko bohat mubalighe se bolein: 'sheeeeep' – 'shp'. Phir aahista aahista normal karein."
+    "Long EE (sheep): spread your lips as if you are saying 'cheese' for a photo, and make the sound long: 'sheeeep'. Like the Urdu 'ی' in 'teer' (تیر).",
+    "Short I (ship): relax your mouth, no smile. The sound is short and ends quickly: 'ship'. Like the Urdu 'ِ' (zer) in 'dil', 'kis'.",
+    "First say both in a very exaggerated way: 'sheeeeep' – 'shp'. Then slowly make them normal."
    ],
-   "check": "Sheesha dekhein: sheep par hont kaanon ki taraf khinch jayein (muskurahat). Ship par chehra dheela. Waqt ginein: EE ko 'ek-do' tak khenchein, I ek dum chhota.",
-   "mistake": "Dono ko ek jaisa bolne se 'I live here' 'I leave here' ban jata hai, aur 'sheet' / 'beach' bohat sharminda karne wale words ban jate hain."
+   "check": "Look in a mirror: on sheep your lips pull toward your ears (a smile). On ship your face is relaxed. Count the time: hold EE for 'one-two', I is very short.",
+   "mistake": "If you say them the same, 'I live here' becomes 'I leave here', and 'sheet' / 'beach' turn into very embarrassing words."
   },
   {
    "id": "p-f",
@@ -269,7 +269,7 @@
    "kind": "pairs",
    "a": "P",
    "b": "F",
-   "how": "P: dono hont band kar ke hawa rokein aur jhatke se kholein – 'pa' (Urdu 'پ'). F: upar ke daant neeche wale hont par, aur hawa lagaataar nikle – hont band nahi hote. 'ف' ko 'پھ' mat banayein.",
+   "how": "P: close both lips, stop the air, then open them with a pop – 'pa' (Urdu 'پ'). F: top teeth on your bottom lip, and the air flows out without stopping – your lips do not close. Do not turn 'ف' into 'پھ'.",
    "pairs": [
     {
      "a": "pan",
@@ -316,15 +316,15 @@
     "Four friends found a fine fan.",
     "Please pour the coffee."
    ],
-   "a_tip": "dono hont band → jhatka",
-   "b_tip": "daant hont par, hawa",
+   "a_tip": "both lips close → pop",
+   "b_tip": "teeth on lip, air",
    "steps": [
-    "P: dono hont band kar ke hawa roken, phir ek jhatke se kholein – 'p!' (Urdu 'پ' jaise 'paani'). pan, pool.",
-    "F: upar ke daant neeche wale hont par rakhein (V ki tarah), lekin is dafa sirf hawa nikalein, awaaz nahi: 'ffff'. Phir word: fan = 'fff-an'.",
-    "F mein hont KABHI band nahi hote – hawa daant aur hont ke beech se lagaataar nikalti hai."
+    "P: close both lips and stop the air, then open them with one pop – 'p!' (like the Urdu 'پ' in 'paani'). pan, pool.",
+    "F: put your top teeth on your bottom lip (like V), but this time only push air, no voice: 'ffff'. Then the word: fan = 'fff-an'.",
+    "In F your lips NEVER close – the air keeps flowing out between your teeth and lip."
    ],
-   "check": "Hatheli munh ke saamne: P par ek jhatka (dhamaka) lagega, F par lambi narm hawa. Sheeshe mein F par upar ke daant dikhne chahiye.",
-   "mistake": "Urdu 'ف' ko 'پھ' bolna (jaise 'phal') – isse 'fan' 'pan' sunai deta hai aur 'coffee' 'copy'."
+   "check": "Palm in front of your mouth: on P you feel one puff (a small pop), on F a long, soft stream of air. In the mirror you should see your top teeth on F.",
+   "mistake": "Saying the Urdu 'ف' as 'پھ' (as in 'phal') – so 'fan' sounds like 'pan' and 'coffee' like 'copy'."
   },
   {
    "id": "s-z",
@@ -332,7 +332,7 @@
    "kind": "pairs",
    "a": "S",
    "b": "Z",
-   "how": "S: saanp jaisi 'sss' – sirf hawa. Z: wahi jagah, lekin gale se awaaz bhi – makkhi jaisi 'zzz'. Gale par haath rakhein: Z par thar-thar hoti hai. Bahut se English words mein 's' likha hota hai lekin 'z' bola jata hai: is, was, has, rise, plays.",
+   "how": "S: a snake sound 'sss' – only air. Z: same place, but add voice from your throat – a fly sound 'zzz'. Put your hand on your throat: Z buzzes. Many English words are written with 's' but said with 'z': is, was, has, rise, plays.",
    "pairs": [
     {
      "a": "sip",
@@ -379,15 +379,15 @@
     "The prize is a nice price.",
     "He plays in this place."
    ],
-   "a_tip": "sirf hawa 'sss'",
-   "b_tip": "hawa + awaaz 'zzz'",
+   "a_tip": "air only 'sss'",
+   "b_tip": "air + voice 'zzz'",
    "steps": [
-    "Dono ke liye zaban bilkul ek hi jagah – daanton ke peeche, jaise Urdu 'س'.",
-    "S: sirf hawa, saanp ki tarah 'ssss'. Z: wahi, lekin gale se awaaz bhi chalu karein – makkhi ki tarah 'zzzz' (Urdu 'ز' jaise 'zameen').",
-    "Bohat se English words mein 's' likha hota hai lekin 'z' bolte hain: is, was, has, rise, plays, eyes, those."
+    "For both, your tongue is in exactly the same place – behind your teeth, like the Urdu 'س'.",
+    "S: only air, like a snake: 'ssss'. Z: the same, but turn on your voice too – like a fly: 'zzzz' (like the Urdu 'ز' in 'zameen').",
+    "Many English words are written with 's' but said with 'z': is, was, has, rise, plays, eyes, those."
    ],
-   "check": "Gale par ungliyan rakhein aur 'sssszzzzssss' bolein: Z par thar-thar shuru hogi aur S par band. Bas yahi farq hai.",
-   "mistake": "Z ko J bolna ('zero' → 'jero') ya 's' wale words mein Z na bolna ('is' → 'iss')."
+   "check": "Put your fingers on your throat and say 'sssszzzzssss': the buzz starts on Z and stops on S. That is the whole difference.",
+   "mistake": "Saying Z as J ('zero' → 'jero'), or not using Z in words written with 's' ('is' → 'iss')."
   },
   {
    "id": "e-a",
@@ -395,7 +395,7 @@
    "kind": "pairs",
    "a": "e",
    "b": "a",
-   "how": "e (pen): munh thoda khula, zaban beech mein. a (pan): munh zyada khula aur jabra neeche – jaise 'aaah' aur 'e' ke beech. Urdu mein ye farq nahi, is liye 'man' aur 'men' ek jaise lagte hain.",
+   "how": "e (pen): mouth a little open, tongue in the middle. a (pan): mouth more open and jaw down – a sound between 'aaah' and 'e'. Urdu does not have this difference, so 'man' and 'men' sound the same to us.",
    "pairs": [
     {
      "a": "pen",
@@ -442,15 +442,15 @@
     "The man has a bad pen.",
     "Many men sat on the bed."
    ],
-   "a_tip": "munh thoda khula",
-   "b_tip": "jabra neeche, munh zyada khula",
+   "a_tip": "mouth a little open",
+   "b_tip": "jaw down, mouth wide",
    "steps": [
-    "E (pen): munh thoda sa khula, jaise Urdu 'میز' ka 'e' lekin chhota: 'pen', 'men'.",
-    "A (pan): jabra neeche giraayein, munh kaafi khol dein – 'aa' aur 'e' ke beech ki awaaz, thori chapti: 'pæn'. Aisa jaise kisi baat par 'aah!' kehne lage aur beech mein 'e' bol diya.",
-    "Mubaligha karein: 'pen' (chhota munh) – 'paaan' (bara munh). Phir normal."
+    "E (pen): mouth a little open, like the 'e' in the Urdu 'میز' but shorter: 'pen', 'men'.",
+    "A (pan): drop your jaw and open your mouth wide – a sound between 'aa' and 'e', a bit flat: 'pæn'. As if you start to say 'aah!' and say 'e' in the middle.",
+    "Exaggerate: 'pen' (small mouth) – 'paaan' (big mouth). Then make it normal."
    ],
-   "check": "Thodi (chin) ke neeche haath rakhein: pan / man / bad par jabra 'pen / men / bed' se zyada neeche jana chahiye.",
-   "mistake": "Urdu mein ye farq nahi, is liye 'man' aur 'men', 'bad' aur 'bed' ek jaise ho jate hain – aur matlab badal jata hai."
+   "check": "Put your hand under your chin: on pan / man / bad your jaw should go down more than on pen / men / bed.",
+   "mistake": "Urdu does not have this difference, so 'man' and 'men', 'bad' and 'bed' sound the same – and the meaning changes."
   },
   {
    "id": "u-oo",
@@ -458,7 +458,7 @@
    "kind": "pairs",
    "a": "short u",
    "b": "long oo",
-   "how": "Short u (full): chhoti, dheeli awaaz, hont thode gol. Long oo (fool): lambi awaaz, hont zyada gol aur aage. 'book, look, good, could' sab mein chhoti wali hai.",
+   "how": "Short u (full): a short, relaxed sound, lips a little round. Long oo (fool): a long sound, lips more round and pushed forward. 'book, look, good, could' all use the short sound.",
    "pairs": [
     {
      "a": "full",
@@ -495,21 +495,21 @@
     "Look, the pool is full.",
     "Could you pull the good book?"
    ],
-   "a_tip": "chhoti, dheele hont",
-   "b_tip": "lambi 'ooo', hont aage",
+   "a_tip": "short, relaxed lips",
+   "b_tip": "long 'ooo', lips forward",
    "steps": [
-    "Long OO (fool, pool): hont gol aur aage nikaal kar seeti ki tarah, awaaz lambi: 'fooool' (Urdu 'و' jaise 'phool' mein).",
-    "Short U (full, pull): hont halke se gol, dheele, awaaz chhoti aur jaldi khatam: 'full'. Jaise Urdu 'ُ' (pesh) – 'kul', 'gul'.",
-    "book, look, good, could, foot – in sab mein CHHOTI wali awaaz hai, 'boook' nahi."
+    "Long OO (fool, pool): make your lips round and push them forward like a whistle, long sound: 'fooool' (like the Urdu 'و' in 'phool').",
+    "Short U (full, pull): lips a little round and relaxed, short sound that ends quickly: 'full'. Like the Urdu 'ُ' (pesh) in 'kul', 'gul'.",
+    "book, look, good, could, foot – all of these use the SHORT sound, not 'boook'."
    ],
-   "check": "Sheesha dekhein: fool par hont aage nikle hue, full par hont aaram se. Waqt: OO lamba, U chhota.",
-   "mistake": "'full' ko 'fool' bolna – 'I am full' (pet bhar gaya) 'I am fool' sunai deta hai."
+   "check": "Look in a mirror: on fool your lips push forward, on full your lips are relaxed. Time: OO is long, U is short.",
+   "mistake": "Saying 'full' as 'fool' – 'I am full' (my stomach is full) sounds like 'I am fool'."
   },
   {
    "id": "s-cluster",
    "title": "school, not ischool",
    "kind": "words",
-   "how": "Urdu mein lafz 'س' + doosre consonant se shuru nahi hota, is liye 'school' ko 'iskool' bol dete hain. Seedha 'sss' se shuru karein – pehle koi 'i' ya 'a' nahi. Tareeqa: pehle 'sss' lamba bolein, phir 'kool' jod dein: sss-kool → school.",
+   "how": "In Urdu, a word never starts with 'س' plus another consonant, so we say 'school' as 'iskool'. Start straight with 'sss' – no 'i' or 'a' before it. The trick: first say a long 'sss', then add 'kool': sss-kool → school.",
    "words": [
     {
      "word": "school",
@@ -577,18 +577,18 @@
     "Stop at the small station."
    ],
    "steps": [
-    "Pehle sirf 'sssss' lamba bolein – saanp ki tarah, munh band nahi.",
-    "Awaaz rokay baghair agla hissa jod dein: 'sssss-kool' → 'skool'. 'sssss-treet' → 'street'.",
-    "Ab 'sss' chhota karte jayein jab tak ek hi jhatke mein 'school' na nikal aaye. Shuru mein 'i' ya 'a' bilkul nahi."
+    "First say only a long 'sssss' – like a snake, mouth not closed.",
+    "Without stopping the sound, add the next part: 'sssss-kool' → 'skool'. 'sssss-treet' → 'street'.",
+    "Now make the 'sss' shorter and shorter until 'school' comes out in one go. Never put an 'i' or 'a' at the start."
    ],
-   "check": "Apni recording sunein: agar 'is-kool' ya 'a-school' jaisa lage to shuru mein extra awaaz aa rahi hai. Word hamesha 'S' se shuru hona chahiye.",
-   "mistake": "Urdu mein word do consonant se shuru nahi hota, is liye hum 'iskool', 'istation', 'isteel' bol dete hain."
+   "check": "Listen to your recording: if it sounds like 'is-kool' or 'a-school', you are adding an extra sound at the start. The word must always start with 'S'.",
+   "mistake": "In Urdu, words do not start with two consonants, so we say 'iskool', 'istation', 'isteel'."
   },
   {
    "id": "ed",
    "title": "-ed: t, d or id",
    "kind": "ed",
-   "how": "Past tense ka -ed teen tarah bolte hain. (1) /t/ – jab aakhri awaaz sirf hawa ho (p, k, f, s, sh, ch): worked = workt, stopped = stopt. (2) /d/ – baqi sab awazon ke baad: played = playd, called = calld. (3) /id/ – sirf jab word t ya d par khatam ho: wanted = WAN-tid, needed = NEE-did. 'worked' ko 'work-ed' bolna aam galti hai.",
+   "how": "Past tense -ed is said in three ways. (1) /t/ – when the last sound is only air (p, k, f, s, sh, ch): worked = workt, stopped = stopt. (2) /d/ – after all other sounds: played = playd, called = calld. (3) /id/ – only when the word ends in t or d: wanted = WAN-tid, needed = NEE-did. Saying 'worked' as 'work-ed' is a common mistake.",
    "words": [
     {
      "word": "worked",
@@ -696,18 +696,18 @@
     "She wanted to stop, so she stopped."
    ],
    "steps": [
-    "Word ke aakhri awaaz par dhyan dein (spelling par nahi).",
-    "Agar aakhri awaaz sirf hawa wali ho – p, k, f, s, sh, ch – to -ed ko 'T' bolein: worked = 'workt', stopped = 'stopt', watched = 'watcht'.",
-    "Agar word T ya D par khatam ho to hi alag hissa banta hai: wanted = 'WAN-tid', needed = 'NEE-did'. Baqi sab mein sirf 'D': played = 'playd', called = 'calld'."
+    "Listen to the last sound of the word (not the spelling).",
+    "If the last sound is only air – p, k, f, s, sh, ch – say -ed as 'T': worked = 'workt', stopped = 'stopt', watched = 'watcht'.",
+    "Only if the word ends in T or D does -ed add an extra part: wanted = 'WAN-tid', needed = 'NEE-did'. For all others, just 'D': played = 'playd', called = 'calld'."
    ],
-   "check": "Ginein ke word mein kitne hisse (syllables) hain: 'worked' ek hissa hai (work-ed nahi), 'wanted' do hisse. Agar aap 'work-ed' bol rahe hain to ek hissa zyada hai.",
-   "mistake": "Har -ed ko 'id' bolna: 'work-id', 'play-id', 'stop-id'."
+   "check": "Count the parts (syllables) in the word: 'worked' has one part (not work-ed), 'wanted' has two. If you are saying 'work-ed', you have one part too many.",
+   "mistake": "Saying every -ed as 'id': 'work-id', 'play-id', 'stop-id'."
   },
   {
    "id": "tricky",
    "title": "Tricky words",
    "kind": "words",
-   "how": "Ye words jaise likhe hote hain waise nahi bole jate – kuch harf khamosh hote hain ya kat jate hain. Spelling se nahi, sun kar yaad karein: pehle 🔊 suniye, phir chhoti likhi hui awaaz dekh kar boliye.",
+   "how": "These words are not said the way they are written – some letters are silent or dropped. Do not learn them from the spelling; learn them by listening: first press 🔊 to listen, then look at the short sound guide and say it.",
    "words": [
     {
      "word": "vegetable",
@@ -815,12 +815,12 @@
     "Listen, this vegetable recipe is interesting."
    ],
    "steps": [
-    "Spelling bhool jayein – pehle 🔊 se 2-3 dafa suniye.",
-    "Neeche likhi chhoti awaaz (jaise /VEJ-tuh-bul/) parhein: BARE harf wala hissa zor se bolein.",
-    "Phir 'Bolein' tab mein bol kar check karein, aur apni recording AI ki awaaz se milayein."
+    "Forget the spelling – first listen 2-3 times with 🔊.",
+    "Read the short sound guide below the word (like /VEJ-tuh-bul/): say the part in CAPITAL letters more strongly.",
+    "Then say it in the 'Speak' tab to check it, and compare your recording with the AI voice."
    ],
-   "check": "Khamosh harf: island ka 's', Wednesday ka pehla 'd', debt/doubt ka 'b', knife ka 'k', listen/often ka 't', walk ka 'l', honest/hour ka 'h' – ye bole hi nahi jate.",
-   "mistake": "Har harf parh dena: 'veg-e-ta-ble', 'Wed-nes-day', 'is-land', 'li-sten'."
+   "check": "Silent letters: the 's' in island, the first 'd' in Wednesday, the 'b' in debt/doubt, the 'k' in knife, the 't' in listen/often, the 'l' in walk, the 'h' in honest/hour – these are not said at all.",
+   "mistake": "Saying every letter: 'veg-e-ta-ble', 'Wed-nes-day', 'is-land', 'li-sten'."
   }
  ]
 }

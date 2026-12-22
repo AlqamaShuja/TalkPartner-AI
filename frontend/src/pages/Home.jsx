@@ -11,23 +11,23 @@ export default function Home({ settings, today, todayLoading, todayError, stats,
   if (todayError) {
     return (
       <div className="page">
-        <Alert type="error" showIcon title="Aaj ka lesson load nahi hua" description={todayError}
+        <Alert type="error" showIcon title="Could not load today's lesson" description={todayError}
           action={<Button onClick={refresh}>Retry</Button>} />
       </div>
     )
   }
   if (todayLoading && !today) {
-    return <Flex justify="center" style={{ padding: 80 }}><Spin size="large" tip="Aaj ka lesson tayyar ho raha hai…"><div /></Spin></Flex>
+    return <Flex justify="center" style={{ padding: 80 }}><Spin size="large" tip="Preparing today's lesson…"><div /></Spin></Flex>
   }
 
   const allWords = [...(today?.new_words || []), ...(today?.review_words || [])]
   const wordsDone = allWords.filter((w) => w.done_today).length
   const steps = [
     { key: 'words', title: 'New Words', description: `${wordsDone}/${allWords.length} words practised · ~4 min`, done: allWords.length > 0 && wordsDone === allWords.length },
-    { key: 'reading', title: 'Reading Aloud', description: 'Ek paragraph zor se padhein · ~4 min', done: today?.steps?.reading.complete },
+    { key: 'reading', title: 'Reading Aloud', description: 'Read a paragraph aloud · ~4 min', done: today?.steps?.reading.complete },
     { key: 'topic', title: 'Topic Talk', description: today?.topic ? `“${today.topic.title}” · ~6 min` : '~6 min', done: today?.steps?.topic.complete },
     { key: 'roleplay', title: 'Daily Life Roleplay', description: today?.roleplay ? `${today.roleplay.title} · ~4 min` : '~4 min', done: today?.steps?.roleplay.complete },
-    { key: 'feedback', title: 'Feedback', description: 'Aaj ki galtiyan aur kal ka focus · 1 min', done: today?.finished },
+    { key: 'feedback', title: 'Feedback', description: 'Today\'s mistakes and tomorrow\'s focus · 1 min', done: today?.finished },
   ]
   const current = steps.findIndex((s) => !s.done)
 
@@ -38,20 +38,20 @@ export default function Home({ settings, today, todayLoading, todayError, stats,
       </Typography.Title>
       {today?.started && today.started !== today.day && (
         <Alert type="info" showIcon style={{ marginBottom: 16 }}
-          title={`Ye ${shortDay(today.started)} (${agoLabel(today.started, today.day)}) wala adhoora lesson hai – wahin se jaari`}
-          description="Jab tak ye poora na ho, naya lesson nahi banega. Words, reading, topic aur chat sab wahi hain."
+          title={`This is your unfinished lesson from ${shortDay(today.started)} (${agoLabel(today.started, today.day)}) – continue where you left off`}
+          description="A new lesson starts only when this one is finished. Words, reading, topic and chat are all kept."
           action={(
-            <Popconfirm title="Naya lesson shuru karein?" description="Ye adhoora lesson Dashboard mein rahega, baad mein bhi kar sakte hain."
-              okText="Haan, naya" cancelText="Nahi" onConfirm={async () => {
-                try { await api.resetToday(); message.success('Naya lesson tayyar'); refresh() } catch (e) { message.error(e.message) }
+            <Popconfirm title="Start a new lesson?" description="This unfinished lesson stays in the Dashboard – you can finish it later."
+              okText="Yes, new lesson" cancelText="No" onConfirm={async () => {
+                try { await api.resetToday(); message.success('New lesson ready'); refresh() } catch (e) { message.error(e.message) }
               }}>
-              <Button size="small">Naya lesson shuru karein</Button>
+              <Button size="small">Start a new lesson</Button>
             </Popconfirm>
           )} />
       )}
       <Typography.Paragraph type="secondary">
-        Roz {goal} minute. Har step par click karein ya upar se order mein chalein. AI partner{' '}
-        <b>{settings.persona}</b> aapka intezar kar raha hai.
+        {goal} minutes a day. Click any step, or go through them in order. Your AI partner{' '}
+        <b>{settings.persona}</b> is waiting for you.
       </Typography.Paragraph>
 
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }}>
@@ -82,7 +82,7 @@ export default function Home({ settings, today, todayLoading, todayError, stats,
 
       {today?.finished && today.session && (
         <Card style={{ marginTop: 16 }}>
-          <Typography.Text strong>Aaj ka score: {today.session.score}/10</Typography.Text>
+          <Typography.Text strong>Today's score: {today.session.score}/10</Typography.Text>
           <Typography.Paragraph style={{ marginTop: 8, marginBottom: 0 }}>{today.session.feedback.summary_ur}</Typography.Paragraph>
         </Card>
       )}

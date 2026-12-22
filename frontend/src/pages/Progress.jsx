@@ -20,8 +20,8 @@ export default function ProgressPage({ stats, reload }) {
       <MyWords />
 
       <Card title="Daily scores" style={{ marginTop: 16 }}
-        extra={<Typography.Text type="secondary">5 sessions ka average 7.5+ ho to level up</Typography.Text>}>
-        {stats.sessions.length === 0 ? <Empty description="Abhi koi session complete nahi hua" /> : (
+        extra={<Typography.Text type="secondary">Level up when 5 sessions average 7.5+</Typography.Text>}>
+        {stats.sessions.length === 0 ? <Empty description="No session finished yet" /> : (
           <Table
             size="small"
             pagination={false}

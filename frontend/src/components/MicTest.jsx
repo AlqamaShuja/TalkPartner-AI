@@ -24,7 +24,7 @@ export default function MicTest() {
       setMics(await listMics())
       setLabel(currentMicLabel())
     } catch (e) {
-      message.error(e.name === 'NotAllowedError' ? 'Browser ne mic ki permission nahi di. Address bar mein 🔒/mic icon se Allow karein.' : e.message)
+      message.error(e.name === 'NotAllowedError' ? 'The browser blocked the microphone. Click the 🔒/mic icon in the address bar and choose Allow.' : e.message)
     }
   }
 
@@ -75,7 +75,7 @@ export default function MicTest() {
   return (
     <Card title={<><AudioOutlined /> Mic test</>} style={{ marginTop: 16 }}>
       <Typography.Paragraph type="secondary" style={{ marginTop: 0 }}>
-        "Test" dabayein aur {SECONDS} second tak normal awaz mein yeh bolein:{' '}
+        Press "Test" and say this in a normal voice for {SECONDS} seconds:{' '}
         <Typography.Text strong>“{SAMPLE}”</Typography.Text>
       </Typography.Paragraph>
 
@@ -107,27 +107,27 @@ export default function MicTest() {
       {result && (
         <Flex vertical gap={10}>
           <div>
-            <Typography.Text strong>1. Apni recording suniye:</Typography.Text>
+            <Typography.Text strong>1. Listen to your recording:</Typography.Text>
             <div><audio controls src={result.url} style={{ marginTop: 6, width: '100%', maxWidth: 420 }} /></div>
           </div>
           <div>
-            <Typography.Text strong>2. AI ne yeh suna:</Typography.Text>
+            <Typography.Text strong>2. What the AI heard:</Typography.Text>
             <div style={{ fontSize: 17, marginTop: 4 }}>
-              {result.text ? `“${result.text}”` : <Typography.Text type="danger">(kuch nahi)</Typography.Text>}
+              {result.text ? `“${result.text}”` : <Typography.Text type="danger">(nothing)</Typography.Text>}
             </div>
           </div>
           {quiet ? (
-            <Alert type="error" showIcon icon={<WarningFilled />} title="Mic se awaz bahut kam aa rahi hai"
-              description="Upar se doosra microphone chunein, ya Windows Settings → System → Sound → Input mein sahi mic select karke uska volume barhayein. Recording mein apni awaz saaf aani chahiye." />
+            <Alert type="error" showIcon icon={<WarningFilled />} title="The microphone is very quiet"
+              description="Pick another microphone above, or choose the right mic in Windows Settings → System → Sound → Input and raise its volume. Your voice should be clear in the recording." />
           ) : noSpeech ? (
-            <Alert type="warning" showIcon title="Awaz aayi, lekin bolne ki awaz pehchani nahi gayi"
-              description="Mic ke thora qareeb ho kar, normal se thora unchi awaz mein bolein. Background noise (pankha, AC) kam karein." />
+            <Alert type="warning" showIcon title="Sound came in, but no speech was detected"
+              description="Move a little closer to the mic and speak a bit louder than normal. Reduce background noise (fan, AC)." />
           ) : result.text ? (
-            <Alert type="success" showIcon icon={<CheckCircleFilled />} title="Mic theek kaam kar raha hai"
-              description="Agar recording saaf hai lekin AI ka text ghalat hai, to masla recognition ka hai. Words ko thora saaf aur ruk ruk kar bolein. Settings mein zyada accurate model bhi lagaya ja sakta hai (medium.en)." />
+            <Alert type="success" showIcon icon={<CheckCircleFilled />} title="The microphone works"
+              description="If the recording is clear but the text is wrong, the problem is recognition. Speak a little more clearly with small pauses. You can also choose a more accurate model in Settings (medium.en)." />
           ) : (
-            <Alert type="warning" showIcon title="AI kuch samajh nahi saka"
-              description="Recording suniye. Agar awaz saaf hai to dobara try karein aur English mein bolein." />
+            <Alert type="warning" showIcon title="The AI could not understand anything"
+              description="Listen to the recording. If it is clear, try again and speak in English." />
           )}
           <Typography.Text type="secondary" style={{ fontSize: 12 }}>
             Mic level: peak {(result.peak * 100).toFixed(1)} · speech {Math.round(result.speechMs / 100) / 10}s

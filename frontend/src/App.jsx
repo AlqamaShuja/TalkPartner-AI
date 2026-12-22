@@ -189,13 +189,13 @@ export default function App() {
           {pastDay && (
             <div style={{ maxWidth: 920, margin: '16px auto 0', padding: '0 20px' }}>
               <Alert type="info" showIcon
-                title={`Aap ${shortDay(pastDay)} ka lesson kar rahe hain${today.data ? ` (${agoLabel(pastDay, today.data.day)})` : ''}`}
-                action={<Button size="small" onClick={() => open(page)}>Aaj ke lesson par jayein</Button>} />
+                title={`You are doing the lesson of ${shortDay(pastDay)}${today.data ? ` (${agoLabel(pastDay, today.data.day)})` : ''}`}
+                action={<Button size="small" onClick={() => open(page)}>Go to today's lesson</Button>} />
             </div>
           )}
           {!LESSON_PAGES.has(page) || lesson.today ? pages[page]
             : (pastDay ? past.error : today.error) ? (
-              <div className="page"><Alert type="error" showIcon title="Lesson load nahi hua" description={pastDay ? past.error : today.error}
+              <div className="page"><Alert type="error" showIcon title="Could not load the lesson" description={pastDay ? past.error : today.error}
                 action={<Button onClick={refresh}>Retry</Button>} /></div>
             ) : <Flex justify="center" style={{ padding: 80 }}><Spin size="large" /></Flex>}
         </Content>

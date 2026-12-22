@@ -16,8 +16,8 @@ export default function PendingLessons({ pending, today, openLesson, limit = 3, 
   if (!pending?.length) return null
   const shown = all ? pending : pending.slice(0, limit)
   return (
-    <Card title="Adhoora kaam – jahan chhora tha wahin se shuru karein" style={{ marginBottom: 20 }}
-      extra={<Typography.Text type="secondary">{pending.length} din</Typography.Text>}>
+    <Card title="Unfinished lessons – continue where you left off" style={{ marginBottom: 20 }}
+      extra={<Typography.Text type="secondary">{pending.length} days</Typography.Text>}>
       {shown.map((p) => {
         const next = PARTS.find(([k]) => !p.steps[k].complete)[0]
         return (
@@ -44,7 +44,7 @@ export default function PendingLessons({ pending, today, openLesson, limit = 3, 
       })}
       {pending.length > limit && (
         <Button type="link" style={{ paddingLeft: 0, marginTop: 8 }} onClick={onMore || (() => setAll(!all))}>
-          {all ? 'Kam dikhayein' : `Sab ${pending.length} din dekhein`}
+          {all ? 'Show less' : `Show all ${pending.length} days`}
         </Button>
       )}
     </Card>

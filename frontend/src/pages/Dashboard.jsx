@@ -14,7 +14,7 @@ export default function Dashboard({ openLesson, go }) {
   const { data, error, loading, reload } = useLoad(() => api.dashboard(days), [days])
 
   if (error) {
-    return <div className="page"><Alert type="error" showIcon title="Dashboard load nahi hua" description={error}
+    return <div className="page"><Alert type="error" showIcon title="Could not load the dashboard" description={error}
       action={<Button onClick={reload}>Retry</Button>} /></div>
   }
   if (!data) return <Flex justify="center" style={{ padding: 80 }}><Spin size="large" /></Flex>
@@ -27,7 +27,7 @@ export default function Dashboard({ openLesson, go }) {
     <div className="page">
       <Flex justify="space-between" align="center" wrap gap={12} style={{ marginBottom: 16 }}>
         <Typography.Title level={2} style={{ margin: 0 }}>Dashboard</Typography.Title>
-        <Button type="primary" onClick={() => go('home')}>Aaj ka lesson</Button>
+        <Button type="primary" onClick={() => go('home')}>Today's lesson</Button>
       </Flex>
 
       <PendingLessons pending={pending} today={today} openLesson={openLesson} />
@@ -44,17 +44,17 @@ export default function Dashboard({ openLesson, go }) {
         </Row>
 
         <Row gutter={[16, 16]}>
-          <Col xs={24} md={12}><BarChart title="Words" note="Sahi sentence banaye gaye words, har din" data={daily} field="words" /></Col>
-          <Col xs={24} md={12}><BarChart title="Conversation" note="Aap ke jawab, har din" data={daily} field="replies" /></Col>
-          <Col xs={24} md={12}><BarChart title="Reading accuracy" note="Us din ki sab se achhi reading" data={daily} field="reading" unit="%" max={100} /></Col>
-          <Col xs={24} md={12}><BarChart title="Feedback score" note="10 mein se, jis din Feedback liya" data={daily} field="score" max={10} /></Col>
+          <Col xs={24} md={12}><BarChart title="Words" note="Words used in a correct sentence, per day" data={daily} field="words" /></Col>
+          <Col xs={24} md={12}><BarChart title="Conversation" note="Your replies, per day" data={daily} field="replies" /></Col>
+          <Col xs={24} md={12}><BarChart title="Reading accuracy" note="Best reading of the day" data={daily} field="reading" unit="%" max={100} /></Col>
+          <Col xs={24} md={12}><BarChart title="Feedback score" note="Out of 10, on days you took Feedback" data={daily} field="score" max={10} /></Col>
         </Row>
 
-        <Card title="Din ba din" style={{ marginTop: 16 }}>
+        <Card title="Day by day" style={{ marginTop: 16 }}>
           <Table
             size="small" rowKey="day" dataSource={[...active].reverse()} scroll={{ x: 'max-content' }}
             pagination={{ pageSize: 10, hideOnSinglePage: true }}
-            locale={{ emptyText: 'Is arse mein koi practice nahi hui' }}
+            locale={{ emptyText: 'No practice in this period' }}
             columns={[
               { title: 'Day', dataIndex: 'day', render: (d) => `${weekday(d)}, ${shortDay(d)}` },
               { title: 'Words', dataIndex: 'words', align: 'right' },

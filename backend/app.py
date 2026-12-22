@@ -455,7 +455,8 @@ if config.FRONTEND_DIST.exists():
         f = config.FRONTEND_DIST / path
         if path and f.is_file():
             return FileResponse(f)
-        return FileResponse(config.FRONTEND_DIST / "index.html")
+        # never cache the page itself: after an update the browser must load the new build (assets have hashed names)
+        return FileResponse(config.FRONTEND_DIST / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 if __name__ == "__main__":

@@ -12,8 +12,8 @@ async function request(path, { method = 'GET', body, form, timeout = 200000 } = 
   try {
     res = await fetch(path, opts)
   } catch (e) {
-    if (e.name === 'AbortError') throw new Error('Server ne waqt par jawab nahi diya. Aapka text mehfooz hai – Retry dabayen.')
-    throw new Error('Server se connection nahi hua. Kya app (start.bat) chal rahi hai? Retry dabayen.')
+    if (e.name === 'AbortError') throw new Error('The server did not answer in time. Your text is safe – press Retry.')
+    throw new Error('Could not reach the server. Is the app (start.bat) running? Press Retry.')
   } finally {
     clearTimeout(timer)
   }

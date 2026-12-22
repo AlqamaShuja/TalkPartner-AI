@@ -38,7 +38,7 @@ export default function VoiceClip({ url, label = 'My voice', light = false }) {
   }
 
   return (
-    <Tooltip title="Apni recording suniye">
+    <Tooltip title="Listen to your recording">
       <Button
         size="small"
         type={light ? 'text' : 'default'}

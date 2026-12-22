@@ -22,11 +22,11 @@ export default function BarChart({ title, note, data, field, unit = '', max }) {
         {[top, top / 2, 0].map((t) => (
           <div key={t} className="viz-grid" style={{ bottom: `${(t / top) * 100}%` }}><span>{t}</span></div>
         ))}
-        {!any && <div className="viz-empty">Is arse mein abhi data nahi</div>}
+        {!any && <div className="viz-empty">No data in this period yet</div>}
         <div className="viz-cols">
           {data.map((d, i) => {
             const v = d[field]
-            const label = v == null ? 'nahi kiya' : `${v}${unit}`
+            const label = v == null ? 'not done' : `${v}${unit}`
             return (
               <Tooltip key={d.day} title={<><b>{label}</b><br />{shortDay(d.day)}</>}>
                 <div className="viz-col" tabIndex={0} role="img" aria-label={`${title}, ${shortDay(d.day)}: ${label}`}>

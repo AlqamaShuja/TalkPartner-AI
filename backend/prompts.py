@@ -7,7 +7,7 @@ Each prompt returns JSON in a fixed shape (a schema in lessons.py), so keep the 
 # How the partner adapts its English to the learner's level (CEFR).
 LEVEL_GUIDE = {
     "A1": "Use very simple, common words and short sentences (5-8 words). Speak slowly and clearly. "
-          "If the learner seems stuck, you may add a tiny hint in Roman Urdu in brackets.",
+          "If the learner seems stuck, give a tiny hint in very simple English.",
     "A2": "Use simple everyday words and short sentences. Avoid idioms. Explain any new word briefly.",
     "B1": "Use natural everyday English with some common phrasal verbs. Medium-length sentences.",
     "B2": "Speak naturally like a native speaker, with idioms and phrasal verbs now and then. "
@@ -25,10 +25,10 @@ ROMAN_URDU = "Roman Urdu (Urdu written ONLY with English letters; never use Urdu
 def explain_lang(level: str) -> str:
     """Which language explanations of mistakes are written in."""
     if level in ("A1", "A2"):
-        return "very simple English, followed by the same explanation in " + ROMAN_URDU
+        return "very simple English (short sentences, everyday words) - English only, no Urdu"
     if level == "B1":
-        return "simple English, with a short Roman Urdu hint only if the point is tricky"
-    return "clear English"
+        return "simple English - English only, no Urdu"
+    return "clear English - English only, no Urdu"
 
 
 # ------------------------------------------------------------------ conversation partner
@@ -80,8 +80,8 @@ def partner_system(persona: str, learner: str, level: str, level_name: str, toda
 
 
 def topic_context(title: str, guideline: str, phrases: str) -> str:
-    return (f"\nToday's discussion topic: {title}. (The learner was shown this hint in Roman Urdu - for you only, "
-            f"never read it out or speak Urdu: {guideline}) "
+    return (f"\nToday's discussion topic: {title}. (The learner was shown this hint - for you only, "
+            f"do not read it out: {guideline}) "
             f"Useful phrases for them: {phrases.replace('|', ', ')}. "
             "Explore this topic from many different angles, one new angle at a time. "
             "If the learner asks for a different question or topic, move to a new angle or a related topic at once.\n")
@@ -113,7 +113,7 @@ def suggest_topics(level: str, count: int, liked: list[str], avoid: list[str]) -
         + (f"Do NOT repeat any of these: {'; '.join(avoid)}.\n" if avoid else "")
         + "For each topic give:\n"
         "- title: short and catchy (2-6 words)\n"
-        "- guideline: 1-2 sentences in " + ROMAN_URDU + " telling the learner what to talk "
+        "- guideline: 1-2 sentences in simple English telling the learner what to talk "
         "about and which grammar or style to use\n"
         f"- phrases: 5 useful English phrases or sentence starters for this topic at {level} level\n"
         "- starter: the partner's friendly opening question, in English\n"
@@ -144,7 +144,7 @@ def suggest_roleplays(level: str, count: int, liked: list[str], avoid: list[str]
 def custom_topic(level: str, idea: str) -> str:
     return (
         f"A CEFR {level} English learner from Pakistan wants to have a speaking practice conversation about: \"{idea}\".\n"
-        "Turn it into a topic. Give: title (short, 2-6 words, in English), guideline (1-2 sentences in " + ROMAN_URDU + " "
+        "Turn it into a topic. Give: title (short, 2-6 words, in English), guideline (1-2 sentences in simple English "
         f"on what to talk about), phrases (5 useful English phrases at {level} level), starter (the partner's "
         "friendly opening question in English), related_to (empty string)."
     )

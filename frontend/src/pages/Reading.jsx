@@ -31,12 +31,12 @@ export default function Reading({ go, today }) {
     return (
       <Flex vertical align="center" gap={12} style={{ padding: 80 }}>
         <Spin size="large" />
-        <Typography.Text type="secondary">Paragraph ban raha hai (pehli baar 10–20 second)…</Typography.Text>
+        <Typography.Text type="secondary">Writing the paragraph (first time 10–20 seconds)…</Typography.Text>
       </Flex>
     )
   }
   if (error) {
-    return <div className="page"><Alert type="error" showIcon title="Reading load nahi hui" description={error}
+    return <div className="page"><Alert type="error" showIcon title="Could not load the reading" description={error}
       action={<Button onClick={reload}>Retry</Button>} /></div>
   }
 
@@ -50,7 +50,7 @@ export default function Reading({ go, today }) {
       setData(await api.newReading(today.day))
       setResult(null)
     } catch (e) {
-      message.error(`Naya paragraph nahi bana, purana waisa hi hai. ${e.message}`)
+      message.error(`No new paragraph – the old one is kept. ${e.message}`)
     } finally {
       setRenewing(false)
     }
@@ -60,7 +60,7 @@ export default function Reading({ go, today }) {
     setResult(null)
     try {
       const { text, url } = await voice.listen({ source: 'reading', silenceMs: 3000, maxMs: 180000, noSpeechMs: 12000 })
-      if (!text) return message.info('Kuch sunai nahi diya – mic check karein aur dobara try karein.')
+      if (!text) return message.info('Nothing was heard – check your mic and try again.')
       setSpoken(text)
       setClipUrl(url)
       const r = await api.checkReading(data.text, text, today.day)
@@ -77,12 +77,12 @@ export default function Reading({ go, today }) {
       <Flex justify="space-between" align="center" wrap gap={12}>
         <Typography.Title level={2} style={{ margin: 0 }}>Reading aloud</Typography.Title>
         <Button icon={<ReloadOutlined />} loading={renewing} disabled={voice.state !== 'idle'} onClick={renew}>
-          {renewing ? 'Naya ban raha hai…' : 'Naya paragraph'}
+          {renewing ? 'Writing a new one…' : 'New paragraph'}
         </Button>
       </Flex>
       <Typography.Text type="secondary">
-        Pehle 🔊 se suniye, phir 🎤 daba kar zor se padhiye. Kisi bhi word par click karein to uska matlab aayega.
-        <b> Bold underline</b> wale mushkil words hain.
+        Listen with 🔊 first, then press 🎤 and read aloud. Click any word to see its meaning.
+        <b> Bold underlined</b> words are the difficult ones.
       </Typography.Text>
 
       <Card style={{ marginTop: 16 }}>
@@ -126,11 +126,11 @@ export default function Reading({ go, today }) {
           <Flex gap={24} align="center" wrap>
             <Progress type="circle" percent={result.accuracy} size={90} />
             <div style={{ flex: 1, minWidth: 240 }}>
-              <Flex gap={8} align="center"><Typography.Text strong>AI ne suna:</Typography.Text><VoiceClip url={clipUrl} label="My reading" /></Flex>
+              <Flex gap={8} align="center"><Typography.Text strong>The AI heard:</Typography.Text><VoiceClip url={clipUrl} label="My reading" /></Flex>
               <Typography.Paragraph type="secondary" style={{ marginBottom: 6 }}>{spoken}</Typography.Paragraph>
               {result.missed.length > 0 && (
                 <Typography.Text>
-                  In words ki practice karein (red): <b>{result.missed.slice(0, 15).join(', ')}</b>
+                  Practise these words (red): <b>{result.missed.slice(0, 15).join(', ')}</b>
                 </Typography.Text>
               )}
             </div>
@@ -144,7 +144,7 @@ export default function Reading({ go, today }) {
           pagination={false}
           rowKey="word"
           dataSource={data.hard_words}
-          locale={{ emptyText: 'List nahi bani – upar “Naya paragraph” dabayen' }}
+          locale={{ emptyText: 'No list – press “New paragraph” above' }}
           columns={[
             {
               title: 'Word', dataIndex: 'word', width: 160,

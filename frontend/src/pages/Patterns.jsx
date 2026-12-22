@@ -57,13 +57,12 @@ function Examples({ p }) {
               <SpeakButton text={e.en} opts={{ speed: 0.9 }} />
               <div>
                 <Typography.Text style={{ fontSize: 16 }}>{e.en}</Typography.Text>
-                {e.ur && <div><Typography.Text type="secondary">{e.ur}</Typography.Text></div>}
               </div>
             </Flex>
           </li>
         ))}
       </ol>
-      {busy && <Typography.Text type="secondary"><Spin size="small" /> Aur sentences ban rahe hain…</Typography.Text>}
+      {busy && <Typography.Text type="secondary"><Spin size="small" /> Making more sentences…</Typography.Text>}
       {error && <Typography.Text type="danger">{error} <a onClick={() => { setError(null); setN(n) }}>Retry</a></Typography.Text>}
     </div>
   )
@@ -106,7 +105,7 @@ function Practice({ p, goal, mode, onProgress }) {
       const { text: heard, url } = await voice.listen({ source: 'patterns', hint: `${p.formula}. ${p.examples[0].en}` })
       if (!heard) {
         api.deleteRecording(url)
-        return message.info('Kuch sunai nahi diya – dobara try karein.')
+        return message.info('Nothing was heard – please try again.')
       }
       if (clip?.url && clip.url !== url) api.deleteRecording(clip.url)
       setClip({ text: heard, url })
@@ -118,7 +117,7 @@ function Practice({ p, goal, mode, onProgress }) {
 
   return (
     <Card size="small" className="pattern-practice"
-      title={<Flex justify="space-between" align="center"><span>Ab aap ki baari – is pattern se apna jumla banayein</span>
+      title={<Flex justify="space-between" align="center"><span>Your turn – make your own sentence with this pattern</span>
         <Tag color={p.correct >= goal ? 'green' : 'blue'}>{p.correct}/{goal} sahi</Tag></Flex>}>
       <Flex gap={10} align="center">
         {canSpeak && <MicButton size={canType ? 'middle' : 'large'} label={!canType} state={voice.state} level={voice.level}
@@ -135,13 +134,13 @@ function Practice({ p, goal, mode, onProgress }) {
       {clip && canSpeak && (
         <Flex gap={10} align="center" wrap style={{ marginTop: 10, background: '#f6f8ff', borderRadius: 8, padding: '8px 12px' }}>
           <VoiceClip url={clip.url} />
-          <Typography.Text type="secondary" style={{ fontSize: 13 }}>AI ne suna:</Typography.Text>
+          <Typography.Text type="secondary" style={{ fontSize: 13 }}>The AI heard:</Typography.Text>
           <Typography.Text>“{clip.text}”</Typography.Text>
         </Flex>
       )}
       {result && (
         <Alert style={{ marginTop: 12 }} showIcon type={result.correct ? 'success' : 'warning'}
-          title={result.correct ? (p.correct >= goal ? `Sahi! Ye pattern aa gaya 🎉` : 'Sahi! 👏') : result.follows ? 'Pattern theek, grammar thori theek karein' : 'Pattern use nahi hua'}
+          title={result.correct ? (p.correct >= goal ? `Correct! You've got this pattern 🎉` : 'Correct! 👏') : result.follows ? 'Pattern right – fix the grammar a little' : 'The pattern was not used'}
           description={
             <div>
               {!result.correct && result.corrected && <div><b>Better:</b> <Diff said={said} better={result.corrected} /> <SpeakButton text={result.corrected} /></div>}
@@ -151,8 +150,8 @@ function Practice({ p, goal, mode, onProgress }) {
           } />
       )}
       {failed && !checking && (
-        <Alert style={{ marginTop: 12 }} type="error" showIcon title="Jawab nahi aaya – aap ka jumla mehfooz hai"
-          action={<Button type="primary" size="small" icon={<ReloadOutlined />} onClick={() => check(failed)}>Dobara check karo</Button>} />
+        <Alert style={{ marginTop: 12 }} type="error" showIcon title="No answer came – your sentence is saved"
+          action={<Button type="primary" size="small" icon={<ReloadOutlined />} onClick={() => check(failed)}>Check again</Button>} />
       )}
     </Card>
   )
@@ -162,21 +161,21 @@ function PatternView({ p, goal, mode, onProgress, isToday, onRead }) {
   return (
     <Card className="pattern-card" styles={{ body: { padding: 20 } }}>
       <Flex gap={6} align="center" wrap style={{ marginBottom: 10 }}>
-        {isToday && <Tag color="purple">Aaj ka pattern</Tag>}
+        {isToday && <Tag color="purple">Today's pattern</Tag>}
         <Tag color="geekblue">{p.level} · {LEVEL_NAMES[p.level]}</Tag>
         <Tag>{p.group}</Tag>
-        {p.learned && <Tag color="green" icon={<CheckCircleFilled />}>Seekh liya</Tag>}
+        {p.learned && <Tag color="green" icon={<CheckCircleFilled />}>Learned</Tag>}
         <Button size="small" style={{ marginLeft: 'auto' }} type={p.read ? 'primary' : 'default'} ghost={p.read} icon={<CheckOutlined />}
-          onClick={() => onRead(p, !p.read)}>{p.read ? 'Parh liya' : 'Parh liya?'}</Button>
+          onClick={() => onRead(p, !p.read)}>{p.read ? 'Read' : 'Mark as read'}</Button>
       </Flex>
       <Formula text={p.formula} />
       <Row gutter={16} style={{ marginTop: 16 }}>
         <Col xs={24} md={12}>
-          <Typography.Text type="secondary">Matlab</Typography.Text>
+          <Typography.Text type="secondary">Meaning</Typography.Text>
           <Typography.Paragraph style={{ fontSize: 16, marginBottom: 8 }}>{p.meaning}</Typography.Paragraph>
         </Col>
         <Col xs={24} md={12}>
-          <Typography.Text type="secondary">Kab istemal karein</Typography.Text>
+          <Typography.Text type="secondary">When to use it</Typography.Text>
           <Typography.Paragraph style={{ fontSize: 15, marginBottom: 8 }}>{p.use}</Typography.Paragraph>
         </Col>
       </Row>
@@ -206,7 +205,7 @@ export default function Patterns({ settings }) {
   }
 
   if (error) {
-    return <div className="page"><Alert type="error" showIcon title="Patterns load nahi hue" description={error}
+    return <div className="page"><Alert type="error" showIcon title="Could not load the patterns" description={error}
       action={<Button onClick={reload}>Retry</Button>} /></div>
   }
   if (!data) return <Flex justify="center" style={{ padding: 80 }}><Spin size="large" /></Flex>
@@ -224,32 +223,32 @@ export default function Patterns({ settings }) {
       <Flex justify="space-between" align="center" wrap gap={12}>
         <Typography.Title level={2} style={{ margin: 0 }}>Sentence Patterns</Typography.Title>
         <Flex align="center" gap={10} style={{ minWidth: 220 }}>
-          <Typography.Text type="secondary" style={{ whiteSpace: 'nowrap' }}>{learned} / {data.patterns.length} seekh liye</Typography.Text>
+          <Typography.Text type="secondary" style={{ whiteSpace: 'nowrap' }}>{learned} / {data.patterns.length} learned</Typography.Text>
           <Progress percent={Math.round((learned / data.patterns.length) * 100)} size="small" showInfo={false} />
         </Flex>
       </Flex>
       <Typography.Paragraph type="secondary" style={{ marginTop: 6 }}>
-        Roz ek naya formula. Pehle formula aur matlab samjhein, examples sunein, phir is se <b>{data.goal} apne jumle</b> banayein –
-        bol kar ya likh kar. AI check karta hai ke pattern sahi lagaya aur grammar theek hai.
+        One new formula a day. Understand the formula and its meaning, listen to the examples, then make <b>{data.goal} sentences of your own</b> –
+        spoken or typed. The AI checks that you used the pattern and that the grammar is right.
       </Typography.Paragraph>
 
       {openId && openId !== data.today && (
-        <Button type="link" style={{ paddingLeft: 0 }} onClick={() => setOpenId(null)}>← Aaj ke pattern par wapas</Button>
+        <Button type="link" style={{ paddingLeft: 0 }} onClick={() => setOpenId(null)}>← Back to today's pattern</Button>
       )}
       {shown ? <PatternView p={shown} goal={data.goal} mode={mode} onProgress={onProgress} isToday={shown.id === data.today} onRead={onRead} />
         : <Empty />}
 
-      <Typography.Title level={4} style={{ marginTop: 28 }}>Sab patterns</Typography.Title>
+      <Typography.Title level={4} style={{ marginTop: 28 }}>All patterns</Typography.Title>
       <Checkbox checked={hideRead} style={{ marginBottom: 10 }}
         onChange={(e) => { setHideRead(e.target.checked); localStorage.setItem('tp-pat-hide', e.target.checked ? '1' : '0') }}>
-        Parhe hue patterns chhupayen ({data.patterns.filter((p) => p.read).length})
+        Hide patterns marked as read ({data.patterns.filter((p) => p.read).length})
       </Checkbox>
       <Flex gap={6} wrap style={{ marginBottom: 12 }}>
         {['all', ...new Set(data.patterns.map((p) => p.group))].map((g) => {
           const ps = g === 'all' ? data.patterns : data.patterns.filter((p) => p.group === g)
           return (
             <Button key={g} size="small" type={group === g ? 'primary' : 'default'} onClick={() => setGroup(g)}>
-              {g === 'all' ? 'Sab' : g} ({ps.filter((p) => p.learned).length}/{ps.length})
+              {g === 'all' ? 'All' : g} ({ps.filter((p) => p.learned).length}/{ps.length})
             </Button>
           )
         })}
@@ -262,8 +261,8 @@ export default function Patterns({ settings }) {
           label: <span><b>{lv}</b> · {LEVEL_NAMES[lv]} <Typography.Text type="secondary">({ps.filter((p) => p.learned).length}/{ps.length})</Typography.Text></span>,
           children: ps.map((p) => (
             <Flex key={p.id} className={`pattern-row ${p.id === shownId ? 'active' : ''}`} align="center" gap={10} wrap onClick={() => open(p.id)}>
-              {p.learned ? <CheckCircleFilled title="Seekh liya" style={{ color: '#389e0d' }} />
-                : p.read ? <EyeOutlined title="Parh liya" style={{ color: '#3b5bdb' }} /> : <span className="pattern-dot" />}
+              {p.learned ? <CheckCircleFilled title="Learned" style={{ color: '#389e0d' }} />
+                : p.read ? <EyeOutlined title="Read" style={{ color: '#3b5bdb' }} /> : <span className="pattern-dot" />}
               <Formula text={p.formula} size="small" />
               <Typography.Text type="secondary" style={{ marginLeft: 'auto' }}>{p.meaning}</Typography.Text>
             </Flex>

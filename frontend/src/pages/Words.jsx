@@ -14,7 +14,7 @@ function ProVersion({ data }) {
   if (data === 'loading') {
     return (
       <div className="pro-box">
-        <Typography.Text type="secondary"><Spin size="small" /> Pro version ban raha hai (10–40 sec)…</Typography.Text>
+        <Typography.Text type="secondary"><Spin size="small" /> Writing the pro version (10–40 sec)…</Typography.Text>
       </div>
     )
   }
@@ -31,7 +31,7 @@ function ProVersion({ data }) {
       </Flex>
       {data.phrases?.length > 0 && (
         <div style={{ marginTop: 10 }}>
-          <Typography.Text type="secondary" style={{ fontSize: 13 }}>Naye expressions – aap aise bhi bol sakte hain:</Typography.Text>
+          <Typography.Text type="secondary" style={{ fontSize: 13 }}>New expressions – you can also say it like this:</Typography.Text>
           {data.phrases.map((p) => (
             <Flex key={p.phrase} align="center" gap={8} wrap className="pro-phrase">
               <SpeakButton text={p.phrase} opts={{ speed: 0.85 }} />
@@ -92,7 +92,7 @@ function WordCard({ w, review, onDone, mode }) {
       const { text, url } = await voice.listen({ source: 'words', hint: `A sentence using the word "${w.word}". For example: ${w.example}` })
       if (!text) {
         api.deleteRecording(url) // nothing useful in it
-        return message.info('Kuch sunai nahi diya – dobara try karein.')
+        return message.info('Nothing was heard – please try again.')
       }
       // one recording per word: the new take replaces the old one (file deleted too)
       if (clip?.url && clip.url !== url) api.deleteRecording(clip.url)
@@ -128,7 +128,7 @@ function WordCard({ w, review, onDone, mode }) {
       </div>
 
       <Typography.Text type="secondary" style={{ fontSize: 13 }}>
-        Ab is word se apna sentence {mode === 'speak' ? 'bolein' : mode === 'type' ? 'likhein' : 'bolein ya likhein'}:
+        Now {mode === 'speak' ? 'say' : mode === 'type' ? 'write' : 'say or write'} your own sentence with this word:
       </Typography.Text>
       <Flex gap={10} align="center" style={{ marginTop: 6 }}>
         {canSpeak && (
@@ -153,7 +153,7 @@ function WordCard({ w, review, onDone, mode }) {
       {clip && canSpeak && (
         <Flex gap={10} align="center" wrap style={{ marginTop: 10, background: '#f6f8ff', borderRadius: 8, padding: '8px 12px' }}>
           <VoiceClip url={clip.url} />
-          <Typography.Text type="secondary" style={{ fontSize: 13 }}>AI ne suna:</Typography.Text>
+          <Typography.Text type="secondary" style={{ fontSize: 13 }}>The AI heard:</Typography.Text>
           <Typography.Text style={{ fontSize: 15 }}>“{clip.text}”</Typography.Text>
         </Flex>
       )}
@@ -163,7 +163,7 @@ function WordCard({ w, review, onDone, mode }) {
           style={{ marginTop: 12 }}
           type={result.correct ? 'success' : 'warning'}
           showIcon
-          title={result.correct ? 'Correct! 👏' : 'Almost – thora sa theek karein'}
+          title={result.correct ? 'Correct! 👏' : 'Almost – a small fix needed'}
           description={
             <div>
               {!result.correct && result.corrected && <div><b>Better:</b> <Diff said={said} better={result.corrected} /></div>}
@@ -175,8 +175,8 @@ function WordCard({ w, review, onDone, mode }) {
       )}
       {failed && !checking && (
         <Alert style={{ marginTop: 12 }} type="error" showIcon
-          title="Jawab nahi aaya – aapka sentence mehfooz hai"
-          action={<Button type="primary" size="small" icon={<ReloadOutlined />} onClick={() => check(failed)}>Dobara check karo</Button>} />
+          title="No answer came – your sentence is saved"
+          action={<Button type="primary" size="small" icon={<ReloadOutlined />} onClick={() => check(failed)}>Check again</Button>} />
       )}
       {result && <ProVersion data={pro} />}
     </Card>
@@ -194,7 +194,7 @@ function WordLevel({ today, settings, refresh }) {
     setBusy(true)
     try {
       await api.setWordLevel(level)
-      message.success('Words badal gaye – jo practice kar chuke the wo wahi rahe')
+      message.success('Words changed – the ones you already practised stay')
       refresh()
     } catch (e) {
       message.error(e.message)
@@ -204,16 +204,16 @@ function WordLevel({ today, settings, refresh }) {
   }
   return (
     <Flex align="center" gap={8}>
-      <Typography.Text type="secondary">Words ka level:</Typography.Text>
+      <Typography.Text type="secondary">Word level:</Typography.Text>
       <Select size="small" value={value} loading={busy} disabled={busy} onChange={change} style={{ width: 210 }}
         options={[
-          { value: 'auto', label: `Mera level (${settings.level})` },
+          { value: 'auto', label: `My level (${settings.level})` },
           ...Object.entries(LEVEL_NAMES).map(([k, v]) => ({ value: k, label: `${k} – ${v}` })),
         ]} />
       {!busy && today.new_words.some((w) => !w.done_today && w.level !== today.word_level) && (
-        <Button size="small" type="primary" ghost onClick={() => change(value)}>Baqi words {today.word_level} ke kar dein</Button>
+        <Button size="small" type="primary" ghost onClick={() => change(value)}>Make the rest {today.word_level} words</Button>
       )}
-      {busy && <Typography.Text type="secondary" style={{ fontSize: 12 }}>naye words ban rahe hain…</Typography.Text>}
+      {busy && <Typography.Text type="secondary" style={{ fontSize: 12 }}>making new words…</Typography.Text>}
     </Flex>
   )
 }
@@ -237,7 +237,7 @@ export default function Words({ today, todayLoading, refresh, go, settings }) {
         <div>
           <Typography.Title level={2} style={{ margin: 0 }}>{today.past ? 'Words' : "Today's words"}</Typography.Title>
           <Typography.Text type="secondary">
-            Har word suniye 🔊, matlab samjhiye, phir apna sentence boliye. Galti hogi to AI theek karke samjhayega.
+            Listen to each word 🔊, understand the meaning, then say your own sentence. If there is a mistake, the AI fixes and explains it.
           </Typography.Text>
         </div>
         {!today.past && <WordLevel today={today} settings={settings} refresh={refresh} />}
@@ -248,7 +248,7 @@ export default function Words({ today, todayLoading, refresh, go, settings }) {
       </Flex>
 
       <div style={{ marginTop: 20 }}>
-        {all.length === 0 && <Empty description="Is din ke liye koi word nahi mila" />}
+        {all.length === 0 && <Empty description="No words for this day" />}
         {today.new_words.map((w) => <WordCard key={w.id} w={w} mode={mode} onDone={() => markDone(w)} />)}
       </div>
 

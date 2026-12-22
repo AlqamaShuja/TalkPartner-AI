@@ -664,16 +664,16 @@ async def check_pattern(pattern_id: str, sentence: str) -> dict:
     if correct:
         if res.get("corrected") and _norm_words(res["corrected"]) != _norm_words(sentence):
             res["tip"] = res["corrected"]  # only small glue words differ
-        res["explanation"] = "Shabash! Pattern bhi sahi aur grammar bhi."
+        res["explanation"] = "Well done! The pattern and the grammar are both right."
         res["spoken_feedback"] = "Great sentence! Well done."
     elif not follows:
-        res["explanation"] = f"Is jumle mein pattern nahi mila. Formula yaad rakhein: {p['formula']}"
+        res["explanation"] = f"The pattern was not found in your sentence. Remember the formula: {p['formula']}"
         res["spoken_feedback"] = "Nice try, but use the pattern in your sentence. Try once more."
         res["corrected"] = ""
     else:
         expl = _drop_writing_nits(res.get("explanation", ""))
         parts = [s for s in re.split(r"(?<=[.!?;])\s+", expl) if set(changed) & set(_norm_words(s))]
-        res["explanation"] = " ".join(parts) or "Hare words dekhein – wahan galti thi."
+        res["explanation"] = " ".join(parts) or "Look at the green words – that is where the mistake was."
     res.update(correct=correct, follows=follows)
     db.execute("INSERT INTO pattern_attempts(day, pattern_id, sentence, correct, feedback) VALUES (?, ?, ?, ?, ?)",
                (db.today(), pattern_id, sentence.strip(), int(correct), json.dumps(res)))
@@ -1192,7 +1192,7 @@ async def finish_session() -> dict:
     reading = [r["correction"] for r in db.rows(
         "SELECT correction FROM messages WHERE day = ? AND mode = 'reading'", (t,))]
     if not said and not attempts:
-        raise ValueError("Pehle thori practice karein: words, reading ya conversation.")
+        raise ValueError("Practise a little first: words, reading or conversation.")
 
     schema = {
         "type": "object",
@@ -1357,7 +1357,7 @@ async def add_own_word(text: str) -> dict:
     """A word the learner wants to learn: the AI writes its meaning and example, then it joins the Word Bank today."""
     word = " ".join(re.sub(r"[^A-Za-z' -]", " ", text).split()).strip(" '-")
     if not word or len(word) > 40 or len(word.split()) > 5:
-        raise ValueError("Ek English word ya chhota phrase likhein (sirf English letters).")
+        raise ValueError("Type one English word or a short phrase (English letters only).")
     t = db.today()
     known = db.one("SELECT * FROM words WHERE word = ?", (word,))
     if not known:
@@ -1375,12 +1375,12 @@ async def add_own_word(text: str) -> dict:
                 if "invalid JSON" not in str(e):
                     raise
         if not res:
-            raise llm.LLMError("AI ne jawab nahi diya – dobara try karein.")
+            raise llm.LLMError("The AI did not answer – please try again.")
         if not res.get("is_english"):
             hint = (res.get("suggestion") or "").strip()
             if hint.lower() == word.lower():
                 hint = ""
-            raise ValueError(f"“{word}” English word nahi laga." + (f" Kya aap ka matlab “{hint}” tha?" if hint else ""))
+            raise ValueError(f"“{word}” does not look like an English word." + (f" Did you mean “{hint}”?" if hint else ""))
         base = " ".join(_norm_words(res.get("word") or "")) or word.lower()
         if not _uses_word(base, word) and not _uses_word(word, base):
             base = word.lower()  # the model changed it into a different word: keep what the learner typed
@@ -1409,7 +1409,7 @@ async def add_own_word(text: str) -> dict:
 def delete_own_word(word_id: int) -> dict:
     w = db.one("SELECT source FROM words WHERE id = ?", (word_id,))
     if not w or w["source"] != "mine":
-        raise ValueError("Sirf apne add kiye hue words delete ho sakte hain.")
+        raise ValueError("Only words you added yourself can be deleted.")
     for q in ("DELETE FROM word_examples WHERE word_id = ?", "DELETE FROM word_attempts WHERE word_id = ?",
               "DELETE FROM word_progress WHERE word_id = ?", "DELETE FROM words WHERE id = ?"):
         db.execute(q, (word_id,))

@@ -19,7 +19,7 @@ export default function Settings({ settings, onSaved }) {
       await api.saveSettings(v)
       speaker.clearCache()
       if (levelChanged) await api.resetToday()
-      message.success(levelChanged ? 'Saved – aaj ka lesson naye level ke hisaab se ban gaya' : 'Saved')
+      message.success(levelChanged ? 'Saved – today\'s lesson was rebuilt for the new level' : 'Saved')
       onSaved()
     } catch (e) {
       message.error(e.message)
@@ -38,18 +38,18 @@ export default function Settings({ settings, onSaved }) {
           word_level: settings.word_level || 'auto', carry_over: settings.carry_over !== '0',
         }}>
           <Form.Item label="Your name" name="name"><Input /></Form.Item>
-          <Form.Item label="Level" name="level" extra="App khud bhi level badhati hai jab aapka score achha ho">
+          <Form.Item label="Level" name="level" extra="The app also raises your level by itself when your scores are good">
             <Select options={settings.levels.map((l) => ({ value: l.code, label: `${l.code} – ${l.name}` }))} />
           </Form.Item>
-          <Form.Item label="New words ka level" name="word_level"
-            extra="'Mera level' = upar wala level. Us level ke words khatam hon to AI usi level ke naye words banata hai – mushkil level par nahi jata.">
-            <Select options={[{ value: 'auto', label: 'Mera level' }, ...settings.levels.map((l) => ({ value: l.code, label: `${l.code} – ${l.name}` }))]} />
+          <Form.Item label="Level of new words" name="word_level"
+            extra="'My level' = the level above. When that level's words run out, the AI writes new words at the same level – it never jumps to a harder one.">
+            <Select options={[{ value: 'auto', label: 'My level' }, ...settings.levels.map((l) => ({ value: l.code, label: `${l.code} – ${l.name}` }))]} />
           </Form.Item>
-          <Form.Item label="Adhoora lesson agle din jaari rakhein" name="carry_over" valuePropName="checked"
-            extra="On: lesson poora na ho to agle din (ya kuch din baad) wahi lesson wahin se khulega, naya nahi banega.">
+          <Form.Item label="Continue an unfinished lesson the next day" name="carry_over" valuePropName="checked"
+            extra="On: if a lesson is not finished, the same lesson opens the next day (or days later) where you left off, instead of a new one.">
             <Switch />
           </Form.Item>
-          <Form.Item label="New words per day" name="daily_words" extra="Kal ke lesson se lagoo hoga">
+          <Form.Item label="New words per day" name="daily_words" extra="Applies from the next new lesson">
             <Slider min={5} max={20} marks={{ 5: '5', 10: '10', 15: '15', 20: '20' }} />
           </Form.Item>
           <Form.Item label="Partner voice">
@@ -62,16 +62,16 @@ export default function Settings({ settings, onSaved }) {
               })}>Test</Button>
             </Flex>
           </Form.Item>
-          <Form.Item label="Jawab kaise dein (sab pages par)" name="input_mode"
-            extra="New Words, Topic Talk, Daily Life aur Free Talk par lagega. Reading hamesha bol kar hoti hai.">
+          <Form.Item label="How to answer (on all pages)" name="input_mode"
+            extra="Used on New Words, Sentence Patterns, Topic Talk, Daily Life and Free Talk. Reading is always spoken.">
             <Radio.Group optionType="button" buttonStyle="solid" options={[
               { value: 'speak', label: '🎤 Speak' },
               { value: 'type', label: '⌨️ Type' },
-              { value: 'both', label: 'Dono' },
+              { value: 'both', label: 'Both' },
             ]} />
           </Form.Item>
-          <Form.Item label="Speech recognition (aapki awaz samajhna)" name="stt_model"
-            extra="Noise ya accent ki wajah se ghalat text aaye to 'Accurate' try karein. Save ke baad pehli dafa model load/download hone mein thora waqt lagega.">
+          <Form.Item label="Speech recognition (understanding your voice)" name="stt_model"
+            extra="If noise or accent gives wrong text, try 'Accurate'. After saving, the model takes a moment to load (or download) the first time.">
             <Select options={settings.stt_models.map((m) => ({ value: m.id, label: m.name }))} />
           </Form.Item>
           <Form.Item label="Speaking speed" name="speed">
@@ -79,8 +79,8 @@ export default function Settings({ settings, onSaved }) {
           </Form.Item>
           <Flex gap={8}>
             <Button type="primary" htmlType="submit" loading={saving}>Save</Button>
-            <Popconfirm title="Aaj ke words, topic aur reading dobara banayein?" onConfirm={async () => {
-              await api.resetToday(); message.success('Naya lesson tayyar'); onSaved()
+            <Popconfirm title="Make new words, topic and reading for today?" onConfirm={async () => {
+              await api.resetToday(); message.success('New lesson ready'); onSaved()
             }}>
               <Button>New lesson for today</Button>
             </Popconfirm>

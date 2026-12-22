@@ -29,8 +29,8 @@ export default function Feedback({ today, refresh, go }) {
       <div className="page">
         <Result
           icon={<RiseOutlined style={{ color: '#3b5bdb' }} />}
-          title="Aaj ki practice khatam karein?"
-          subTitle="AI aapki aaj ki saari baatein dekh kar score, galtiyan aur kal ke liye tips dega."
+          title="Finish today's practice?"
+          subTitle="The AI looks at everything you said today and gives a score, your mistakes and tips for tomorrow."
           extra={<Button type="primary" size="large" loading={loading} onClick={finish}>Get my feedback</Button>}
         />
       </div>
@@ -42,8 +42,8 @@ export default function Feedback({ today, refresh, go }) {
       <Typography.Title level={2} style={{ marginTop: 0 }}>Today's feedback</Typography.Title>
       {fb.level_up && (
         <Alert type="success" showIcon style={{ marginBottom: 16 }}
-          title={`🎉 Level up! Ab aap ${fb.level_up} level par hain.`}
-          description="Kal se words, topics aur conversation thore mushkil honge." />
+          title={`🎉 Level up! You are now at level ${fb.level_up}.`}
+          description="From tomorrow, words, topics and conversations will be a bit harder." />
       )}
       <Row gutter={16}>
         <Col xs={24} md={8}>

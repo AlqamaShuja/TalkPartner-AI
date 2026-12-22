@@ -29,12 +29,12 @@ function Word({ w, tip }) {
 function Learn({ u }) {
   return (
     <div>
-      <Card size="small" title="Kaise bolein – qadam ba qadam" style={{ marginBottom: 12 }}>
+      <Card size="small" title="How to say it – step by step" style={{ marginBottom: 12 }}>
         <ol className="pron-steps">{u.steps.map((s) => <li key={s}>{s}</li>)}</ol>
       </Card>
       <Row gutter={12}>
         <Col xs={24} md={12}>
-          <Alert type="success" showIcon title="Khud check karein" description={u.check} style={{ marginBottom: 12, height: 'calc(100% - 12px)' }} />
+          <Alert type="success" showIcon title="Check yourself" description={u.check} style={{ marginBottom: 12, height: 'calc(100% - 12px)' }} />
         </Col>
         <Col xs={24} md={12}>
           <Alert type="warning" showIcon title="Aam galti" description={u.mistake} style={{ marginBottom: 12, height: 'calc(100% - 12px)' }} />
@@ -43,7 +43,7 @@ function Learn({ u }) {
       {u.kind === 'pairs' && (
         <>
           <Typography.Text type="secondary">
-            Har jodi suniye – pehle normal, phir <b>slow</b> par. Word ke neeche likha hai munh kaise rakhna hai:
+            Listen to each pair – first normal, then <b>slow</b>. Under each word: how to hold your mouth.
           </Typography.Text>
           <div className="pron-pairs">
             {u.pairs.map((p) => (
@@ -79,7 +79,7 @@ function Learn({ u }) {
           ))}
         </div>
       )}
-      <Typography.Title level={5} style={{ marginTop: 20 }}>Jumlon mein practice</Typography.Title>
+      <Typography.Title level={5} style={{ marginTop: 20 }}>Practise in sentences</Typography.Title>
       {u.sentences.map((s) => (
         <Flex key={s} gap={6} align="center" style={{ marginBottom: 6 }}>
           <SpeakButton text={s} opts={{ speed: 0.85 }} /><Typography.Text style={{ fontSize: 16 }}>{s}</Typography.Text>
@@ -128,18 +128,18 @@ function Quiz({ u, onSaved }) {
     return (
       <Flex vertical align="center" gap={12} style={{ padding: 24 }}>
         <Progress type="circle" percent={Math.round((score / qs.length) * 100)} format={() => `${score}/${qs.length}`} />
-        <Typography.Text>{score >= 9 ? 'Shabash! Aap ke kaan ye farq pakar lete hain.' : 'Farq abhi pakka nahi – "Seekhein" mein jodiyan dobara suniye, phir try karein.'}</Typography.Text>
-        <Button type="primary" onClick={again}>Phir se (naye sawal)</Button>
+        <Typography.Text>{score >= 9 ? 'Well done! Your ears catch this difference.' : 'Not sure yet – listen to the pairs in "Learn" again, then retry.'}</Typography.Text>
+        <Button type="primary" onClick={again}>Again (new questions)</Button>
       </Flex>
     )
   }
   return (
     <Flex vertical align="center" gap={16} style={{ padding: '12px 0 4px' }}>
-      <Typography.Text type="secondary">Sawal {i + 1} / {qs.length} · score {score}</Typography.Text>
+      <Typography.Text type="secondary">Question {i + 1} / {qs.length} · score {score}</Typography.Text>
       <Typography.Title level={4} style={{ margin: 0 }}>
-        {u.kind === 'pairs' ? 'Kaunsa word suna?' : <>“{q.show}” ka -ed kaise bola gaya?</>}
+        {u.kind === 'pairs' ? 'Which word did you hear?' : <>How was the -ed in “{q.show}” said?</>}
       </Typography.Title>
-      <Button icon={<SoundOutlined />} onClick={() => speaker.speak(q.play, { speed: 0.85 })}>Dobara suniye</Button>
+      <Button icon={<SoundOutlined />} onClick={() => speaker.speak(q.play, { speed: 0.85 })}>Listen again</Button>
       <Flex gap={12} wrap justify="center">
         {q.options.map((o) => {
           const state = !picked ? '' : o === q.answer ? 'right' : o === picked ? 'wrong' : ''
@@ -154,10 +154,10 @@ function Quiz({ u, onSaved }) {
       {picked && (
         <Flex gap={10} align="center" wrap justify="center">
           <Typography.Text strong style={{ color: picked === q.answer ? '#389e0d' : '#cf1322' }}>
-            {picked === q.answer ? 'Sahi!' : `Ye “${u.kind === 'pairs' ? q.answer : ED[q.answer]}” tha.`}
+            {picked === q.answer ? 'Correct!' : `It was “${u.kind === 'pairs' ? q.answer : ED[q.answer]}”.`}
           </Typography.Text>
           {u.kind === 'pairs' && q.options.map((o) => <SpeakButton key={o} as="tag" text={o} opts={{ speed: 0.8 }}>{o}</SpeakButton>)}
-          <Button type="primary" onClick={next}>{i === qs.length - 1 ? 'Result' : 'Agla'} <RightOutlined /></Button>
+          <Button type="primary" onClick={next}>{i === qs.length - 1 ? 'Result' : 'Next'} <RightOutlined /></Button>
         </Flex>
       )}
     </Flex>
@@ -184,7 +184,7 @@ function Speak({ u, onSaved }) {
       const { text, url } = await voice.listen({ source: 'pron', hint: '' })
       if (!text) {
         api.deleteRecording(url)
-        return message.info('Kuch sunai nahi diya – dobara try karein.')
+        return message.info('Nothing was heard – please try again.')
       }
       if (clip && clip !== url) api.deleteRecording(clip)
       setClip(url)
@@ -197,23 +197,23 @@ function Speak({ u, onSaved }) {
   const next = () => { setRes(null); setI(i + 1) }
 
   const verdict = res && {
-    ok: { type: 'success', title: `Bilkul sahi! AI ne “${word}” suna.` },
-    other: { type: 'warning', title: `AI ne “${res.partner}” suna, “${word}” nahi.`, desc: 'Seekhein tab mein dono suniye aur munh ki position dobara dekhein.' },
-    extra: { type: 'warning', title: `AI ne “${res.heard}” suna – shuru mein extra awaaz aa gayi.`, desc: `“${word}” seedha pehli awaaz se shuru karein, pehle koi i/a nahi.` },
-    unclear: { type: 'info', title: `AI ne suna: “${res.heard}”`, desc: 'Saaf nahi suna – thora dheere aur poora jumla boliye.' },
+    ok: { type: 'success', title: `Perfect! The AI heard “${word}”.` },
+    other: { type: 'warning', title: `The AI heard “${res.partner}”, not “${word}”.`, desc: 'Listen to both in the Learn tab and check your mouth position again.' },
+    extra: { type: 'warning', title: `The AI heard “${res.heard}” – an extra sound came at the start.`, desc: `Start “${word}” straight with its first sound – no i/a before it.` },
+    unclear: { type: 'info', title: `The AI heard: “${res.heard}”`, desc: 'Not clear – say the whole sentence a little slower.' },
   }[res.result]
 
   return (
     <Flex vertical align="center" gap={14} style={{ padding: '8px 0' }}>
-      <Typography.Text type="secondary">Ye poora jumla boliye (sirf akela word AI theek se nahi sun pata):</Typography.Text>
+      <Typography.Text type="secondary">Say the whole sentence (the AI cannot hear a single word on its own well):</Typography.Text>
       <Typography.Title level={2} style={{ margin: 0 }}>The word is <span className="pron-target">{word}</span>.</Typography.Title>
       {info?.say && <Typography.Text type="secondary">/{info.say}/</Typography.Text>}
       {u.kind === 'pairs' && (() => {
         const p = u.pairs.find((q) => q.a === word || q.b === word)
-        return <Typography.Text type="secondary">{p.a === word ? u.a_tip : u.b_tip} – “{p.a === word ? p.b : p.a}” jaisa nahi</Typography.Text>
+        return <Typography.Text type="secondary">{p.a === word ? u.a_tip : u.b_tip} – not like “{p.a === word ? p.b : p.a}”</Typography.Text>
       })()}
       <Flex gap={14} align="center">
-        <SpeakButton text={sayLine(word)} opts={{ speed: 0.85 }} size="large" type="default">Pehle suniye</SpeakButton>
+        <SpeakButton text={sayLine(word)} opts={{ speed: 0.85 }} size="large" type="default">Listen first</SpeakButton>
         <SpeakButton text={word} opts={{ speed: 0.5 }} size="large" type="default">Slow</SpeakButton>
         <MicButton state={voice.state} level={voice.level} onStart={record} onStop={voice.stop} />
       </Flex>
@@ -221,7 +221,7 @@ function Speak({ u, onSaved }) {
         <Alert style={{ width: '100%' }} type={verdict.type} showIcon title={verdict.title} description={verdict.desc}
           action={<Flex vertical gap={6}><VoiceClip url={clip} /><SpeakButton text={sayLine(word)} opts={{ speed: 0.85 }} size="small" type="default">AI</SpeakButton></Flex>} />
       )}
-      <Button onClick={next}>Agla word <RightOutlined /></Button>
+      <Button onClick={next}>Next word <RightOutlined /></Button>
     </Flex>
   )
 }
@@ -234,9 +234,9 @@ function UnitCard({ u, onOpen }) {
       <Typography.Text strong style={{ fontSize: 16 }}>{u.title}</Typography.Text>
       <Flex gap={6} wrap style={{ marginTop: 8 }}>
         {u.kind !== 'words' && (
-          <Tag color={p.quiz_best >= 90 ? 'green' : p.quiz_best != null ? 'gold' : 'default'}>Kaan: {p.quiz_best != null ? `${p.quiz_best}%` : '–'}</Tag>
+          <Tag color={p.quiz_best >= 90 ? 'green' : p.quiz_best != null ? 'gold' : 'default'}>Ear: {p.quiz_best != null ? `${p.quiz_best}%` : '–'}</Tag>
         )}
-        {p.to_say > 0 && <Tag color={p.said === p.to_say ? 'green' : p.said ? 'gold' : 'default'}>Bole: {p.said}/{p.to_say}</Tag>}
+        {p.to_say > 0 && <Tag color={p.said === p.to_say ? 'green' : p.said ? 'gold' : 'default'}>Spoken: {p.said}/{p.to_say}</Tag>}
       </Flex>
     </Card>
   )
@@ -248,7 +248,7 @@ export default function Pronunciation() {
   useEffect(() => () => speaker.stop(), [])
 
   if (error) {
-    return <div className="page"><Alert type="error" showIcon title="Load nahi hua" description={error}
+    return <div className="page"><Alert type="error" showIcon title="Could not load" description={error}
       action={<Button onClick={reload}>Retry</Button>} /></div>
   }
   if (!data) return <Flex justify="center" style={{ padding: 80 }}><Spin size="large" /></Flex>
@@ -259,9 +259,9 @@ export default function Pronunciation() {
       <div className="page">
         <Typography.Title level={2} style={{ marginTop: 0 }}>Pronunciation</Typography.Title>
         <Typography.Paragraph type="secondary">
-          Woh awazein jo Urdu bolne walon ke liye mushkil hoti hain. Har topic mein 3 qadam:
-          <b> Seekhein</b> (munh kaise rakhein, aur suniye) → <b>Kaan</b> (suno aur pehchano – jo farq sunai na de wo bola bhi nahi jata)
-          → <b>Bolein</b> (AI batata hai usne kya suna). Roz 1 topic, 5 minute.
+          Sounds that are hard for Urdu speakers. Each topic has 3 steps:
+          <b> Learn</b> (how to hold your mouth, and listen) → <b>Ear</b> (listen and pick – a difference you can't hear, you can't say)
+          → <b>Speak</b> (the AI tells you what it heard). One topic a day, 5 minutes.
         </Typography.Paragraph>
         <Row gutter={[12, 12]}>
           {data.map((x) => <Col xs={12} md={8} key={x.id}><UnitCard u={x} onOpen={() => setOpenId(x.id)} /></Col>)}
@@ -271,19 +271,19 @@ export default function Pronunciation() {
   }
 
   const tabs = [
-    { key: 'learn', label: '1. Seekhein', children: <Learn u={u} /> },
-    u.kind !== 'words' && { key: 'quiz', label: '2. Kaan – suno aur pehchano', children: <Quiz key={u.id} u={u} onSaved={reload} /> },
-    u.progress.to_say > 0 && { key: 'speak', label: `${u.kind === 'words' ? '2' : '3'}. Bolein`, children: <Speak key={u.id} u={u} onSaved={reload} /> },
+    { key: 'learn', label: '1. Learn', children: <Learn u={u} /> },
+    u.kind !== 'words' && { key: 'quiz', label: '2. Ear – listen and pick', children: <Quiz key={u.id} u={u} onSaved={reload} /> },
+    u.progress.to_say > 0 && { key: 'speak', label: `${u.kind === 'words' ? '2' : '3'}. Speak`, children: <Speak key={u.id} u={u} onSaved={reload} /> },
   ].filter(Boolean)
 
   return (
     <div className="page">
-      <Button type="link" icon={<ArrowLeftOutlined />} style={{ paddingLeft: 0 }} onClick={() => { speaker.stop(); setOpenId(null) }}>Sab topics</Button>
+      <Button type="link" icon={<ArrowLeftOutlined />} style={{ paddingLeft: 0 }} onClick={() => { speaker.stop(); setOpenId(null) }}>All topics</Button>
       <Typography.Title level={2} style={{ marginTop: 4 }}>{u.title}</Typography.Title>
       <Card><Tabs items={tabs} destroyOnHidden /></Card>
       <Typography.Paragraph type="secondary" style={{ marginTop: 12, fontSize: 13 }}>
-        “Bolein” mein AI sirf ye batata hai ke usne kaunsa word suna – ye pakka imtihan nahi. Asal farq apni recording aur AI ki awaaz ko
-        baari baari sun kar pakrein.
+        In “Speak” the AI only tells you which word it heard – it is not a perfect test. Compare your own recording with the AI voice,
+        one after the other, to hear the real difference.
       </Typography.Paragraph>
     </div>
   )

@@ -54,7 +54,7 @@ function Intro({ mode, today, onChange }) {
             <div>
               <Typography.Paragraph style={{ marginBottom: 6 }}><b>Situation:</b> {r.scenario}</Typography.Paragraph>
               <Typography.Paragraph style={{ marginBottom: 6 }}>
-                <b>Aap:</b> {r.user_role} &nbsp;·&nbsp; <b>AI:</b> {r.ai_role}
+                <b>You:</b> {r.user_role} &nbsp;·&nbsp; <b>AI:</b> {r.ai_role}
               </Typography.Paragraph>
               <Typography.Paragraph style={{ marginBottom: 8 }}><b>Goal:</b> {r.goal}</Typography.Paragraph>
               <b>Useful phrases:</b>
@@ -70,7 +70,7 @@ function Intro({ mode, today, onChange }) {
     )
   }
   return (
-    <Alert type="info" showIcon title="Kisi bhi cheez par baat karein – aapka din, kaam, plans, movies, cricket… jo dil chahe." />
+    <Alert type="info" showIcon title="Talk about anything – your day, work, plans, movies, cricket… whatever you like." />
   )
 }
 
@@ -149,9 +149,9 @@ export default function Conversation({ mode, today, settings, go, refresh }) {
       const { text: said, url } = await voice.listen({ source: mode, hint: lastAi?.content || '' })
       if (!alive.current) return
       if (said) await send(said, url)
-      else message.info('Kuch sunai nahi diya. Mic check karne ke liye: Settings → Mic test')
+      else message.info('Nothing was heard. To check your mic: Settings → Mic test')
     } catch (e) {
-      message.error(e.name === 'NotAllowedError' ? 'Mic ki permission dein (browser address bar mein mic icon).' : e.message)
+      message.error(e.name === 'NotAllowedError' ? 'Allow the microphone (mic icon in the browser address bar).' : e.message)
     }
   }, [voice, send, message])
   listenLoop.current = talk
@@ -176,7 +176,7 @@ export default function Conversation({ mode, today, settings, go, refresh }) {
       <Flex justify="space-between" align="center" wrap gap={8}>
         <Typography.Title level={2} style={{ margin: 0 }}>{TITLES[mode]}</Typography.Title>
         <Flex gap={12} align="center">
-          {canSpeak && <Tooltip title="On: AI ke bolne ke baad mic khud on ho jayega. Bol kar ■ dabayen to bhej dega.">
+          {canSpeak && <Tooltip title="On: the mic turns on by itself after the AI speaks. Speak, then press ■ to send.">
             <Flex gap={6} align="center">
               <Switch checked={handsFree} onChange={(v) => { setHandsFree(v); localStorage.setItem('tp-handsfree', v ? '1' : '0') }} />
               <Typography.Text>Hands-free</Typography.Text>
@@ -219,9 +219,9 @@ export default function Conversation({ mode, today, settings, go, refresh }) {
               {m.failed && (
                 <div className="bubble-row user">
                   <Flex gap={8} align="center" className="send-failed">
-                    <Typography.Text type="danger" style={{ fontSize: 13 }}>Jawab nahi aaya</Typography.Text>
+                    <Typography.Text type="danger" style={{ fontSize: 13 }}>No reply</Typography.Text>
                     <Button size="small" type="primary" icon={<ReloadOutlined />} disabled={thinking}
-                      onClick={() => retry(i)}>Dobara bhejo</Button>
+                      onClick={() => retry(i)}>Send again</Button>
                   </Flex>
                 </div>
               )}
@@ -248,7 +248,7 @@ export default function Conversation({ mode, today, settings, go, refresh }) {
             disabled={!started}
             onChange={(e) => setText(e.target.value)}
             onPressEnter={sendTyped}
-            placeholder={canSpeak ? '…ya yahan type karein' : 'Yahan type karein…'}
+            placeholder={canSpeak ? '…or type here' : 'Type here…'}
           />
           <Button size="large" type="primary" icon={<SendOutlined />} onClick={sendTyped} disabled={!started || thinking} /></>}
         </Flex>

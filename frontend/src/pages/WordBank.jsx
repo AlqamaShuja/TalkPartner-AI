@@ -33,10 +33,10 @@ function Sentences({ w, n }) {
         ))}
       </ol>
       {busy && (
-        <Typography.Text type="secondary"><Spin size="small" /> {list.length ? 'Aur sentences' : 'Sentences'} ban rahe hain…</Typography.Text>
+        <Typography.Text type="secondary"><Spin size="small" /> Making {list.length ? 'more ' : ''}sentences…</Typography.Text>
       )}
       {!busy && !error && list.length < n && (
-        <Typography.Text type="secondary">Abhi {list.length} sahi sentences bane. <a onClick={() => setAskedFor(0)}>Aur banayein</a></Typography.Text>
+        <Typography.Text type="secondary">Only {list.length} correct sentences so far. <a onClick={() => setAskedFor(0)}>Make more</a></Typography.Text>
       )}
       {error && (
         <Typography.Text type="danger">{error} <a onClick={() => { setError(null); setAskedFor(0) }}>Retry</a></Typography.Text>
@@ -54,15 +54,15 @@ function WordRow({ w, n, startOpen, onDelete, onRead }) {
         <Typography.Text strong style={{ fontSize: 17 }}>{w.word}</Typography.Text>
         {w.pos && <Tag>{w.pos}</Tag>}
         {w.source === 'mine' && <Tag color="purple">Mera word</Tag>}
-        {w.learned && <CheckCircleFilled title="Sahi sentence bana chuke hain" style={{ color: '#389e0d' }} />}
+        {w.learned && <CheckCircleFilled title="You made a correct sentence with it" style={{ color: '#389e0d' }} />}
         <Typography.Text style={{ flex: 1, minWidth: 200 }}>{w.meaning_en}</Typography.Text>
         <Button size="small" type={open ? 'primary' : 'default'} icon={open ? <UpOutlined /> : <DownOutlined />}
           onClick={() => setOpen(!open)}>{n} sentences</Button>
         <Button size="small" type={w.read ? 'primary' : 'default'} ghost={w.read} icon={<CheckOutlined />}
-          title={w.read ? 'Wapas "baqi" mein daalein' : 'Parh liya – agli dafa chhupa dein'}
-          onClick={() => { onRead([w], !w.read); if (!w.read) setOpen(false) }}>{w.read ? 'Parh liya' : 'Parh liya?'}</Button>
+          title={w.read ? 'Move back to "To read"' : 'Read – hide it next time'}
+          onClick={() => { onRead([w], !w.read); if (!w.read) setOpen(false) }}>{w.read ? 'Read' : 'Mark as read'}</Button>
         {w.source === 'mine' && (
-          <Popconfirm title={`“${w.word}” delete karein?`} okText="Delete" cancelText="Nahi" onConfirm={() => onDelete(w)}>
+          <Popconfirm title={`Delete “${w.word}”?`} okText="Delete" cancelText="No" onConfirm={() => onDelete(w)}>
             <Button size="small" type="text" danger icon={<DeleteOutlined />} />
           </Popconfirm>
         )}
@@ -106,7 +106,7 @@ export default function WordBank() {
       setQ('')
       setJustAdded(r.id)
       await reload()
-      message.success(r.already ? `“${r.word}” pehle se list mein hai.` : `“${r.word}” add ho gaya – meaning aur example AI ne likh diye.`)
+      message.success(r.already ? `“${r.word}” is already in the list.` : `“${r.word}” added – the AI wrote its meaning and an example.`)
     } catch (e) {
       message.error(e.message, 6)
     } finally {
@@ -117,7 +117,7 @@ export default function WordBank() {
     try {
       await api.deleteWord(w.id)
       await reload()
-      message.success(`“${w.word}” hata diya.`)
+      message.success(`“${w.word}” removed.`)
     } catch (e) {
       message.error(e.message)
     }
@@ -138,7 +138,7 @@ export default function WordBank() {
   }, [data, q, show])
 
   if (error) {
-    return <div className="page"><Alert type="error" showIcon title="Words load nahi hue" description={error}
+    return <div className="page"><Alert type="error" showIcon title="Could not load the words" description={error}
       action={<Button onClick={reload}>Retry</Button>} /></div>
   }
   if (!data) return <Flex justify="center" style={{ padding: 80 }}><Spin size="large" /></Flex>
@@ -147,41 +147,41 @@ export default function WordBank() {
     <div className="page">
       <Flex justify="space-between" align="center" wrap gap={12}>
         <Typography.Title level={2} style={{ margin: 0 }}>Word Bank</Typography.Title>
-        <Typography.Text type="secondary">{data.length} words · har roz ke naye words khud jud jate hain</Typography.Text>
+        <Typography.Text type="secondary">{data.length} words · each day's new words are added automatically</Typography.Text>
       </Flex>
       <Typography.Paragraph type="secondary" style={{ marginTop: 6 }}>
-        Repeat karne ke liye: word suniye, sentences zor se padhiye, phir apna ek sentence bana kar boliye.
+        To revise: listen to the word, read the sentences aloud, then say a sentence of your own.
       </Typography.Paragraph>
 
       <Card size="small" style={{ marginBottom: 16 }}>
         <Flex gap={8} wrap align="center">
-          <Typography.Text strong>Apna word add karein:</Typography.Text>
+          <Typography.Text strong>Add your own word:</Typography.Text>
           <Input style={{ flex: 1, minWidth: 220 }} value={newWord} maxLength={40} disabled={adding}
-            placeholder="koi bhi English word ya phrase, e.g. reluctant, figure out"
+            placeholder="any English word or phrase, e.g. reluctant, figure out"
             onChange={(e) => setNewWord(e.target.value)} onPressEnter={add} />
-          <Button type="primary" icon={<PlusOutlined />} loading={adding} onClick={add}>{adding ? 'AI likh raha hai…' : 'Add'}</Button>
+          <Button type="primary" icon={<PlusOutlined />} loading={adding} onClick={add}>{adding ? 'The AI is writing…' : 'Add'}</Button>
         </Flex>
       </Card>
 
       <Flex gap={12} wrap align="center" style={{ marginBottom: 16 }}>
-        <Typography.Text>Har word ke sentences:</Typography.Text>
+        <Typography.Text>Sentences per word:</Typography.Text>
         <Segmented value={n} onChange={changeN} options={COUNTS.map((c) => ({ value: c, label: String(c) }))} />
-        <Input.Search allowClear placeholder="Word ya meaning dhoondein" style={{ width: 240 }} onChange={(e) => setQ(e.target.value)} />
+        <Input.Search allowClear placeholder="Search a word or meaning" style={{ width: 240 }} onChange={(e) => setQ(e.target.value)} />
         <Segmented value={show} onChange={changeShow} options={[
-          { value: 'left', label: `Baqi (${data.filter((w) => !w.read).length})` },
-          { value: 'read', label: `Parh liye (${data.filter((w) => w.read).length})` },
-          { value: 'all', label: 'Sab' },
+          { value: 'left', label: `To read (${data.filter((w) => !w.read).length})` },
+          { value: 'read', label: `Read (${data.filter((w) => w.read).length})` },
+          { value: 'all', label: 'All' },
         ]} />
       </Flex>
 
-      {days.length === 0 && <Empty description={q ? 'Koi word nahi mila'
-        : show === 'left' && data.length ? 'Shabash! Sab words parh liye 🎉 – "Parh liye" ya "Sab" mein dekh sakte hain.'
-          : show === 'read' ? 'Abhi koi word "parh liya" mark nahi kiya.' : 'Abhi koi word nahi – New Words se shuru karein'} />}
+      {days.length === 0 && <Empty description={q ? 'No words found'
+        : show === 'left' && data.length ? 'Well done! You have read every word 🎉 – see them under "Read" or "All".'
+          : show === 'read' ? 'No words marked as read yet.' : 'No words yet – start with New Words'} />}
       {days.map(([day, words]) => (
         <Card key={day} size="small" style={{ marginBottom: 14 }}
           title={`${weekday(day)}, ${shortDay(day)}`}
           extra={<Flex gap={8} align="center"><Typography.Text type="secondary">{words.length} words</Typography.Text>
-            {words.some((w) => !w.read) && <Button size="small" icon={<CheckOutlined />} onClick={() => markRead(words.filter((w) => !w.read), true)}>Sab parh liye</Button>}</Flex>}>
+            {words.some((w) => !w.read) && <Button size="small" icon={<CheckOutlined />} onClick={() => markRead(words.filter((w) => !w.read), true)}>Mark all as read</Button>}</Flex>}>
           {words.map((w) => <WordRow key={w.id} w={w} n={n} startOpen={w.id === justAdded} onDelete={remove} onRead={markRead} />)}
         </Card>
       ))}

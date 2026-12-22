@@ -6,13 +6,13 @@ import { api } from '../api'
 const TEXT = {
   topic: {
     title: 'Choose a topic',
-    hint: 'AI ne aapke level aur pasand ke hisaab se topics suggest kiye hain. Jo pick karenge wo save ho jayega, aur aage ki suggestions usi se related hongi.',
-    own: 'Ya apna topic likhein, jaise "cricket", "my first job", "Ramadan in Karachi"…',
+    hint: 'The AI suggests topics for your level and interests. The one you pick is saved, and later suggestions will be related to it.',
+    own: 'Or write your own topic, e.g. "cricket", "my first job", "Ramadan in Karachi"…',
   },
   roleplay: {
     title: 'Choose a situation',
-    hint: 'AI ne rozmarra ki situations suggest ki hain. Jo pick karenge wo save ho jayegi, aur aage isi se related situations aayengi.',
-    own: 'Ya apni situation likhein, jaise "calling a plumber", "asking my boss for a raise"…',
+    hint: 'The AI suggests everyday situations. The one you pick is saved, and later situations will be related to it.',
+    own: 'Or write your own situation, e.g. "calling a plumber", "asking my boss for a raise"…',
   },
 }
 
@@ -87,10 +87,10 @@ export default function TopicPicker({ kind, open, onClose, onPicked }) {
       {loading ? (
         <Flex vertical align="center" gap={10} style={{ padding: 40 }}>
           <Spin />
-          <Typography.Text type="secondary">AI naye ideas soch raha hai…</Typography.Text>
+          <Typography.Text type="secondary">The AI is thinking of new ideas…</Typography.Text>
         </Flex>
       ) : !items?.length ? (
-        !error && <Empty description="Koi suggestion nahi" />
+        !error && <Empty description="No suggestions" />
       ) : (
         <Row gutter={[12, 12]}>
           {items.map((it, i) => (
@@ -99,7 +99,7 @@ export default function TopicPicker({ kind, open, onClose, onPicked }) {
                 title={it.title}
                 extra={it.related_to ? <Tag color="purple">like: {it.related_to}</Tag> : <Tag color="green">new</Tag>}>
                 <Typography.Paragraph style={{ fontSize: 13.5, marginBottom: 10 }}>
-                  {kind === 'topic' ? it.guideline : <>{it.scenario} <br /><b>Aap:</b> {it.user_role} · <b>AI:</b> {it.ai_role}</>}
+                  {kind === 'topic' ? it.guideline : <>{it.scenario} <br /><b>You:</b> {it.user_role} · <b>AI:</b> {it.ai_role}</>}
                 </Typography.Paragraph>
                 <Button type="primary" ghost block loading={busy === i} disabled={!!busy && busy !== i}
                   onClick={() => choose({ item: it }, i)}>

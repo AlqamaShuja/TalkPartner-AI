@@ -23,7 +23,7 @@ export default function MyWords() {
 
   return (
     <Card title="My words – revision list" style={{ marginTop: 16 }} loading={!words}
-      extra={<Typography.Text type="secondary">Roz ek baar dekh kar 🔊 se sun lein</Typography.Text>}>
+      extra={<Typography.Text type="secondary">Look through it once a day and listen with 🔊</Typography.Text>}>
       <Flex gap={12} wrap style={{ marginBottom: 12 }}>
         <Segmented value={filter} onChange={setFilter} options={[
           { value: 'learned', label: `Learned (${counts.learned})` },
@@ -34,8 +34,8 @@ export default function MyWords() {
       </Flex>
       {shown.length === 0 ? (
         <Empty description={filter === 'learned'
-          ? 'Abhi koi word learned nahi. New Words mein sahi sentence banayen to word yahan aa jayega.'
-          : 'Koi word nahi mila'} />
+          ? 'No learned words yet. Make a correct sentence in New Words and the word appears here.'
+          : 'No words found'} />
       ) : (
         <Table
           size="small"
@@ -61,7 +61,7 @@ export default function MyWords() {
                     <SpeakButton text={e} />
                     <Typography.Text italic>{e}</Typography.Text>
                   </Flex>
-                  {r.my_sentence && <Typography.Text type="secondary" style={{ fontSize: 12 }}>Aap ne kaha: “{r.my_sentence}”</Typography.Text>}
+                  {r.my_sentence && <Typography.Text type="secondary" style={{ fontSize: 12 }}>You said: “{r.my_sentence}”</Typography.Text>}
                 </Flex>
               ),
             },

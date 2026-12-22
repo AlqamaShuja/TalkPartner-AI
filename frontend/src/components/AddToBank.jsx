@@ -14,10 +14,10 @@ export function useAddToBank() {
     if (!word || adding) return null
     setAdding(true)
     const key = `add-${word}`
-    message.loading({ key, content: `“${word}” add ho raha hai – AI meaning likh raha hai…`, duration: 0 })
+    message.loading({ key, content: `Adding “${word}” – the AI is writing its meaning…`, duration: 0 })
     try {
       const r = await api.addWord(word)
-      message.success({ key, content: r.already ? `“${r.word}” pehle se Word Bank mein hai.` : `“${r.word}” Word Bank mein add ho gaya.` })
+      message.success({ key, content: r.already ? `“${r.word}” is already in your Word Bank.` : `“${r.word}” added to your Word Bank.` })
       window.dispatchEvent(new Event(BANK_CHANGED))
       return r
     } catch (e) {
@@ -37,7 +37,7 @@ export function AddToBankButton({ word }) {
   return (
     <Button size="small" icon={done ? <CheckOutlined /> : <PlusOutlined />} loading={adding} disabled={done}
       onClick={async (e) => { e.stopPropagation(); if (await add(word)) setDone(true) }}>
-      {done ? 'Word Bank mein hai' : 'Word Bank mein add'}
+      {done ? 'In Word Bank' : 'Add to Word Bank'}
     </Button>
   )
 }

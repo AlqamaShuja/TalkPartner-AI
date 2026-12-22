@@ -6,11 +6,11 @@ import { speaker } from '../audio'
 import { useSpeakerState } from '../hooks'
 
 const LEVEL_HELP = {
-  A1: 'Bilkul shuru se – basic words aur simple sentences',
-  A2: 'Thori English aati hai, simple baat kar lete hain',
-  B1: 'Rozmarra ki baat kar lete hain, lekin atakte hain',
-  B2: 'Achhi English, ab fluency aur naturalness chahiye',
-  C1: 'Advanced – native jaisi fluency chahiye',
+  A1: 'Starting from zero – basic words and simple sentences',
+  A2: 'I know a little English and can talk simply',
+  B1: 'I can talk about daily life but I get stuck',
+  B2: 'Good English – I want fluency and natural speech',
+  C1: 'Advanced – I want near-native fluency',
 }
 
 export default function Onboarding({ settings, onDone }) {
@@ -36,15 +36,15 @@ export default function Onboarding({ settings, onDone }) {
       <Card style={{ maxWidth: 560, width: '100%' }}>
         <Typography.Title level={2} style={{ marginTop: 0 }}>Welcome to TalkPartner 👋</Typography.Title>
         <Typography.Paragraph type="secondary">
-          Aapka personal English speaking partner – sab kuch aapke PC par, bilkul private.
-          Pehle thori si setting kar lete hain.
+          Your personal English speaking partner – everything runs on your PC, fully private.
+          Let's set a few things up first.
         </Typography.Paragraph>
         <Form form={form} layout="vertical" onFinish={submit}
           initialValues={{ name: settings.name, level: settings.level, daily_words: Number(settings.daily_words), voice: settings.voice }}>
-          <Form.Item label="Aapka naam (AI aapko is naam se bulayega)" name="name">
+          <Form.Item label="Your name (the AI will call you by it)" name="name">
             <Input placeholder="e.g. Ali" />
           </Form.Item>
-          <Form.Item label="Aapki English abhi kaisi hai?" name="level">
+          <Form.Item label="How is your English now?" name="level">
             <Radio.Group style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {settings.levels.map((l) => (
                 <Radio key={l.code} value={l.code}>
@@ -53,10 +53,10 @@ export default function Onboarding({ settings, onDone }) {
               ))}
             </Radio.Group>
           </Form.Item>
-          <Form.Item label="Roz kitne naye words?" name="daily_words">
+          <Form.Item label="New words per day" name="daily_words">
             <Slider min={5} max={20} marks={{ 5: '5', 10: '10', 15: '15', 20: '20' }} />
           </Form.Item>
-          <Form.Item label="AI partner ki awaz">
+          <Form.Item label="AI partner's voice">
             <Flex gap={8}>
               <Form.Item name="voice" noStyle>
                 <Select style={{ flex: 1 }} options={settings.voices.map((v) => ({ value: v.id, label: v.name }))} />
