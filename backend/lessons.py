@@ -931,16 +931,25 @@ async def upgrade_sentence(word: str, sentence: str) -> dict:
         },
         "required": ["natural", "phrases"],
     }
+    def usable(text: str) -> bool:
+        # the practice word must stay in the sentence - a "better" sentence without it teaches the wrong thing
+        return bool(text) and not _URDU_SCRIPT.search(text) and _norm_words(text) != _norm_words(sentence) \
+            and _uses_word(word, text)
+
     res = {"natural": "", "phrases": []}
-    for attempt in range(2):
-        res = await llm.chat([{"role": "user", "content": prompts.upgrade_sentence(word, sentence[:600])}],
-                             schema=schema, temperature=0.5 + 0.2 * attempt, num_predict=500,
+    messages = [{"role": "user", "content": prompts.upgrade_sentence(word, sentence[:600])}]
+    for attempt in range(3):
+        res = await llm.chat(messages, schema=schema, temperature=0.5 + 0.15 * attempt, num_predict=400,
                              model=config.UPGRADE_MODEL)
         natural = (res.get("natural") or "").strip()
-        if natural and not _URDU_SCRIPT.search(natural) and _norm_words(natural) != _norm_words(sentence):
+        if usable(natural):
             break
+        messages = messages[:1] + [
+            {"role": "assistant", "content": json.dumps(res)},
+            {"role": "user", "content": f"The sentence must contain the word \"{word}\" (any form). Write it again "
+                                        f"with \"{word}\" in it, keeping the same meaning."}]
     natural = (res.get("natural") or "").strip()
-    if not natural or _URDU_SCRIPT.search(natural) or _norm_words(natural) == _norm_words(sentence):
+    if not usable(natural):
         return {"natural": "", "phrases": []}
     low = natural.lower()
     phrases, seen = [], set()
@@ -957,6 +966,8 @@ async def upgrade_sentence(word: str, sentence: str) -> dict:
             continue
         if set(_norm_words(ph)) <= said_w:
             continue
+        if _uses_word(word, inst) and not _uses_word(word, ph):
+            continue  # it replaced the practice word itself
         seen.add(ph.lower())
         lvl = (p.get("level") or "").upper()
         phrases.append({"phrase": ph, "instead_of": (p.get("instead_of") or "").strip(),
