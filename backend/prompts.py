@@ -268,7 +268,8 @@ def pattern_examples(formula: str, meaning: str, level: str, n: int, have: list[
 
 def new_words(level: str, count: int, avoid: list[str]) -> str:
     return (
-        f"Give {count} useful English words for a CEFR {level} learner whose native language is Urdu. "
+        f"Give {count} useful English words that are exactly CEFR {level} level (not harder, not easier) "
+        "for a learner whose native language is Urdu. "
         "Choose words that are common in daily conversation and work. "
         f"Do NOT use any of these: {', '.join(avoid)}. "
         "For each: word, pos (noun/verb/adjective/adverb/phrase), pronunciation (simple respelling like reh-ZIL-yuhns), "

@@ -108,6 +108,9 @@ DEFAULT_SETTINGS = {
     "onboarded": "0",
     "stt_model": config.WHISPER_MODEL,
     "input_mode": "speak",  # speak | type | both
+    "word_level": "auto",   # level of new words: auto (= my level) or A1..C1
+    "carry_over": "1",      # an unfinished lesson continues the next day instead of a new one
+    "fresh_day": "",        # the day the learner asked for a new lesson anyway
 }
 
 

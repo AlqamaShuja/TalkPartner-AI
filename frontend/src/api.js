@@ -42,6 +42,7 @@ export const api = {
   upgradeWord: (word, sentence) => request('/api/words/upgrade', { method: 'POST', body: { word, sentence } }),
   today: () => request('/api/today'),
   resetToday: () => request('/api/today/reset', { method: 'POST' }),
+  setWordLevel: (level) => request('/api/today/word-level', { method: 'POST', body: { level } }),
   pronunciation: () => request('/api/pronunciation'),
   checkPron: (unit, word, spoken) => request('/api/pronunciation/check', { method: 'POST', body: { unit, word, spoken } }),
   savePronQuiz: (unit, score, total) => request('/api/pronunciation/quiz', { method: 'POST', body: { unit, score, total } }),

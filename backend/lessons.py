@@ -184,7 +184,8 @@ async def _generate_words(level: str, count: int) -> list[int]:
     ids = []
     for w in data.get("words", []):
         word = (w.get("word") or "").strip()
-        if not word or db.one("SELECT id FROM words WHERE word = ?", (word,)):
+        if not word or db.one("SELECT id FROM words WHERE word = ?", (word,)) or _URDU_SCRIPT.search(json.dumps(w)) \
+                or not re.fullmatch(r"[A-Za-z' -]{2,40}", word) or (w.get("example") and not _uses_word(word, w["example"])):
             continue
         ids.append(db.execute(
             "INSERT INTO words(word, level, pos, pronunciation, meaning_ur, meaning_en, example, source) "
@@ -196,24 +197,29 @@ async def _generate_words(level: str, count: int) -> list[int]:
     return ids
 
 
+def word_level(level: str | None = None) -> str:
+    """Level of new words: the setting, or the learner's level when it is 'auto'."""
+    s = db.get_settings()
+    chosen = s.get("word_level") or "auto"
+    return chosen if chosen in config.LEVELS else (level or s["level"])
+
+
 async def _choose_words(level: str, count: int) -> tuple[list[int], list[int]]:
     t = db.today()
     review = [r["word_id"] for r in db.rows(
         "SELECT word_id FROM word_progress WHERE next_review <= ? ORDER BY times_wrong DESC, next_review LIMIT 5", (t,))]
-    lvl_idx = config.LEVELS.index(level)
-    new: list[int] = []
-    for lv in config.LEVELS[lvl_idx:]:
-        need = count - len(new)
-        if need <= 0:
+    lv = word_level(level)
+    # only this level: when its list runs out the AI writes new words for it (never jump to harder levels)
+    new = [r["id"] for r in db.rows(
+        "SELECT id FROM words WHERE level = ? AND id NOT IN (SELECT word_id FROM word_progress) "
+        "ORDER BY RANDOM() LIMIT ?", (lv, count))]
+    for _ in range(2):
+        if len(new) >= count:
             break
-        new += [r["id"] for r in db.rows(
-            "SELECT id FROM words WHERE level = ? AND id NOT IN (SELECT word_id FROM word_progress) "
-            "ORDER BY RANDOM() LIMIT ?", (lv, need))]
-    if len(new) < count:
         try:
-            new += await _generate_words(level, count - len(new))
+            new += await _generate_words(lv, count - len(new))
         except llm.LLMError:
-            pass
+            break
     for wid in new:
         db.execute("INSERT OR IGNORE INTO word_progress(word_id, first_seen, last_seen, next_review) VALUES (?, ?, ?, ?)",
                    (wid, t, t, (date.today() + timedelta(days=1)).isoformat()))
@@ -238,6 +244,10 @@ async def get_plan(day: str | None = None) -> dict:
         if plan is not None:
             return plan
         s = db.get_settings()
+        carried = _carry_over(t, s)
+        if carried:
+            db.execute("INSERT INTO daily_plan(day, data) VALUES (?, ?)", (t, json.dumps(carried)))
+            return carried
         level = s["level"]
         new, review = await _choose_words(level, int(s["daily_words"]))
         topic = await _auto_choose("topic", level)
@@ -250,6 +260,72 @@ async def get_plan(day: str | None = None) -> dict:
         }
         db.execute("INSERT INTO daily_plan(day, data) VALUES (?, ?)", (t, json.dumps(plan)))
     return plan
+
+
+def _lesson_done(plan: dict) -> bool:
+    if db.one("SELECT 1 FROM sessions WHERE day = ?", (plan["day"],)):
+        return True  # the learner finished the day with Feedback
+    return all(x["complete"] for x in _lesson_steps(plan).values())
+
+
+def _carry_over(t: str, s: dict) -> dict | None:
+    """The latest earlier lesson, if it is unfinished: it continues today instead of a new one."""
+    if s.get("carry_over", "1") == "0" or s.get("fresh_day") == t:
+        return None
+    row = db.one("SELECT data FROM daily_plan WHERE day < ? ORDER BY day DESC LIMIT 1", (t,))
+    if not row:
+        return None
+    old = json.loads(row["data"])
+    if old.get("moved_to") or _lesson_done(old):
+        return None
+    plan = {**old, "day": t, "started": old.get("started", old["day"]), "days": old.get("days", [old["day"]]) + [t]}
+    plan.pop("moved_to", None)
+    old["moved_to"] = t
+    save_plan(old)
+    return plan
+
+
+def reset_today():
+    """A new lesson today. A carried lesson goes back to its own day (still in the dashboard);
+    new words of today's own lesson that were never practised are released."""
+    t = db.today()
+    plan = db.get_json("SELECT data FROM daily_plan WHERE day = ?", (t,))
+    if plan:
+        if plan.get("started") and plan["started"] != t:
+            prev = plan["days"][-2]
+            old = db.get_json("SELECT data FROM daily_plan WHERE day = ?", (prev,))
+            if old:
+                old.pop("moved_to", None)
+                save_plan(old)
+        else:
+            _release_words(plan["new_word_ids"])
+        db.execute("DELETE FROM daily_plan WHERE day = ?", (t,))
+    db.set_setting("fresh_day", t)
+
+
+def _release_words(ids: list[int]):
+    """Words shown but never practised leave the Word Bank and can be picked again later."""
+    for wid in ids:
+        if not db.one("SELECT 1 FROM word_attempts WHERE word_id = ?", (wid,)):
+            db.execute("DELETE FROM word_progress WHERE word_id = ? AND times_correct = 0 AND times_wrong = 0", (wid,))
+
+
+async def change_word_level(level: str) -> dict:
+    """New-word level for this and later lessons; this lesson's words not practised yet are swapped."""
+    if level != "auto" and level not in config.LEVELS:
+        raise ValueError("Unknown level")
+    db.set_setting("word_level", level)
+    plan = await get_plan()
+    since = plan.get("started", plan["day"])
+    tried = {r["word_id"] for r in db.rows("SELECT DISTINCT word_id FROM word_attempts WHERE day >= ?", (since,))}
+    keep = [i for i in plan["new_word_ids"] if i in tried]
+    drop = [i for i in plan["new_word_ids"] if i not in tried]
+    _release_words(drop)
+    new, _ = await _choose_words(plan["level"], len(drop))
+    plan = await get_plan()
+    plan["new_word_ids"] = keep + new
+    save_plan(plan)
+    return await today_view()
 
 
 def save_plan(plan: dict) -> None:
@@ -272,10 +348,14 @@ TALK_GOAL = 3  # replies from the learner before a topic / roleplay counts as do
 def _lesson_steps(plan: dict) -> dict:
     """What is done in one day's lesson, including parts finished on a later day."""
     day = plan["day"]
+    since = plan.get("started", day)
+    days = plan.get("days", [day])
     correct = {r["word_id"] for r in db.rows(
-        "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1", (day,))}
+        "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1", (since,))}
+    q = ",".join("?" * len(days))
     said = {r["mode"]: r["n"] for r in db.rows(
-        "SELECT mode, COUNT(*) n FROM messages WHERE COALESCE(plan_day, day) = ? AND role = 'user' GROUP BY mode", (day,))}
+        f"SELECT mode, COUNT(*) n FROM messages WHERE COALESCE(plan_day, day) IN ({q}) AND role = 'user' GROUP BY mode",
+        tuple(days))}
     ids = list(plan["new_word_ids"])  # repeating old words happens in the Word Bank, not here
     steps = {"words": {"done": sum(i in correct for i in ids), "total": len(ids)},
              "reading": {"done": min(said.get("reading", 0), 1), "total": 1}}
@@ -310,6 +390,8 @@ def dashboard(days: int) -> dict:
     for r in db.rows("SELECT data FROM daily_plan WHERE day < ? AND day >= ? ORDER BY day DESC",
                      (t.isoformat(), (t - timedelta(days=30)).isoformat())):
         plan = json.loads(r["data"])
+        if plan.get("moved_to"):
+            continue  # it continues in a later lesson
         steps = _lesson_steps(plan)
         if all(s["complete"] for s in steps.values()):
             continue
@@ -326,7 +408,7 @@ async def today_view(day: str | None = None) -> dict:
     past = t != db.today()
     # an old lesson's word also counts when it was practised on a later day
     done_ids = {r["word_id"] for r in db.rows(
-        "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1", (t,))}
+        "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1", (plan.get("started", t),))}
     new = _words_by_ids(plan["new_word_ids"])
     review = []  # old words are repeated in the Word Bank, the lesson only has the day's new words
     for w in new + review:
@@ -340,6 +422,7 @@ async def today_view(day: str | None = None) -> dict:
         "day": t, "level": plan["level"], "new_words": new, "review_words": review,
         "topic": topic, "roleplay": role, "reading": plan.get("reading"),
         "finished": bool(session), "past": past, "steps": _lesson_steps(plan),
+        "started": plan.get("started", t), "word_level": word_level(plan["level"]),
         "session": {**session, "feedback": json.loads(session["feedback"])} if session else None,
     }
 

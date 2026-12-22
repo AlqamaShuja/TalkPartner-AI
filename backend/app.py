@@ -65,6 +65,8 @@ class SettingsIn(BaseModel):
     onboarded: bool | None = None
     stt_model: str | None = None
     input_mode: str | None = None
+    word_level: str | None = None
+    carry_over: bool | None = None
 
 
 @app.post("/api/settings")
@@ -86,6 +88,10 @@ def save_settings(body: SettingsIn):
         speech.preload_whisper(body.stt_model)  # downloads the first time
     if body.input_mode in ("speak", "type", "both"):
         db.set_setting("input_mode", body.input_mode)
+    if body.word_level is not None and (body.word_level == "auto" or body.word_level in config.LEVELS):
+        db.set_setting("word_level", body.word_level)
+    if body.carry_over is not None:
+        db.set_setting("carry_over", int(body.carry_over))
     if body.onboarded is not None:
         db.set_setting("onboarded", int(body.onboarded))
     return get_settings()
@@ -161,9 +167,19 @@ async def today():
 
 @app.post("/api/today/reset")
 def reset_today():
-    """Rebuild today's plan (e.g. after changing level)."""
-    db.execute("DELETE FROM daily_plan WHERE day = ?", (db.today(),))
+    """Start a new lesson today (e.g. after changing level); an unfinished older lesson stays in the dashboard."""
+    lessons.reset_today()
     return {"ok": True}
+
+
+class WordLevelIn(BaseModel):
+    level: str
+
+
+@app.post("/api/today/word-level")
+async def today_word_level(body: WordLevelIn):
+    """Change the level of new words and swap the lesson's words that were not practised yet."""
+    return await lessons.change_word_level(body.level)
 
 
 @app.get("/api/suggestions/{kind}")

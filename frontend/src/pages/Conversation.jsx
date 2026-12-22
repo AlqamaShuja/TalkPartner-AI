@@ -78,7 +78,7 @@ export default function Conversation({ mode, today, settings, go, refresh }) {
   const [picker, setPicker] = useState(false)
   const { message } = App.useApp()
   const contextId = mode === 'topic' ? today?.topic?.id : mode === 'roleplay' ? today?.roleplay?.id : null
-  const storeKey = `tp-chat-${today?.day}-${mode}-${contextId ?? ''}`
+  const storeKey = `tp-chat-${today?.started || today?.day}-${mode}-${contextId ?? ''}`
   const [msgs, setMsgs] = useState(() => JSON.parse(localStorage.getItem(storeKey) || '[]'))
   const inputMode = settings.input_mode || 'speak'
   const canSpeak = inputMode !== 'type'

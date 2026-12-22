@@ -1,11 +1,13 @@
 import { CheckCircleFilled } from '@ant-design/icons'
-import { Alert, Button, Card, Col, Flex, Row, Spin, Statistic, Steps, Typography } from 'antd'
+import { Alert, App, Button, Card, Col, Flex, Popconfirm, Row, Spin, Statistic, Steps, Typography } from 'antd'
+import { agoLabel, shortDay } from '../dates'
 import { api } from '../api'
 import PendingLessons from '../components/PendingLessons'
 import { useLoad } from '../hooks'
 
 export default function Home({ settings, today, todayLoading, todayError, stats, minutes, goal, go, openLesson, refresh }) {
   const dash = useLoad(() => api.dashboard(7))
+  const { message } = App.useApp()
   if (todayError) {
     return (
       <div className="page">
@@ -34,6 +36,19 @@ export default function Home({ settings, today, todayLoading, todayError, stats,
       <Typography.Title level={2} style={{ marginTop: 0 }}>
         {today?.finished ? 'Great job today! 🎉' : "Today's practice"}
       </Typography.Title>
+      {today?.started && today.started !== today.day && (
+        <Alert type="info" showIcon style={{ marginBottom: 16 }}
+          title={`Ye ${shortDay(today.started)} (${agoLabel(today.started, today.day)}) wala adhoora lesson hai – wahin se jaari`}
+          description="Jab tak ye poora na ho, naya lesson nahi banega. Words, reading, topic aur chat sab wahi hain."
+          action={(
+            <Popconfirm title="Naya lesson shuru karein?" description="Ye adhoora lesson Dashboard mein rahega, baad mein bhi kar sakte hain."
+              okText="Haan, naya" cancelText="Nahi" onConfirm={async () => {
+                try { await api.resetToday(); message.success('Naya lesson tayyar'); refresh() } catch (e) { message.error(e.message) }
+              }}>
+              <Button size="small">Naya lesson shuru karein</Button>
+            </Popconfirm>
+          )} />
+      )}
       <Typography.Paragraph type="secondary">
         Roz {goal} minute. Har step par click karein ya upar se order mein chalein. AI partner{' '}
         <b>{settings.persona}</b> aapka intezar kar raha hai.

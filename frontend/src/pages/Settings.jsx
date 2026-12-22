@@ -1,5 +1,5 @@
 import { SoundOutlined } from '@ant-design/icons'
-import { App, Button, Card, Flex, Form, Input, Popconfirm, Radio, Select, Slider, Typography } from 'antd'
+import { App, Button, Card, Flex, Form, Input, Popconfirm, Radio, Select, Slider, Switch, Typography } from 'antd'
 import { useState } from 'react'
 import { api } from '../api'
 import { speaker } from '../audio'
@@ -35,10 +35,19 @@ export default function Settings({ settings, onSaved }) {
         <Form form={form} layout="vertical" onFinish={save} initialValues={{
           name: settings.name, level: settings.level, daily_words: Number(settings.daily_words),
           voice: settings.voice, speed: Number(settings.speed), stt_model: settings.stt_model, input_mode: settings.input_mode || 'speak',
+          word_level: settings.word_level || 'auto', carry_over: settings.carry_over !== '0',
         }}>
           <Form.Item label="Your name" name="name"><Input /></Form.Item>
           <Form.Item label="Level" name="level" extra="App khud bhi level badhati hai jab aapka score achha ho">
             <Select options={settings.levels.map((l) => ({ value: l.code, label: `${l.code} – ${l.name}` }))} />
+          </Form.Item>
+          <Form.Item label="New words ka level" name="word_level"
+            extra="'Mera level' = upar wala level. Us level ke words khatam hon to AI usi level ke naye words banata hai – mushkil level par nahi jata.">
+            <Select options={[{ value: 'auto', label: 'Mera level' }, ...settings.levels.map((l) => ({ value: l.code, label: `${l.code} – ${l.name}` }))]} />
+          </Form.Item>
+          <Form.Item label="Adhoora lesson agle din jaari rakhein" name="carry_over" valuePropName="checked"
+            extra="On: lesson poora na ho to agle din (ya kuch din baad) wahi lesson wahin se khulega, naya nahi banega.">
+            <Switch />
           </Form.Item>
           <Form.Item label="New words per day" name="daily_words" extra="Kal ke lesson se lagoo hoga">
             <Slider min={5} max={20} marks={{ 5: '5', 10: '10', 15: '15', 20: '20' }} />

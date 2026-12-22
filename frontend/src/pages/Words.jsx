@@ -1,5 +1,5 @@
 import { CheckCircleFilled, ReloadOutlined, RocketOutlined, SendOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Empty, Flex, Input, Progress, Spin, Tag, Typography } from 'antd'
+import { Alert, App, Button, Card, Empty, Flex, Input, Progress, Select, Spin, Tag, Typography } from 'antd'
 import { useState } from 'react'
 import { api } from '../api'
 import { speaker } from '../audio'
@@ -183,6 +183,41 @@ function WordCard({ w, review, onDone, mode }) {
   )
 }
 
+const LEVEL_NAMES = { A1: 'Beginner', A2: 'Elementary', B1: 'Intermediate', B2: 'Upper-intermediate', C1: 'Advanced' }
+
+/** Level of new words; changing it swaps the words not practised yet. */
+function WordLevel({ today, settings, refresh }) {
+  const { message } = App.useApp()
+  const [busy, setBusy] = useState(false)
+  const value = settings.word_level && settings.word_level !== 'auto' ? settings.word_level : 'auto'
+  const change = async (level) => {
+    setBusy(true)
+    try {
+      await api.setWordLevel(level)
+      message.success('Words badal gaye – jo practice kar chuke the wo wahi rahe')
+      refresh()
+    } catch (e) {
+      message.error(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Flex align="center" gap={8}>
+      <Typography.Text type="secondary">Words ka level:</Typography.Text>
+      <Select size="small" value={value} loading={busy} disabled={busy} onChange={change} style={{ width: 210 }}
+        options={[
+          { value: 'auto', label: `Mera level (${settings.level})` },
+          ...Object.entries(LEVEL_NAMES).map(([k, v]) => ({ value: k, label: `${k} – ${v}` })),
+        ]} />
+      {!busy && today.new_words.some((w) => !w.done_today && w.level !== today.word_level) && (
+        <Button size="small" type="primary" ghost onClick={() => change(value)}>Baqi words {today.word_level} ke kar dein</Button>
+      )}
+      {busy && <Typography.Text type="secondary" style={{ fontSize: 12 }}>naye words ban rahe hain…</Typography.Text>}
+    </Flex>
+  )
+}
+
 export default function Words({ today, todayLoading, refresh, go, settings }) {
   const mode = settings.input_mode || 'speak'
   const [, force] = useState(0)
@@ -205,6 +240,7 @@ export default function Words({ today, todayLoading, refresh, go, settings }) {
             Har word suniye 🔊, matlab samjhiye, phir apna sentence boliye. Galti hogi to AI theek karke samjhayega.
           </Typography.Text>
         </div>
+        {!today.past && <WordLevel today={today} settings={settings} refresh={refresh} />}
         <Flex vertical align="end" style={{ minWidth: 160 }}>
           <Typography.Text>{done} / {all.length} done</Typography.Text>
           <Progress percent={all.length ? Math.round((done / all.length) * 100) : 0} size="small" />
