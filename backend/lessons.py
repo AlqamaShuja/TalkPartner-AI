@@ -1134,6 +1134,94 @@ def _similar(a: str, b: str) -> bool:
     return bool(a and b) and difflib.SequenceMatcher(a=a, b=b, autojunk=False).ratio() > 0.75
 
 
+# different sides of one topic, so the talk moves on instead of circling one question
+_ANGLES = (  # (hint for the model, ready question if the model keeps repeating itself)
+    ("your own experience of it", "Can you tell me about your own experience with {t}?"),
+    ("a memory from the past about it", "Do you have a memory from your childhood about {t}?"),
+    ("your opinion - is it good or bad, and why", "What is your opinion about {t}? Is it good or bad?"),
+    ("Pakistan compared with other countries", "How is {t} in Pakistan different from other countries?"),
+    ("plans or hopes for the future", "What are your plans for the future about {t}?"),
+    ("the people in your life and this subject", "Who in your life do you talk to about {t}?"),
+    ("a problem with it and how to solve it", "What is one problem with {t}, and how can we solve it?"),
+    ("what you like most and least about it", "What do you like most and least about {t}?"),
+    ("a short story - a time something happened", "Can you tell me a short story about {t}?"),
+    ("advice for a friend about it", "What advice would you give a friend about {t}?"),
+    ("how it has changed over the years", "How has {t} changed over the years?"),
+    ("a 'what if' question about it", "If you could change one thing about {t}, what would it be?"),
+)
+
+_SUBJECT_Q = {
+    "childhood/school days": "What was your favourite thing about school when you were a child?",
+    "travel/trip": "What is the best place you have ever visited?",
+    "movies/film": "What is a good movie you watched recently?",
+    "cooking/recipe": "Can you cook? What is your best dish?",
+    "friends/friend": "Tell me about your best friend. How did you meet?",
+    "work/job": "What do you like most about your work or studies?",
+    "future plans/dream": "What is one dream you have for the next five years?",
+    "festivals/eid": "How does your family celebrate Eid?",
+    "sports/cricket": "Do you like cricket or any other sport?",
+    "weather/rain": "Which season do you like most, and why?",
+    "your city/neighbourhood": "What do you like about the city you live in?",
+    "shopping/market": "Do you like shopping online or in the market?",
+    "technology/phone": "Which app do you use the most on your phone?",
+    "books/reading": "Do you like reading? What was the last thing you read?",
+    "pets/animal": "Do you like animals? Have you ever had a pet?",
+    "music/song": "What kind of music do you like?",
+    "a funny memory/funny": "Can you tell me about a funny thing that happened to you?",
+    "cars/driving": "Can you drive? How do you usually travel around?",
+    "weekends/weekend": "What did you do last weekend?",
+    "learning new skills/skill": "What new skill would you like to learn?",
+}
+
+
+_STOP = _ENGLISH_COMMON | set("""do you your yours me what how why where who which whats about tell like any some
+really kind sort much many more most also just about usually often ever today now think know""".split())
+
+_STUCK_ANSWER = re.compile(r"^\W*(i don'?t know|no idea|not sure|nothing|no|yes|ok(ay)?|hmm+|i already (told|said)|"
+                           r"same|as i said|i told you)\b", re.I)
+
+
+def _questions(text: str) -> list[str]:
+    """The question sentences of a reply (the part that steers the talk)."""
+    return [q.strip() for q in re.findall(r"[^.!?]*\?", text or "") if len(_norm_words(q)) >= 2]
+
+
+def _content(text: str) -> set[str]:
+    return {w.rstrip("s") for w in _norm_words(text) if w not in _STOP and len(w) > 2}
+
+
+def _same_question(q: str, prev: str) -> bool:
+    """True when two questions ask the same thing, even with other words."""
+    a, b = _norm_words(q), _norm_words(prev)
+    if a and b and difflib.SequenceMatcher(a=a, b=b, autojunk=False).ratio() > 0.6:
+        return True
+    ca, cb = _content(q), _content(prev)
+    return len(ca) >= 1 and len(cb) >= 1 and len(ca & cb) / len(ca | cb) >= 0.5
+
+
+def _near(reply: str, last_qs: list[str]) -> bool:
+    """Looser test, used when the learner could not answer: don't ask almost the same thing again."""
+    for q in _questions(reply):
+        for p in last_qs:
+            a, b = _norm_words(q), _norm_words(p)
+            if difflib.SequenceMatcher(a=a, b=b, autojunk=False).ratio() > 0.45 or _content(q) & _content(p):
+                return True
+    return False
+
+
+def _repeats(reply: str, asked_qs: list[str]) -> bool:
+    qs = _questions(reply)
+    return bool(qs) and any(_same_question(q, p) for q in qs for p in asked_qs)
+
+
+def _is_stuck(history: list[dict], user_text: str | None) -> bool:
+    """The talk is going in a circle: the learner can't/won't answer, or the last questions ask the same thing."""
+    if user_text and _STUCK_ANSWER.match(user_text) and len(_norm_words(user_text)) <= 5:
+        return True
+    last = [_questions(m["content"]) for m in history if m.get("role") == "assistant" and m.get("content")][-2:]
+    return len(last) == 2 and any(_same_question(a, b) for a in last[0] for b in last[1])
+
+
 async def converse(mode: str, ctx_id: int | None, history: list[dict], user_text: str | None,
                    plan_day: str | None = None) -> dict:
     messages = [{"role": "system", "content": _system_prompt(mode, ctx_id)}]
@@ -1150,23 +1238,74 @@ async def converse(mode: str, ctx_id: int | None, history: list[dict], user_text
             starter = (db.one("SELECT starter FROM roleplays WHERE id = ?", (ctx_id,)) or {}).get("starter", "")
         messages.append({"role": "user", "content": prompts.opening(starter)})
 
-    asked = [m["content"] for m in history if m.get("role") == "assistant" and m.get("content")][-8:]
-    if user_text and _CHANGE_RE.search(user_text):
-        said = " ".join(asked).lower()
-        fresh = [s for s in _SUBJECTS if not any(k in said for k in s.split("/"))] or list(_SUBJECTS)
-        subject = random.choice(fresh).split("/")[0]
+    asked = [m["content"] for m in history if m.get("role") == "assistant" and m.get("content")][-10:]
+    asked_qs = [q for a in asked for q in _questions(a)]
+    turns = sum(1 for m in history if m.get("role") == "user")
+
+    said_all = " ".join(asked).lower()
+    subject = random.choice([s for s in _SUBJECTS if not any(k in said_all for k in s.split("/"))] or list(_SUBJECTS))
+    title = ""
+    if mode == "topic" and ctx_id:
+        title = (db.one("SELECT title FROM topics WHERE id = ?", (ctx_id,)) or {}).get("title", "")
+    title = re.sub(r"^(my|our)\b", "your", title.strip().lower()) or "this topic"
+    start = turns + (ctx_id or 0)
+    angle = next((x for k in range(len(_ANGLES)) for x in [_ANGLES[(start + k) % len(_ANGLES)]]
+                  if not _repeats(x[1].format(t=title), asked_qs)), _ANGLES[start % len(_ANGLES)])
+
+    def fresh_subject() -> str:
+        return subject.split("/")[0]
+
+    def next_angle() -> str:
+        return angle[0]
+
+    def ready_question() -> str:
+        return angle[1].format(t=title) if mode == "topic" else _SUBJECT_Q[subject]
+
+    if asked_qs:  # the small model forgets what it asked: remind it every turn
         messages.append({"role": "system", "content":
-            f"The learner wants something different. Drop the current question. Say 'Sure!' and ask ONE new, "
-            f"simple question about this new subject: {subject}. It must be different from everything you asked before."})
+            "Questions you already asked in this call - do NOT ask any of these again, not even in other words: "
+            + " | ".join(asked_qs[-8:])})
+
+    stuck = bool(user_text) and _is_stuck(history, user_text)
+    last_qs = _questions(asked[-1]) if asked else []
+    move_on = ""
+    if user_text and _CHANGE_RE.search(user_text):
+        move_on = (f"The learner wants something different. Drop the current question. Say 'Sure!' and ask ONE new, "
+                   f"simple question about this new subject: {fresh_subject()}.")
+    elif stuck:
+        if mode == "roleplay":
+            move_on = ("The scene is stuck. Do not ask the same thing again: accept what the learner said and move the "
+                       "scene forward to its next step with a new question.")
+        elif mode == "topic":
+            move_on = (f"The talk is stuck on one question. Leave it, react briefly, and ask ONE new question about "
+                       f"a different side of the topic: {next_angle()}.")
+        else:
+            move_on = (f"The talk is stuck on one question. Leave it, react briefly, and ask ONE new question about "
+                       f"something else: {fresh_subject()}.")
+    elif user_text and mode == "topic" and turns and turns % 3 == 0:
+        # after a few answers on one thread, open a new side of the topic
+        move_on = (f"You have talked about this part long enough. React briefly, then ask ONE question about a new "
+                   f"side of the topic: {next_angle()}.")
+    if move_on:
+        messages.append({"role": "system", "content": move_on})
 
     res = await llm.chat(messages, schema=CHAT_SCHEMA, temperature=0.75, num_predict=350)
-    for _ in range(2):  # the small model sometimes repeats itself word for word
-        if not any(_similar(res.get("reply") or "", a) for a in asked):
+    for _ in range(2):  # the small model sometimes asks the same thing again
+        reply = res.get("reply") or ""
+        if not (any(_similar(reply, a) for a in asked) or _repeats(reply, asked_qs)
+                or (stuck and last_qs and _near(reply, last_qs))):
             break
+        target = ("move the scene forward to its next step" if mode == "roleplay" else
+                  f"ask about {next_angle() if mode == 'topic' else fresh_subject()}")
         messages.append({"role": "system", "content":
-            "You already said that. Say something new and ask a different question."})
+            f"You asked that before. Say something new and {target}, with a question you have not asked yet."})
         res = await llm.chat(messages, schema=CHAT_SCHEMA, temperature=0.95, num_predict=350)
     reply = (res.get("reply") or "").strip()
+    if mode != "roleplay" and (_repeats(reply, asked_qs) or any(_similar(reply, a) for a in asked)):
+        # still circling: keep its short reaction, swap the question for a new one
+        first = re.match(r"[^.!?]+[.!]", reply)
+        reaction = first.group(0).strip() if first and len(_norm_words(first.group(0))) <= 8 else "Okay!"
+        reply = f"{reaction} {ready_question()}"
     correction = _fix_ur((res.get("mistake_explanation") or "").strip())
     better = (res.get("learner_sentence_corrected") or "").strip()
     if not user_text or not _is_real_correction(better, user_text):
