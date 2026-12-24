@@ -85,19 +85,31 @@ async def _chat(messages, schema, temperature, num_predict, model, repeat_penalt
     timeout = BACKGROUND_TIMEOUT if background else INTERACTIVE_TIMEOUT
     attempts = 1 if background else 2   # Ollama sometimes hangs or errors once (GPU busy): retry once
     r = None
-    for attempt in range(attempts):
+    attempt = stuck = 0
+    while True:
         try:
-            async with httpx.AsyncClient(timeout=timeout) as client:
-                r = await client.post(f"{config.OLLAMA_URL}/api/chat", json=payload)
+            r = await _post_watched(payload, timeout)
+        except _Stuck:
+            # Ollama sometimes freezes while swapping models (the small one runs, the big one never loads)
+            stuck += 1
+            if stuck > 2:
+                raise LLMError("The AI engine is stuck. TalkPartner restarted it but it still does not answer - "
+                               "please restart Ollama from the tray, then press Retry.")
+            await _recover(hard=stuck == 2)
+            continue
         except httpx.ConnectError as e:
+            if await _wait_up(10):  # it may be coming back from a restart
+                continue
             raise LLMError("Ollama is not running. Start the Ollama app, then try again.") from e
         except httpx.TimeoutException as e:
-            if attempt + 1 < attempts:
+            attempt += 1
+            if attempt < attempts:
                 print(f"[llm] timeout after {timeout}s - retrying once")
                 continue
             raise LLMError("The AI took too long to answer (the GPU may be busy). Your text is kept - "
                            "press 'Retry' to send it again.") from e
         if r.status_code >= 500 and attempt + 1 < attempts:
+            attempt += 1
             print(f"[llm] Ollama error {r.status_code} - retrying once")
             continue
         break
@@ -113,6 +125,110 @@ async def _chat(messages, schema, temperature, num_predict, model, repeat_penalt
         return json.loads(content)
     except json.JSONDecodeError as e:
         raise LLMError(f"Model returned invalid JSON: {content[:200]}") from e
+
+
+# ------------------------------------------------------------------ stuck-engine watchdog
+STUCK_AFTER = 60   # seconds without the requested model showing up as loaded = Ollama froze while loading it
+
+
+class _Stuck(Exception):
+    pass
+
+
+async def _loaded_models() -> list[str] | None:
+    try:
+        async with httpx.AsyncClient(timeout=5) as client:
+            r = await client.get(f"{config.OLLAMA_URL}/api/ps")
+        return [m["name"] for m in r.json().get("models", [])]
+    except Exception:
+        return None
+
+
+async def _post_watched(payload: dict, timeout: float):
+    """POST the chat, but give up early when the model it needs never gets loaded."""
+    async def post():
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            return await client.post(f"{config.OLLAMA_URL}/api/chat", json=payload)
+    task = asyncio.create_task(post())
+    try:
+        while True:
+            done, _ = await asyncio.wait({task}, timeout=STUCK_AFTER)
+            if done:
+                return task.result()
+            loaded = await _loaded_models()
+            if loaded is not None and payload["model"] not in loaded:
+                print(f"[llm] {payload['model']} is not loading after {STUCK_AFTER}s (loaded: {loaded}) - unsticking Ollama")
+                raise _Stuck()
+    finally:
+        if not task.done():
+            task.cancel()
+
+
+_recover_lock = asyncio.Lock()
+_last_recover = 0.0
+
+
+async def _wait_up(seconds: float) -> bool:
+    for _ in range(int(seconds * 2)):
+        try:
+            async with httpx.AsyncClient(timeout=2) as client:
+                if (await client.get(f"{config.OLLAMA_URL}/api/tags")).status_code == 200:
+                    return True
+        except Exception:
+            pass
+        await asyncio.sleep(0.5)
+    return False
+
+
+async def _recover(hard: bool) -> None:
+    """First unload every model (frees a frozen swap); if that was not enough, restart the Ollama server."""
+    global _last_recover
+    import time
+    async with _recover_lock:
+        if time.monotonic() - _last_recover < 20:  # another request just did it
+            return
+        if not hard:
+            for m in await _loaded_models() or []:
+                try:
+                    async with httpx.AsyncClient(timeout=20) as client:
+                        await client.post(f"{config.OLLAMA_URL}/api/generate", json={"model": m, "keep_alive": 0})
+                except Exception:
+                    pass
+            print("[llm] unloaded all models")
+        else:
+            print("[llm] restarting the Ollama server")
+            await asyncio.to_thread(_restart_ollama)
+            await _wait_up(40)
+        _last_recover = time.monotonic()
+
+
+def _restart_ollama() -> None:
+    """Kill the Ollama server (not the tray app) and start it again if the tray app does not."""
+    import os
+    import shutil
+    import subprocess
+    import sys
+    import time
+    if not any(h in config.OLLAMA_URL for h in ("127.0.0.1", "localhost")):
+        return  # someone else's server: not ours to restart
+    if sys.platform == "win32":
+        for exe in ("ollama.exe", "llama-server.exe"):
+            subprocess.run(["taskkill", "/F", "/IM", exe], capture_output=True)
+    else:
+        subprocess.run(["pkill", "-f", "ollama serve"], capture_output=True)
+    time.sleep(3)
+    for _ in range(12):  # the tray app usually starts it again by itself
+        try:
+            if httpx.get(f"{config.OLLAMA_URL}/api/tags", timeout=1).status_code == 200:
+                return
+        except Exception:
+            pass
+        time.sleep(0.5)
+    exe = shutil.which("ollama") or os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\ollama.exe")
+    flags = (subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW
+             if sys.platform == "win32" else 0)
+    subprocess.Popen([exe, "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                     stdin=subprocess.DEVNULL, creationflags=flags, close_fds=True)
 
 
 async def status() -> dict:
