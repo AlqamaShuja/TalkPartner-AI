@@ -128,3 +128,5 @@ mark.diff-new { background: #d3f9d8; color: #2b8a3e; font-weight: 600; padding: 
 /* read items fade so the eye goes to what is left */
 .wb-row.is-read { opacity: 0.6; }
 .wb-row.is-read:hover { opacity: 1; }
+
+.rw.review { color: #2b8a3e; font-weight: 600; border-bottom: 2px solid #8ce99a; }

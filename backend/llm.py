@@ -43,7 +43,7 @@ def _cancel_background():
         t.cancel()
 
 
-async def chat(messages, schema=None, temperature=0.7, num_predict=600, model=None) -> str | dict:
+async def chat(messages, schema=None, temperature=0.7, num_predict=600, model=None, repeat_penalty=None) -> str | dict:
     """Send a chat to Ollama. With `schema`, the model is forced to return JSON matching it and a dict comes back."""
     background = _in_background.get()
     if not background:
@@ -54,7 +54,8 @@ async def chat(messages, schema=None, temperature=0.7, num_predict=600, model=No
         "stream": False,
         # only the chat model stays loaded; the bigger helper model must not keep the GPU busy
         "keep_alive": config.LLM_KEEP_ALIVE if (model or config.LLM_MODEL) == config.LLM_MODEL and not background else "5m",
-        "options": {"temperature": temperature, "num_predict": num_predict, "num_ctx": config.LLM_CTX},
+        "options": {"temperature": temperature, "num_predict": num_predict, "num_ctx": config.LLM_CTX,
+                    **({"repeat_penalty": repeat_penalty} if repeat_penalty else {})},
     }
     if schema:
         payload["format"] = schema

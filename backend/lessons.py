@@ -428,6 +428,27 @@ async def today_view(day: str | None = None) -> dict:
 
 
 # ------------------------------------------------------------------ reading
+def _review_words(plan: dict, n: int = 4) -> list[dict]:
+    """Older Word Bank words to bring back in the passage: due for review, got wrong, or not seen for long."""
+    today_ids = set(plan.get("new_word_ids") or [])
+    rows = db.rows(
+        "SELECT w.id, w.word, w.meaning_en, p.next_review, p.times_wrong, p.last_seen "
+        "FROM word_progress p JOIN words w ON w.id = p.word_id WHERE w.meaning_en != ''")
+    rows = [r for r in rows if r["id"] not in today_ids and len(_norm_words(r["word"])) <= 3]
+    t = db.today()
+    rows.sort(key=lambda r: (not (r["next_review"] and r["next_review"] <= t), -(r["times_wrong"] or 0),
+                             r["last_seen"] or ""))
+    pool = rows[:12]
+    return random.sample(pool, min(n, len(pool)))
+
+
+def _forms_in(word: str, text: str) -> list[str]:
+    """The words of the passage that show this word (any form), for highlighting."""
+    toks = set(_norm_words(text))
+    parts = [p for p in _norm_words(word) if len(_norm_words(word)) == 1 or (p not in _STOP and len(p) > 3)]
+    return sorted(t for t in toks for p in parts if _uses_word(p, t))
+
+
 async def get_reading(day: str | None = None, fresh: bool = False) -> dict:
     """The day's passage. `fresh` writes a new one; the old one is kept if that fails."""
     plan = await get_plan(day)
@@ -449,12 +470,24 @@ async def get_reading(day: str | None = None, fresh: bool = False) -> dict:
         },
         "required": ["title", "text", "hard_words"],
     }
-    prompt = prompts.reading(level, topic["title"] if topic else None, words, old["title"] if old else "")
+    length = db.get_settings().get("reading_length", "medium")
+    min_words = int(prompts.READING_LENGTH.get(length, prompts.READING_LENGTH["medium"])[0] * 0.8)
+    review = _review_words(plan)
+    prompt = prompts.reading(level, topic["title"] if topic else None, words[:6], old["title"] if old else "",
+                             length, [r["word"] for r in review])
     data = None
+
+    def used(d):
+        return sum(_uses_word(r["word"], d["text"]) for r in review)
+
+    def score(d):  # long enough first, then the difficult-word notes, then the revision words it really used
+        return (len(_norm_words(d["text"])) >= min_words, min(len(d["hard_words"]), 3), used(d),
+                len(_norm_words(d["text"])))
+
     for attempt in range(3):
         try:
-            got = await llm.chat([{"role": "user", "content": prompt}], schema=schema,
-                                 temperature=0.8 if attempt == 0 else 0.5, num_predict=1200)
+            got = await llm.chat([{"role": "user", "content": prompt}], schema=schema, repeat_penalty=1.15,
+                                 temperature=0.8 if attempt == 0 else 0.6, num_predict=1100)  # a loop fails fast
         except llm.LLMError as e:
             if "invalid JSON" not in str(e):
                 raise
@@ -468,21 +501,49 @@ async def get_reading(day: str | None = None, fresh: bool = False) -> dict:
             if w and h.get("meaning_en") and w.lower() in low:
                 seen.setdefault(w.lower(), {**h, "word": w})
         got["hard_words"] = list(seen.values())
-        if data is None or len(got["hard_words"]) > len(data["hard_words"]):
+        if data is None or score(got) > score(data):
             data = got
-        if len(data["hard_words"]) >= 3:
+        if score(data)[1] == 3 and used(data) >= len(review) - 1:
             break
     if data is None:
         raise llm.LLMError("The AI could not write a proper passage this time. Please press Retry.")
+    # the small model often stops early: let it go on with the same story, as plain text
+    for _ in range(3):
+        n = len(_norm_words(data["text"]))
+        if n >= min_words:
+            break
+        missing = [r["word"] for r in review if not _uses_word(r["word"], data["text"])]
+        more = max(3, round((min_words - n) / 12))
+        try:
+            add = await llm.chat([{"role": "user", "content":
+                f"Here is a short English story for a CEFR {level} learner:\n\n{data['text']}\n\n"
+                f"Continue the same story with {more} more new sentences in simple {level} English"
+                + (f", using these words: {', '.join(missing)}" if missing else "")
+                + ". Never repeat a sentence from above. Write ONLY the new sentences, as one plain paragraph."}],
+                temperature=0.7, num_predict=500, repeat_penalty=1.15)
+        except llm.LLMError:
+            break
+        have = {" ".join(_norm_words(x)) for x in re.split(r"(?<=[.!?])\s+", data["text"])}
+        fresh = [x for x in re.split(r"(?<=[.!?])\s+", (add or "").strip().replace("\n", " "))
+                 if x and re.search(r"[.!?]$", x) and " ".join(_norm_words(x)) not in have]
+        fresh = list(dict.fromkeys(fresh))
+        if not fresh or not _looks_english(" ".join(fresh) + " " + data["text"][:200]) or _URDU_SCRIPT.search(" ".join(fresh)):
+            break
+        data["text"] = data["text"].rstrip() + "\n\n" + " ".join(fresh)
     if len(data["hard_words"]) < 3:  # fall back to the day's own words used in the passage
-        have, used = {h["word"].lower() for h in data["hard_words"]}, set(_norm_words(data["text"]))
+        have, in_text = {h["word"].lower() for h in data["hard_words"]}, set(_norm_words(data["text"]))
         data["hard_words"] += [{"word": w["word"], "meaning_en": w["meaning_en"]}
                                for w in _words_by_ids(plan["new_word_ids"])
-                               if w["word"].lower() in used and w["word"].lower() not in have]
+                               if w["word"].lower() in in_text and w["word"].lower() not in have]
     for h in data["hard_words"]:
         known = db.one("SELECT meaning_en FROM words WHERE word = ?", (h.get("word", "").strip().lower(),))
         if known and known["meaning_en"]:
             h["meaning_en"] = known["meaning_en"]
+    # Word Bank words from earlier days that made it into the passage
+    data["review_words"] = [{"word": r["word"], "meaning_en": r["meaning_en"], "forms": _forms_in(r["word"], data["text"])}
+                            for r in review if _uses_word(r["word"], data["text"])]
+    rev = {r["word"].lower() for r in data["review_words"]}
+    data["hard_words"] = [h for h in data["hard_words"] if h["word"].lower() not in rev]
     plan = await get_plan(plan["day"])  # the topic may have been changed while the AI was writing
     plan["reading"] = data
     save_plan(plan)

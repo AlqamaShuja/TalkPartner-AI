@@ -1,6 +1,6 @@
 import { ReloadOutlined } from '@ant-design/icons'
-import { Alert, App, Button, Card, Flex, Progress, Spin, Table, Typography } from 'antd'
-import { useMemo, useState } from 'react'
+import { Alert, App, Button, Card, Flex, Progress, Segmented, Spin, Table, Typography } from 'antd'
+import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api'
 import { speaker } from '../audio'
 import MicButton from '../components/MicButton'
@@ -20,10 +20,18 @@ export default function Reading({ go, today }) {
   const [spoken, setSpoken] = useState('')
   const [clipUrl, setClipUrl] = useState('')
   const [renewing, setRenewing] = useState(false)
+  const [length, setLength] = useState(null)
+  useEffect(() => { api.settings().then((s) => setLength(s.reading_length || 'medium')).catch(() => {}) }, [])
 
   const hard = useMemo(() => {
     const m = new Map()
     data?.hard_words?.forEach((h) => m.set(clean(h.word), h))
+    return m
+  }, [data])
+  // words from earlier days (Word Bank) that the passage brings back for revision
+  const review = useMemo(() => {
+    const m = new Map()
+    data?.review_words?.forEach((r) => (r.forms?.length ? r.forms : [r.word]).forEach((f) => m.set(clean(f), r)))
     return m
   }, [data])
 
@@ -42,6 +50,17 @@ export default function Reading({ go, today }) {
 
   const tokens = result ? result.tokens : data.text.split(/(\s+)/).filter((t) => t.trim()).map((t) => ({ text: t }))
   const sentenceOf = (i) => tokens.slice(Math.max(0, i - 8), i + 8).map((t) => t.text).join(' ')
+
+  const changeLength = async (v) => {
+    setLength(v)
+    try {
+      await api.saveSettings({ reading_length: v })
+    } catch (e) {
+      message.error(e.message)
+      return
+    }
+    renew()
+  }
 
   const renew = async () => {
     speaker.stop()
@@ -76,13 +95,21 @@ export default function Reading({ go, today }) {
     <div className="page">
       <Flex justify="space-between" align="center" wrap gap={12}>
         <Typography.Title level={2} style={{ margin: 0 }}>Reading aloud</Typography.Title>
-        <Button icon={<ReloadOutlined />} loading={renewing} disabled={voice.state !== 'idle'} onClick={renew}>
-          {renewing ? 'Writing a new one…' : 'New paragraph'}
-        </Button>
+        <Flex gap={8} align="center" wrap>
+          {length && (
+            <Segmented value={length} onChange={changeLength} disabled={renewing || voice.state !== 'idle'}
+              options={[{ label: 'Short', value: 'short' }, { label: 'Medium', value: 'medium' },
+                { label: 'Long', value: 'long' }]} />
+          )}
+          <Button icon={<ReloadOutlined />} loading={renewing} disabled={voice.state !== 'idle'} onClick={renew}>
+            {renewing ? 'Writing a new one…' : 'New paragraph'}
+          </Button>
+        </Flex>
       </Flex>
       <Typography.Text type="secondary">
         Listen with 🔊 first, then press 🎤 and read aloud. Click any word to see its meaning.
-        <b> Bold underlined</b> words are the difficult ones.
+        <b> Bold underlined</b> words are the difficult ones,
+        and <span className="rw review" style={{ cursor: 'default' }}>green</span> words come back from your Word Bank.
       </Typography.Text>
 
       <Card style={{ marginTop: 16 }}>
@@ -90,8 +117,9 @@ export default function Reading({ go, today }) {
         <div className="reading-text">
           {tokens.map((t, i) => {
             const key = clean(t.text)
-            const h = hard.get(key)
-            const cls = ['rw', h ? 'hard' : '', result ? (t.ok ? 'ok-read' : 'missed') : ''].join(' ')
+            const r = review.get(key)
+            const h = hard.get(key) || r
+            const cls = ['rw', r ? 'review' : h ? 'hard' : '', result ? (t.ok ? 'ok-read' : 'missed') : ''].join(' ')
             return (
               <span key={i}>
                 <WordPopover word={key || t.text} context={sentenceOf(i)} known={h ? { word: h.word, ...h } : undefined}>
@@ -135,6 +163,26 @@ export default function Reading({ go, today }) {
               )}
             </div>
           </Flex>
+        </Card>
+      )}
+
+      {data.review_words?.length > 0 && (
+        <Card title="Revision – words from your Word Bank" style={{ marginTop: 16 }}>
+          <Typography.Text type="secondary">You learned these on earlier days. Do you still remember them?</Typography.Text>
+          <Table
+            size="small"
+            pagination={false}
+            rowKey="word"
+            style={{ marginTop: 8 }}
+            dataSource={data.review_words}
+            columns={[
+              {
+                title: 'Word', dataIndex: 'word', width: 160,
+                render: (w) => <SpeakButton as="link" text={w} opts={{ speed: 0.85 }}>{w}</SpeakButton>,
+              },
+              { title: 'Meaning', dataIndex: 'meaning_en' },
+            ]}
+          />
         </Card>
       )}
 

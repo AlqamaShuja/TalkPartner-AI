@@ -16,7 +16,10 @@ LEVEL_GUIDE = {
           "Challenge the learner's opinions and ask for precise, detailed answers.",
 }
 
-READING_LENGTH = {"A1": "60-80", "A2": "80-110", "B1": "110-140", "B2": "140-170", "C1": "170-210"}
+# the level sets how easy the words are; the learner picks how long the passage is
+READING_LENGTH = {"short": (80, 100, "8 to 10 sentences in two paragraphs"),
+                  "medium": (140, 170, "12 to 15 sentences in three paragraphs"),
+                  "long": (200, 250, "18 to 22 sentences in four paragraphs, each paragraph 4 or 5 sentences")}
 
 # Small models sometimes answer in Urdu script; spell out what "Roman Urdu" means every time.
 ROMAN_URDU = "Roman Urdu (Urdu written ONLY with English letters; never use Urdu/Arabic script)"
@@ -289,14 +292,20 @@ def define(word: str, context: str) -> str:
 
 
 # ------------------------------------------------------------------ reading
-def reading(level: str, topic: str | None, words: list[str], avoid: str = "") -> str:
+def reading(level: str, topic: str | None, words: list[str], avoid: str = "", length: str = "medium",
+            review: list[str] | None = None) -> str:
+    lo, hi, paras = READING_LENGTH.get(length, READING_LENGTH["medium"])
     return (
         "Write a short ENGLISH reading-aloud passage for a CEFR " + level + " learner of English. "
         "The title and the text MUST be written in correct, natural English (not Urdu, not Roman Urdu). "
-        f"Length: {READING_LENGTH[level]} words, one or two paragraphs, simple and interesting "
+        f"Length: {lo}-{hi} words (not shorter!), {paras}, with easy {level}-level words and short sentences. "
+        "Every sentence must say something new - never repeat a sentence. Make it "
+        "interesting "
         "(a small story, a real-life situation, or useful facts)"
         + (f", loosely related to the topic '{topic}'" if topic else "") + ". "
         + (f"Naturally include these English words: {', '.join(words)}. " if words else "")
+        + (f"Also use EACH of these words the learner learned on earlier days, so they revise them: "
+           f"{', '.join(review)}. " if review else "")
         + (f"Write a completely different story from '{avoid}'. " if avoid else "")
         + "Give it a short English title (not 'Reading passage'). "
           "Then list 5-12 words from the passage that may be difficult for the learner, each with "

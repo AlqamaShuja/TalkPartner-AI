@@ -67,6 +67,7 @@ class SettingsIn(BaseModel):
     input_mode: str | None = None
     word_level: str | None = None
     carry_over: bool | None = None
+    reading_length: str | None = None
 
 
 @app.post("/api/settings")
@@ -90,6 +91,8 @@ def save_settings(body: SettingsIn):
         db.set_setting("input_mode", body.input_mode)
     if body.word_level is not None and (body.word_level == "auto" or body.word_level in config.LEVELS):
         db.set_setting("word_level", body.word_level)
+    if body.reading_length in ("short", "medium", "long"):
+        db.set_setting("reading_length", body.reading_length)
     if body.carry_over is not None:
         db.set_setting("carry_over", int(body.carry_over))
     if body.onboarded is not None:
