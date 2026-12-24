@@ -143,13 +143,13 @@ def delete_own_word(word_id: int):
 
 
 @app.get("/api/words/{word_id}/examples")
-def word_examples(word_id: int, n: int = 5, more: bool = False):
+async def word_examples(word_id: int, n: int = 5, more: bool = False):
     """Sentences made so far; the rest are made in the background (poll again)."""
     return lessons.examples_state(word_id, n, more)
 
 
 @app.get("/api/words/{word_id}/forms")
-def word_forms(word_id: int, retry: bool = False):
+async def word_forms(word_id: int, retry: bool = False):
     return lessons.forms_state(word_id, retry)
 
 

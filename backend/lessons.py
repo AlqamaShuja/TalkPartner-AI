@@ -1571,7 +1571,8 @@ def _start(key: str, coro_fn, done_ok) -> bool:
 
 def _stored_examples(w: dict) -> list[str]:
     have = db.get_json("SELECT data FROM word_examples WHERE word_id = ?", (w["id"],)) or []
-    return have or ([w["example"]] if w["example"] else [])
+    have = have or ([w["example"]] if w["example"] else [])
+    return [re.sub(r"\s*\((v|n|adj|adv|noun|verb)\.?\)\s*$", "", x) for x in have]  # "... neighbors. (v)"
 
 
 def examples_state(word_id: int, n: int, more: bool = False) -> dict:
