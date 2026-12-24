@@ -53,7 +53,7 @@ function WordRow({ w, n, startOpen, onDelete, onRead }) {
         <SpeakButton text={w.word} opts={{ speed: 0.85 }} />
         <Typography.Text strong style={{ fontSize: 17 }}>{w.word}</Typography.Text>
         {w.pos && <Tag>{w.pos}</Tag>}
-        {w.source === 'mine' && <Tag color="purple">Mera word</Tag>}
+        {w.source === 'mine' && <Tag color="purple">My word</Tag>}
         {w.learned && <CheckCircleFilled title="You made a correct sentence with it" style={{ color: '#389e0d' }} />}
         <Typography.Text style={{ flex: 1, minWidth: 200 }}>{w.meaning_en}</Typography.Text>
         <Button size="small" type={open ? 'primary' : 'default'} icon={open ? <UpOutlined /> : <DownOutlined />}
