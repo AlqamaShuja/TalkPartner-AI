@@ -203,15 +203,16 @@ class PickIn(BaseModel):
     item: dict | None = None      # one of the AI suggestions
     item_id: int | None = None    # an existing topic/roleplay
     idea: str | None = None       # the learner's own idea, e.g. "cricket world cup"
+    points: str | None = None     # their own talking points / situation details, one per line
 
 
 @app.post("/api/pick/{kind}")
 async def pick(kind: str, body: PickIn):
     if kind not in lessons.KINDS:
         raise HTTPException(404)
-    if not (body.item or body.item_id or (body.idea and body.idea.strip())):
+    if not (body.item or body.item_id or (body.idea and body.idea.strip()) or (body.points and body.points.strip())):
         raise HTTPException(400, "Nothing to pick")
-    return await lessons.pick(kind, body.item, body.item_id, body.idea)
+    return await lessons.pick(kind, body.item, body.item_id, body.idea, body.points)
 
 
 @app.get("/api/reading")

@@ -84,17 +84,29 @@ def partner_system(persona: str, learner: str, level: str, level_name: str, toda
     return p
 
 
-def topic_context(title: str, guideline: str, phrases: str) -> str:
+def topic_context(title: str, guideline: str, phrases: str, points: str = "") -> str:
+    pts = [p for p in (points or "").split("|") if p.strip()]
     return (f"\nToday's discussion topic: {title}. (The learner was shown this hint - for you only, "
             f"do not read it out: {guideline}) "
             f"Useful phrases for them: {phrases.replace('|', ', ')}. "
+            + ("The learner wrote their own points for this talk: " + " | ".join(pts) + ". Build the conversation "
+               "on these: ask about one point at a time (what, why, how, when, a story about it), react to their "
+               "answers with your own short opinion or experience, and when they ask you something, answer it "
+               "about the same point. Move to the next point after two or three answers. " if pts else "")
+            + 
             "Explore this topic from many different angles, one new angle at a time. "
             "If the learner asks for a different question or topic, move to a new angle or a related topic at once.\n")
 
 
-def roleplay_context(scenario: str, ai_role: str, user_role: str, goal: str) -> str:
+def roleplay_context(scenario: str, ai_role: str, user_role: str, goal: str, points: str = "") -> str:
+    pts = [p for p in (points or "").split("|") if p.strip()]
     return (f"\nThis is a ROLEPLAY of a daily-life situation. Scenario: {scenario}. "
             f"You play: {ai_role}. The learner plays: {user_role}. Goal: {goal}. "
+            # the learner's own details stay with the learner: the other person learns them only when told
+            # (given here, the small model says them as its own)
+            + ("The learner knows some details of their side; they will tell you during the scene - "
+               "ask the questions that bring them out. " if pts else "")
+            + 
             "Stay fully in character, act realistically (ask the questions that person would ask), "
             "and when the goal is reached, wrap up the scene naturally.\n")
 
@@ -146,21 +158,35 @@ def suggest_roleplays(level: str, count: int, liked: list[str], avoid: list[str]
     )
 
 
-def custom_topic(level: str, idea: str) -> str:
+def _points_note(points: list[str], what: str) -> str:
+    return (f"Their own {what} (build everything around these): " + "; ".join(points) + ".\n") if points else ""
+
+
+def custom_topic(level: str, idea: str, points: list[str] | None = None) -> str:
     return (
         f"A CEFR {level} English learner from Pakistan wants to have a speaking practice conversation about: \"{idea}\".\n"
+        + _points_note(points or [], "points to talk about") +
         "Turn it into a topic. Give: title (short, 2-6 words, in English), guideline (1-2 sentences in simple English "
         f"on what to talk about), phrases (5 useful English phrases at {level} level), starter (the partner's "
         "friendly opening question in English), related_to (empty string)."
     )
 
 
-def custom_roleplay(level: str, idea: str) -> str:
+def custom_roleplay(level: str, idea: str, points: list[str] | None = None) -> str:
     return (
         f"A CEFR {level} English learner from Pakistan wants to practise this real-life situation in English: \"{idea}\".\n"
-        "Turn it into a roleplay. Give: title (short, in English), scenario (one sentence), user_role, ai_role, goal, "
-        f"phrases (5 useful English phrases at {level} level), starter (the partner's first line, in character), "
-        "related_to (empty string)."
+        + (("The learner's own details (things only THE LEARNER knows and will say): " + "; ".join(points) + ".\n")
+           if points else "") +
+        "Turn it into a roleplay where the AI plays the OTHER person (e.g. the plumber, the shopkeeper, the boss). Give:\n"
+        "- title: short, in English\n- scenario: one sentence\n"
+        "- user_role: who the learner is\n"
+        "- ai_role: who the AI is - only the job/person, WITHOUT the learner's details\n"
+        "- goal: what the learner must get done\n"
+        f"- phrases: 5 useful English sentences at {level} level that THE LEARNER can say in this scene "
+        "(they may use the learner's details)\n"
+        "- starter: the AI character's own first line (e.g. the plumber answering the phone: 'Hello, Ali Plumbing, "
+        "how can I help you?') - it must NOT contain the learner's details\n"
+        "- related_to: empty string."
     )
 
 

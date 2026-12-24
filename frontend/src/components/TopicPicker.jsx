@@ -1,4 +1,4 @@
-import { BulbOutlined, ReloadOutlined, SendOutlined } from '@ant-design/icons'
+import { BulbOutlined, ReloadOutlined, SendOutlined, ThunderboltOutlined } from '@ant-design/icons'
 import { Alert, App, Button, Card, Col, Empty, Flex, Input, Modal, Row, Spin, Tag, Typography } from 'antd'
 import { useEffect, useState } from 'react'
 import { api } from '../api'
@@ -6,13 +6,17 @@ import { api } from '../api'
 const TEXT = {
   topic: {
     title: 'Choose a topic',
-    hint: 'The AI suggests topics for your level and interests. The one you pick is saved, and later suggestions will be related to it.',
-    own: 'Or write your own topic, e.g. "cricket", "my first job", "Ramadan in Karachi"…',
+    hint: 'Write your own topic (and your points, if you like), pick a suggestion, or let the AI choose.',
+    own: 'Your topic, e.g. "my job", "cricket", "Ramadan in Karachi"…',
+    points: 'Your points (optional, one per line) – the AI will ask about each one, e.g.\nI work as a React developer\nMy team has 5 people\nI want to learn Node.js this year',
+    ownTitle: 'Your own topic',
   },
   roleplay: {
     title: 'Choose a situation',
-    hint: 'The AI suggests everyday situations. The one you pick is saved, and later situations will be related to it.',
-    own: 'Or write your own situation, e.g. "calling a plumber", "asking my boss for a raise"…',
+    hint: 'Write your own situation (and its details, if you like), pick a suggestion, or let the AI choose.',
+    own: 'Your situation, e.g. "calling a plumber", "asking my boss for a raise"…',
+    points: 'Details (optional, one per line), e.g.\nThe kitchen tap is leaking since Monday\nI can pay up to 3000 rupees\nI am free after 5 pm',
+    ownTitle: 'Your own situation',
   },
 }
 
@@ -24,6 +28,8 @@ export default function TopicPicker({ kind, open, onClose, onPicked }) {
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(null)
   const [idea, setIdea] = useState('')
+  const [points, setPoints] = useState('')
+  const own = () => (idea.trim() || points.trim()) && choose({ idea, points }, 'idea')
 
   const load = async (refresh = false) => {
     setLoading(true)
@@ -48,6 +54,7 @@ export default function TopicPicker({ kind, open, onClose, onPicked }) {
       const row = await api.pick(kind, payload)
       message.success(`“${row.title}” selected`)
       setIdea('')
+      setPoints('')
       setItems(null)
       onPicked(row)
     } catch (e) {
@@ -62,25 +69,32 @@ export default function TopicPicker({ kind, open, onClose, onPicked }) {
     <Modal open={open} onCancel={onClose} footer={null} width={760} title={<><BulbOutlined /> {t.title}</>}>
       <Typography.Paragraph type="secondary">{t.hint}</Typography.Paragraph>
 
-      <Flex gap={8} style={{ marginBottom: 16 }}>
-        <Input
-          size="large"
-          value={idea}
-          onChange={(e) => setIdea(e.target.value)}
-          onPressEnter={() => idea.trim() && choose({ idea }, 'idea')}
-          placeholder={t.own}
-        />
-        <Button size="large" type="primary" icon={<SendOutlined />} loading={busy === 'idea'}
-          disabled={!idea.trim() || !!busy} onClick={() => choose({ idea }, 'idea')}>
-          Use
-        </Button>
-      </Flex>
+      <Card size="small" title={t.ownTitle} style={{ marginBottom: 16 }}>
+        <Flex vertical gap={8}>
+          <Input size="large" value={idea} onChange={(e) => setIdea(e.target.value)} placeholder={t.own} />
+          <Input.TextArea value={points} onChange={(e) => setPoints(e.target.value)} placeholder={t.points}
+            autoSize={{ minRows: 3, maxRows: 8 }} />
+          <Flex justify="end">
+            <Button type="primary" icon={<SendOutlined />} loading={busy === 'idea'}
+              disabled={!(idea.trim() || points.trim()) || !!busy} onClick={own}>
+              Use my {kind === 'topic' ? 'topic' : 'situation'}
+            </Button>
+          </Flex>
+        </Flex>
+      </Card>
 
-      <Flex justify="space-between" align="center" style={{ marginBottom: 8 }}>
-        <Typography.Text strong>Suggestions</Typography.Text>
-        <Button size="small" icon={<ReloadOutlined />} onClick={() => load(true)} disabled={loading || !!busy}>
-          New ideas
-        </Button>
+      <Flex justify="space-between" align="center" style={{ marginBottom: 8 }} wrap gap={8}>
+        <Typography.Text strong>No idea? Pick one of these</Typography.Text>
+        <Flex gap={8}>
+          <Button size="small" type="primary" ghost icon={<ThunderboltOutlined />} disabled={loading || !!busy || !items?.length}
+            loading={busy === 'auto'}
+            onClick={() => choose({ item: items[Math.floor(Math.random() * items.length)] }, 'auto')}>
+            Choose for me
+          </Button>
+          <Button size="small" icon={<ReloadOutlined />} onClick={() => load(true)} disabled={loading || !!busy}>
+            New ideas
+          </Button>
+        </Flex>
       </Flex>
 
       {error && <Alert type="error" showIcon title={error} style={{ marginBottom: 12 }} />}

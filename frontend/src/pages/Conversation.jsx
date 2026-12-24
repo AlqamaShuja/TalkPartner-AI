@@ -29,6 +29,14 @@ function Intro({ mode, today, onChange }) {
           children: (
             <div>
               <Typography.Paragraph style={{ marginBottom: 8 }}><b>Guideline:</b> {t.guideline}</Typography.Paragraph>
+              {t.points && (
+                <div style={{ marginBottom: 8 }}>
+                  <b>Your points (the AI asks about each):</b>
+                  <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>
+                    {t.points.split('|').filter(Boolean).map((p) => <li key={p}>{p}</li>)}
+                  </ul>
+                </div>
+              )}
               <b>Useful phrases:</b>
               <Flex wrap gap={6} style={{ marginTop: 6 }}>
                 {t.phrases.split('|').map((p) => (
@@ -57,6 +65,14 @@ function Intro({ mode, today, onChange }) {
                 <b>You:</b> {r.user_role} &nbsp;·&nbsp; <b>AI:</b> {r.ai_role}
               </Typography.Paragraph>
               <Typography.Paragraph style={{ marginBottom: 8 }}><b>Goal:</b> {r.goal}</Typography.Paragraph>
+              {r.points && (
+                <div style={{ marginBottom: 8 }}>
+                  <b>Your details:</b>
+                  <ul style={{ margin: '4px 0 0', paddingLeft: 20 }}>
+                    {r.points.split('|').filter(Boolean).map((p) => <li key={p}>{p}</li>)}
+                  </ul>
+                </div>
+              )}
               <b>Useful phrases:</b>
               <Flex wrap gap={6} style={{ marginTop: 6 }}>
                 {r.phrases.split('|').map((p) => (

@@ -121,14 +121,31 @@ async def suggestions(kind: str, refresh: bool = False) -> list[dict]:
     return items
 
 
-async def pick(kind: str, item: dict | None = None, item_id: int | None = None, idea: str | None = None) -> dict:
+def split_points(text: str | None) -> list[str]:
+    """The learner's notes, one point per line (bullets, numbers and ';' work too)."""
+    parts = re.split(r"[\n;]+|(?:^|\s)[-•*]\s+|(?:^|\s)\d+[.)]\s+", text or "")
+    out = []
+    for p in parts:
+        p = re.sub(r"^\s*(\d+[.)]|[-•*])\s*", "", " ".join(p.split())).strip(" -•*.,")[:160]
+        if p and p.lower() not in (x.lower() for x in out):
+            out.append(p.replace("|", "/"))
+    return out[:8]
+
+
+async def pick(kind: str, item: dict | None = None, item_id: int | None = None, idea: str | None = None,
+               points: str | None = None) -> dict:
     """Make a suggestion / existing item / the learner's own idea today's topic, and remember the interest."""
     k = KINDS[kind]
     level = db.get_settings()["level"]
+    pts = split_points(points)
+    if pts and not (idea or "").strip():
+        idea = pts[0]  # only points given: the first one names the talk
     if idea:
         make = prompts.custom_topic if kind == "topic" else prompts.custom_roleplay
-        raw = await llm.chat([{"role": "user", "content": make(level, idea.strip()[:200])}],
-                             schema=_item_schema(kind, many=False), temperature=0.6, num_predict=600)
+        # with the learner's own details the bigger model keeps the two sides apart
+        raw = await llm.chat([{"role": "user", "content": make(level, idea.strip()[:200], pts)}],
+                             schema=_item_schema(kind, many=False), temperature=0.6, num_predict=600,
+                             model=config.EXAMPLES_MODEL if pts else None)
         item = _normalize(kind, raw)
         if not item:
             raise ValueError("Could not create that topic, try different words.")
@@ -137,6 +154,8 @@ async def pick(kind: str, item: dict | None = None, item_id: int | None = None, 
         if not item:
             raise ValueError("Empty topic")
         item_id = _store_item(kind, item, level)
+        if idea:  # the learner's own points belong to this talk (also when the title already existed)
+            db.execute(f"UPDATE {k['table']} SET points = ? WHERE id = ?", ("|".join(pts), item_id))
     row = db.one(f"SELECT * FROM {k['table']} WHERE id = ?", (item_id,)) if item_id else None
     if not row:
         raise ValueError("Topic not found")
@@ -1132,11 +1151,12 @@ def _system_prompt(mode: str, ctx_id: int | None) -> str:
     if mode == "topic" and ctx_id:
         t = db.one("SELECT * FROM topics WHERE id = ?", (ctx_id,))
         if t:
-            return base + prompts.topic_context(t["title"], t["guideline"], t["phrases"])
+            return base + prompts.topic_context(t["title"], t["guideline"], t["phrases"], t.get("points") or "")
     elif mode == "roleplay" and ctx_id:
         r = db.one("SELECT * FROM roleplays WHERE id = ?", (ctx_id,))
         if r:
-            return base + prompts.roleplay_context(r["scenario"], r["ai_role"], r["user_role"], r["goal"])
+            return base + prompts.roleplay_context(r["scenario"], r["ai_role"], r["user_role"], r["goal"],
+                                                   r.get("points") or "")
     return base + prompts.FREE_CONTEXT
 
 
@@ -1310,6 +1330,17 @@ async def converse(mode: str, ctx_id: int | None, history: list[dict], user_text
         title = (db.one("SELECT title FROM topics WHERE id = ?", (ctx_id,)) or {}).get("title", "")
     title = re.sub(r"^(my|our)\b", "your", title.strip().lower()) or "this topic"
     start = turns + (ctx_id or 0)
+    pts = []
+    if mode == "topic" and ctx_id:
+        pts = [p for p in ((db.one("SELECT points FROM topics WHERE id = ?", (ctx_id,)) or {}).get("points") or "").split("|")
+               if p.strip()]
+    said_by_me = " ".join(m["content"] for m in history if m.get("role") == "user" and m.get("content"))
+    talked = _content(said_all + " " + said_by_me)
+
+    def covered(p: str) -> bool:  # most of the point's words have come up in the talk already
+        c = _content(p)
+        return bool(c) and len(c & talked) / len(c) >= 0.6
+    open_pts = [p for p in pts if not covered(p)]
     angle = next((x for k in range(len(_ANGLES)) for x in [_ANGLES[(start + k) % len(_ANGLES)]]
                   if not _repeats(x[1].format(t=title), asked_qs)), _ANGLES[start % len(_ANGLES)])
 
@@ -1317,9 +1348,13 @@ async def converse(mode: str, ctx_id: int | None, history: list[dict], user_text
         return subject.split("/")[0]
 
     def next_angle() -> str:
+        if open_pts:
+            return f"the learner's own point: {open_pts[0]}"
         return angle[0]
 
     def ready_question() -> str:
+        if mode == "topic" and open_pts:
+            return f"You wrote: “{open_pts[0]}”. Can you tell me more about that?"
         return angle[1].format(t=title) if mode == "topic" else _SUBJECT_Q[subject]
 
     if asked_qs:  # the small model forgets what it asked: remind it every turn
@@ -1361,7 +1396,7 @@ async def converse(mode: str, ctx_id: int | None, history: list[dict], user_text
         messages.append({"role": "system", "content":
             f"You asked that before. Say something new and {target}, with a question you have not asked yet."})
         res = await llm.chat(messages, schema=CHAT_SCHEMA, temperature=0.95, num_predict=350)
-    reply = (res.get("reply") or "").strip()
+    reply = " ".join(re.sub(r"[{}]", " ", res.get("reply") or "").split())  # the small model sometimes leaves a stray brace
     if mode != "roleplay" and (_repeats(reply, asked_qs) or any(_similar(reply, a) for a in asked)):
         # still circling: keep its short reaction, swap the question for a new one
         first = re.match(r"[^.!?]+[.!]", reply)

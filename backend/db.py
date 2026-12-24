@@ -97,6 +97,9 @@ MIGRATIONS = [
     "ALTER TABLE roleplays ADD COLUMN source TEXT DEFAULT 'csv'",
     # which day's lesson this belongs to (differs from `day` when an old lesson is finished later)
     "ALTER TABLE messages ADD COLUMN plan_day TEXT",
+    # the learner's own talking points for a topic / details for a roleplay, "|"-separated
+    "ALTER TABLE topics ADD COLUMN points TEXT DEFAULT ''",
+    "ALTER TABLE roleplays ADD COLUMN points TEXT DEFAULT ''",
 ]
 
 DEFAULT_SETTINGS = {
