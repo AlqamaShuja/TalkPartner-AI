@@ -10,20 +10,36 @@ import { useLoad } from '../hooks'
 const COUNTS = [3, 5, 10]
 const cache = new Map() // word id -> sentences fetched so far (stays while the app is open)
 
-function Sentences({ w, n }) {
-  const [list, setList] = useState(() => cache.get(w.id) || [])
+/** Ask the server every few seconds while it is still making something in the background. */
+function usePoll(fetcher, isDone, deps) {
+  const [state, setState] = useState(null)
   const [error, setError] = useState(null)
-  const [askedFor, setAskedFor] = useState(0) // biggest count requested so far
-  const [busy, setBusy] = useState(false)
+  const [tick, setTick] = useState(0)
+  useEffect(() => {
+    let alive = true
+    let timer
+    const ask = (first) => {
+      fetcher(first)
+        .then((r) => {
+          if (!alive) return
+          setState(r)
+          setError(null)
+          if (!isDone(r)) timer = setTimeout(() => ask(false), 2500)
+        })
+        .catch((e) => alive && setError(e.message))
+    }
+    ask(true)
+    return () => { alive = false; clearTimeout(timer) }
+  }, [...deps, tick]) // eslint-disable-line react-hooks/exhaustive-deps
+  return { state, error, again: () => setTick((t) => t + 1) }
+}
 
-  if (list.length < n && askedFor < n && !error) {
-    setAskedFor(n)
-    setBusy(true)
-    api.wordExamples(w.id, n)
-      .then((s) => { cache.set(w.id, s); setList(s) })
-      .catch((e) => setError(e.message))
-      .finally(() => setBusy(false))
-  }
+function Sentences({ w, n }) {
+  const [more, setMore] = useState(false)
+  const { state, error, again } = usePoll(
+    (first) => api.wordExamples(w.id, n, first && more).then((r) => { cache.set(w.id, r.sentences); return r }),
+    (r) => !r.generating, [w.id, n, more])
+  const list = state?.sentences || cache.get(w.id) || []
 
   return (
     <div className="wb-sentences">
@@ -32,14 +48,72 @@ function Sentences({ w, n }) {
           <li key={s}><Flex gap={6} align="start"><SpeakButton text={s} opts={{ speed: 0.9 }} /><span>{s}</span></Flex></li>
         ))}
       </ol>
-      {busy && (
-        <Typography.Text type="secondary"><Spin size="small" /> Making {list.length ? 'more ' : ''}sentences…</Typography.Text>
+      {(!state || state.generating) && !error && (
+        <Typography.Text type="secondary">
+          <Spin size="small" /> {list.length ? `${list.length} of ${n} ready – making the rest…` : 'Making sentences…'}
+        </Typography.Text>
       )}
-      {!busy && !error && list.length < n && (
-        <Typography.Text type="secondary">Only {list.length} correct sentences so far. <a onClick={() => setAskedFor(0)}>Make more</a></Typography.Text>
+      {state && !state.generating && !error && list.length < n && (
+        <Typography.Text type="secondary">Only {list.length} correct sentences so far.{' '}
+          <a onClick={() => { setMore(true); again() }}>Make more</a></Typography.Text>
       )}
-      {error && (
-        <Typography.Text type="danger">{error} <a onClick={() => { setError(null); setAskedFor(0) }}>Retry</a></Typography.Text>
+      {error && <Typography.Text type="danger">{error} <a onClick={again}>Retry</a></Typography.Text>}
+    </div>
+  )
+}
+
+const FORM_LABELS = [['base', 'V1 – base'], ['past', 'V2 – past'], ['past_participle', 'V3 – past participle'],
+  ['ing', '-ing form'], ['third_person', 'he / she']]
+
+/** Verb forms (add, added, added) and the word family (eloquent, eloquently, eloquence) with when to use each. */
+function Forms({ w }) {
+  const [retry, setRetry] = useState(false)
+  const { state, error, again } = usePoll((first) => api.wordForms(w.id, first && retry), (r) => !r.generating, [w.id, retry])
+  const f = state?.forms
+  if (error) return <Typography.Text type="danger">{error} <a onClick={again}>Retry</a></Typography.Text>
+  if (!state || state.generating) {
+    return <Typography.Text type="secondary"><Spin size="small" /> Finding its verb forms and word family…</Typography.Text>
+  }
+  if (!f) {
+    return <Typography.Text type="secondary">No word forms yet. <a onClick={() => { setRetry(true); again() }}>Try again</a></Typography.Text>
+  }
+  return (
+    <div className="wb-forms">
+      {f.self_when && <div><Tag color="blue">{w.word}</Tag><Typography.Text>{f.self_when}</Typography.Text></div>}
+      {f.verb_forms && (
+        <div className="wb-verb-forms">
+          {FORM_LABELS.map(([k, label]) => (
+            <div key={k} className="wb-vf">
+              <Typography.Text type="secondary" style={{ fontSize: 12 }}>{label}</Typography.Text>
+              <Flex gap={4} align="center">
+                <SpeakButton text={f.verb_forms[k]} opts={{ speed: 0.85 }} />
+                <Typography.Text strong>{f.verb_forms[k]}</Typography.Text>
+              </Flex>
+            </div>
+          ))}
+        </div>
+      )}
+      {f.family?.length > 0 && (
+        <div style={{ marginTop: 8 }}>
+          <Typography.Text strong>Word family – when to use which</Typography.Text>
+          {f.family.map((x) => (
+            <div key={x.word} className="wb-family">
+              <Flex gap={8} align="center" wrap>
+                <SpeakButton text={x.word} opts={{ speed: 0.85 }} />
+                <Typography.Text strong>{x.word}</Typography.Text>
+                {x.pos && <Tag>{x.pos}</Tag>}
+                <Typography.Text type="secondary">{x.when}</Typography.Text>
+              </Flex>
+              <Flex gap={6} align="start" style={{ marginLeft: 30 }}>
+                <SpeakButton text={x.example} opts={{ speed: 0.9 }} />
+                <Typography.Text italic>{x.example}</Typography.Text>
+              </Flex>
+            </div>
+          ))}
+        </div>
+      )}
+      {!f.verb_forms && !f.family?.length && !f.self_when && (
+        <Typography.Text type="secondary">This word has no other common forms.</Typography.Text>
       )}
     </div>
   )
@@ -67,7 +141,7 @@ function WordRow({ w, n, startOpen, onDelete, onRead }) {
           </Popconfirm>
         )}
       </Flex>
-      {open && <Sentences w={w} n={n} />}
+      {open && <><Forms w={w} /><Sentences w={w} n={n} /></>}
     </div>
   )
 }
@@ -106,7 +180,7 @@ export default function WordBank() {
       setQ('')
       setJustAdded(r.id)
       await reload()
-      message.success(r.already ? `“${r.word}” is already in the list.` : `“${r.word}” added – the AI wrote its meaning and an example.`)
+      message.success(r.already ? `“${r.word}” is already in the list.` : `“${r.word}” added – its sentences and forms are being made in the background.`)
     } catch (e) {
       message.error(e.message, 6)
     } finally {

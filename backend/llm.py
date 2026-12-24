@@ -38,6 +38,16 @@ async def run_in_background(coro, fallback):
         _background.discard(task)
 
 
+_busy = 0              # interactive requests in flight
+_last_interactive = 0.0
+
+
+def idle(seconds: float) -> bool:
+    """Nobody has waited for the AI for `seconds` and nothing else runs: time for slow extra work."""
+    import time
+    return not _busy and not _background and time.monotonic() - _last_interactive > seconds
+
+
 def _cancel_background():
     for t in list(_background):
         t.cancel()
@@ -45,9 +55,22 @@ def _cancel_background():
 
 async def chat(messages, schema=None, temperature=0.7, num_predict=600, model=None, repeat_penalty=None) -> str | dict:
     """Send a chat to Ollama. With `schema`, the model is forced to return JSON matching it and a dict comes back."""
+    global _busy, _last_interactive
+    import time
     background = _in_background.get()
     if not background:
         _cancel_background()
+        _busy += 1
+        _last_interactive = time.monotonic()
+    try:
+        return await _chat(messages, schema, temperature, num_predict, model, repeat_penalty, background)
+    finally:
+        if not background:
+            _busy -= 1
+            _last_interactive = time.monotonic()
+
+
+async def _chat(messages, schema, temperature, num_predict, model, repeat_penalty, background):
     payload = {
         "model": model or config.LLM_MODEL,
         "messages": messages,

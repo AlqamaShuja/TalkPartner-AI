@@ -1529,16 +1529,217 @@ async def _word_examples(word_id: int, n: int) -> list[str]:
                     and not _URDU_SCRIPT.search(x)):
                 seen.add(key)
                 fresh.append(x)
-        have += await _correct_only(fresh)
+        # the small model checks them all, then the big one one by one: each good sentence is saved (and shown) at once
+        for x in await _correct_only(fresh, models=(config.LLM_MODEL,)):
+            if len(have) >= n:
+                break
+            if await _correct_only([x], models=(config.EXAMPLES_MODEL,)):
+                have.append(x)
+                db.execute("INSERT OR REPLACE INTO word_examples(word_id, data) VALUES (?, ?)",
+                           (word_id, json.dumps(have)))
     db.execute("INSERT OR REPLACE INTO word_examples(word_id, data) VALUES (?, ?)", (word_id, json.dumps(have)))
     return have[:n]
 
 
-async def _correct_only(sentences: list[str]) -> list[str]:
+# ---- sentences and word forms are made in the background; the page asks how far they are
+_jobs: dict[str, asyncio.Task] = {}
+_gave_up: dict[str, int] = {}   # job key -> count it could not reach (no endless retries)
+
+
+def _start(key: str, coro_fn, done_ok) -> bool:
+    """Run optional AI work once per key, in the background (any real request cancels it)."""
+    if key in _jobs:
+        return True
+
+    async def run():
+        try:
+            res = await llm.run_in_background(coro_fn(), None)
+        except Exception as e:  # e.g. the AI is down: the page shows "make more" instead of waiting forever
+            print(f"[jobs] {key}: {e}")
+            _gave_up[key] = 1
+            return
+        if res is not None and not done_ok(res):
+            _gave_up[key] = 1
+    try:
+        task = asyncio.get_running_loop().create_task(run())
+    except RuntimeError:
+        return False
+    _jobs[key] = task
+    task.add_done_callback(lambda t: (_jobs.pop(key, None), t.cancelled() or t.exception()))
+    return True
+
+
+def _stored_examples(w: dict) -> list[str]:
+    have = db.get_json("SELECT data FROM word_examples WHERE word_id = ?", (w["id"],)) or []
+    return have or ([w["example"]] if w["example"] else [])
+
+
+def examples_state(word_id: int, n: int, more: bool = False) -> dict:
+    """The sentences made so far; starts making the rest in the background."""
+    w = db.one("SELECT * FROM words WHERE id = ?", (word_id,))
+    if not w:
+        raise ValueError("Unknown word")
+    n = max(1, min(10, n))
+    have = _stored_examples(w)
+    key = f"ex{word_id}:{n}"
+    if more:
+        _gave_up.pop(key, None)
+    running = any(k.startswith(f"ex{word_id}:") for k in _jobs)
+    if len(have) < n and not running and key not in _gave_up:
+        running = _start(key, lambda: word_examples(word_id, n), lambda r: len(r) >= n)
+    return {"sentences": have[:n], "generating": running and len(have) < n, "target": n}
+
+
+def _regular(base: str) -> dict:
+    """Spelling rules for a regular verb."""
+    b = base
+    cvc = len(b) >= 3 and b[-1] not in "aeiouwxy" and b[-2] in "aeiou" and b[-3] not in "aeiou" and len(b) <= 4
+    if b.endswith("e"):
+        ed, ing = b + "d", (b + "ing" if b.endswith(("ee", "ye", "oe")) else b[:-1] + "ing")
+    elif b.endswith("y") and b[-2:-1] not in tuple("aeiou"):
+        ed, ing = b[:-1] + "ied", b + "ing"
+    elif cvc:
+        ed, ing = b + b[-1] + "ed", b + b[-1] + "ing"
+    else:
+        ed, ing = b + "ed", b + "ing"
+    if b.endswith("ie"):
+        ing = b[:-2] + "ying"
+    if b.endswith(("s", "x", "z", "ch", "sh", "o")):
+        s = b + "es"
+    elif b.endswith("y") and b[-2:-1] not in tuple("aeiou"):
+        s = b[:-1] + "ies"
+    else:
+        s = b + "s"
+    return {"base": b, "past": ed, "past_participle": ed, "ing": ing, "third_person": s}
+
+
+def _clean_verb_forms(word: str, vf: dict | None) -> dict | None:
+    """Keep the model's verb forms only where they are real forms of the word; otherwise use the spelling rules."""
+    if not vf or not (vf.get("past") or "").strip():
+        return None
+    parts = _norm_words(word)
+    if not parts:
+        return None
+    head, rest = parts[0], " ".join(parts[1:])
+    rule = _regular(head)
+    ok = _forms(head)
+    out = {}
+    for k in ("base", "past", "past_participle", "ing", "third_person"):
+        got = _norm_words(vf.get(k) or "")
+        first = got[0] if got else ""
+        if k == "base":
+            first = head
+        elif first not in ok or (k == "ing" and not first.endswith("ing")) or \
+                (k == "third_person" and not first.endswith("s")):
+            first = rule[k]
+        out[k] = (first + (" " + rest if rest else "")).strip()
+    return out
+
+
+async def word_forms(word_id: int) -> dict:
+    """Verb forms and word family of one word, made once by the big model and kept."""
+    w = db.one("SELECT * FROM words WHERE id = ?", (word_id,))
+    if not w:
+        raise ValueError("Unknown word")
+    have = db.get_json("SELECT data FROM word_forms WHERE word_id = ?", (word_id,))
+    if have:
+        return have
+    vf_props = {k: {"type": "string"} for k in ("base", "past", "past_participle", "ing", "third_person")}
+    schema = {"type": "object", "properties": {
+        "self_when": {"type": "string"},
+        "verb_forms": {"type": "object", "properties": vf_props, "required": list(vf_props)},
+        "family": {"type": "array", "maxItems": 4, "items": {"type": "object", "properties": {
+            "word": {"type": "string"}, "pos": {"type": "string"}, "when": {"type": "string"},
+            "example": {"type": "string"}}, "required": ["word", "pos", "when", "example"]}}},
+        "required": ["self_when", "verb_forms", "family"]}
+    res = None
+    for _ in range(2):
+        try:
+            res = await llm.chat([{"role": "user", "content": prompts.word_forms(w["word"], w["pos"], w["meaning_en"])}],
+                                 schema=schema, temperature=0.2, num_predict=500, model=config.EXAMPLES_MODEL)
+            break
+        except llm.LLMError as e:
+            if "invalid JSON" not in str(e):
+                raise
+    if not res:
+        raise llm.LLMError("The AI could not make the word forms – try again later.")
+    is_verb = (w["pos"] or "") in ("verb", "phrase", "") and not (w["pos"] == "phrase" and len(_norm_words(w["word"])) > 1
+                                                                 and _norm_words(w["word"])[0] in _STOP)
+    head = (_norm_words(w["word"]) or [""])[0]
+    family, seen = [], {w["word"].lower()}
+    for f in res.get("family") or []:
+        fw = " ".join(_norm_words(f.get("word") or ""))
+        ex = (f.get("example") or "").strip()
+        pre = min(4, len(head) - 1) if len(head) > 3 else len(head)
+        if (not fw or fw in seen or len(fw.split()) > 2 or fw in _forms(head) or not fw.startswith(head[:pre])
+                or not re.search(rf"\b{re.escape(fw)}\b", ex.lower()) or _URDU_SCRIPT.search(ex + (f.get("when") or ""))):
+            continue
+        seen.add(fw)
+        family.append({"word": fw, "pos": (f.get("pos") or "").strip().lower(), "when": (f.get("when") or "").strip(),
+                       "example": ex})
+    data = {"self_when": _fix_ur((res.get("self_when") or "").strip()),
+            "verb_forms": _clean_verb_forms(w["word"], res.get("verb_forms")) if is_verb else None,
+            "family": family}
+    db.execute("INSERT OR REPLACE INTO word_forms(word_id, data) VALUES (?, ?)", (word_id, json.dumps(data)))
+    return data
+
+
+def forms_state(word_id: int, retry: bool = False) -> dict:
+    data = db.get_json("SELECT data FROM word_forms WHERE word_id = ?", (word_id,))
+    if data:
+        return {"forms": data, "generating": False}
+    key = f"fo{word_id}"
+    if retry:
+        _gave_up.pop(key, None)
+    running = key not in _gave_up and _start(key, lambda: word_forms(word_id), lambda r: bool(r))
+    return {"forms": None, "generating": running}
+
+
+def queue_word_extras(word_id: int) -> None:
+    """A new word: make its first 3 sentences and its forms in the background."""
+    async def both():
+        await word_examples(word_id, 3)
+        return await word_forms(word_id)
+    _start(f"new{word_id}", both, lambda r: True)
+
+
+async def idle_worker() -> None:
+    """While nobody uses the AI, keep making sentences and forms for every Word Bank word (newest first)."""
+    failed: set[int] = set()
+    while True:
+        await asyncio.sleep(20)
+        try:
+            if not llm.idle(90) or _jobs:
+                continue
+            rows = db.rows("SELECT w.id, w.example, w.word, "
+                           "(SELECT data FROM word_examples e WHERE e.word_id = w.id) ex, "
+                           "(SELECT 1 FROM word_forms f WHERE f.word_id = w.id) fo "
+                           "FROM word_progress p JOIN words w ON w.id = p.word_id ORDER BY p.last_seen DESC, w.id DESC")
+            todo = next((r for r in rows if r["id"] not in failed and
+                         (len(json.loads(r["ex"]) if r["ex"] else []) < 3 or not r["fo"])), None)
+            if not todo:
+                continue
+            wid = todo["id"]
+
+            async def work():
+                ex = await word_examples(wid, 3)
+                fo = await word_forms(wid)
+                return len(ex) >= 3 and bool(fo)
+            ok = await llm.run_in_background(work(), None)
+            if ok is False:
+                failed.add(wid)
+        except llm.LLMError:
+            if "todo" in locals() and todo:
+                failed.add(todo["id"])
+        except Exception as e:  # never let the helper die
+            print(f"[idle] {e}")
+
+
+async def _correct_only(sentences: list[str], models=None) -> list[str]:
     """Keep the sentences that both models call correct English: each one alone lets some mistakes through."""
     schema = {"type": "object", "properties": {"checks": {"type": "array", "items": {"type": "object", "properties": {
         "n": {"type": "integer"}, "correct": {"type": "boolean"}}, "required": ["n", "correct"]}}}, "required": ["checks"]}
-    for model in (config.LLM_MODEL, config.EXAMPLES_MODEL):
+    for model in models or (config.LLM_MODEL, config.EXAMPLES_MODEL):
         if not sentences:
             break
         try:
@@ -1603,6 +1804,7 @@ async def add_own_word(text: str) -> dict:
     db.execute("INSERT OR IGNORE INTO word_progress(word_id, first_seen, last_seen, next_review) VALUES (?, ?, ?, ?)",
                (known["id"], t, t, (date.today() + timedelta(days=1)).isoformat()))
     first = db.one("SELECT first_seen FROM word_progress WHERE word_id = ?", (known["id"],))["first_seen"]
+    queue_word_extras(known["id"])  # its sentences and forms come in the background
     return {"id": known["id"], "word": known["word"], "already": first != t or known["source"] != "mine", "first_seen": first}
 
 
@@ -1610,7 +1812,8 @@ def delete_own_word(word_id: int) -> dict:
     w = db.one("SELECT source FROM words WHERE id = ?", (word_id,))
     if not w or w["source"] != "mine":
         raise ValueError("Only words you added yourself can be deleted.")
-    for q in ("DELETE FROM word_examples WHERE word_id = ?", "DELETE FROM word_attempts WHERE word_id = ?",
+    for q in ("DELETE FROM word_examples WHERE word_id = ?", "DELETE FROM word_forms WHERE word_id = ?",
+              "DELETE FROM word_attempts WHERE word_id = ?",
               "DELETE FROM word_progress WHERE word_id = ?", "DELETE FROM words WHERE id = ?"):
         db.execute(q, (word_id,))
     return {"ok": True}

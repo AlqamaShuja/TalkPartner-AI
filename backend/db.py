@@ -85,6 +85,8 @@ CREATE TABLE IF NOT EXISTS read_marks (kind TEXT, item TEXT, day TEXT, PRIMARY K
 
 -- example sentences per word for the Word Bank, made by the AI once and kept
 CREATE TABLE IF NOT EXISTS word_examples (word_id INTEGER PRIMARY KEY, data TEXT);
+-- verb forms (add, added, added) and word family (eloquent, eloquently, eloquence), made once by the AI
+CREATE TABLE IF NOT EXISTS word_forms (word_id INTEGER PRIMARY KEY, data TEXT);
 
 -- AI topic/roleplay suggestions, cached per day
 CREATE TABLE IF NOT EXISTS suggestions (day TEXT, kind TEXT, data TEXT, PRIMARY KEY (day, kind));

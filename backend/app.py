@@ -20,6 +20,7 @@ async def lifespan(_app):
     db.init()
     threading.Thread(target=speech.warmup, args=(db.get_settings().get("stt_model"),), daemon=True).start()
     asyncio.create_task(llm.warmup())
+    asyncio.create_task(lessons.idle_worker())
     yield
 
 
@@ -142,8 +143,14 @@ def delete_own_word(word_id: int):
 
 
 @app.get("/api/words/{word_id}/examples")
-async def word_examples(word_id: int, n: int = 5):
-    return await lessons.word_examples(word_id, n)
+def word_examples(word_id: int, n: int = 5, more: bool = False):
+    """Sentences made so far; the rest are made in the background (poll again)."""
+    return lessons.examples_state(word_id, n, more)
+
+
+@app.get("/api/words/{word_id}/forms")
+def word_forms(word_id: int, retry: bool = False):
+    return lessons.forms_state(word_id, retry)
 
 
 @app.get("/api/stats")

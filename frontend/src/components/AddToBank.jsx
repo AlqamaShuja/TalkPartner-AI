@@ -13,15 +13,14 @@ export function useAddToBank() {
     const word = text.trim()
     if (!word || adding) return null
     setAdding(true)
-    const key = `add-${word}`
-    message.loading({ key, content: `Adding “${word}” – the AI is writing its meaning…`, duration: 0 })
     try {
       const r = await api.addWord(word)
-      message.success({ key, content: r.already ? `“${r.word}” is already in your Word Bank.` : `“${r.word}” added to your Word Bank.` })
+      message.success(r.already ? `“${r.word}” is already in your Word Bank.`
+        : `“${r.word}” added to your Word Bank – its sentences are being made in the background.`)
       window.dispatchEvent(new Event(BANK_CHANGED))
       return r
     } catch (e) {
-      message.error({ key, content: e.message, duration: 6 })
+      message.error(e.message, 6)
       return null
     } finally {
       setAdding(false)

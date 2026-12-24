@@ -236,6 +236,23 @@ def own_word(word: str, level: str) -> str:
     )
 
 
+def word_forms(word: str, pos: str, meaning: str) -> str:
+    return (
+        f"An English learner (native Urdu speaker) is learning \"{word}\" ({pos or 'word'}: {meaning}).\n"
+        f"- self_when: when to use \"{word}\" itself - one short line in very simple English: its type (verb, noun, "
+        f"adjective, adverb or phrase) and what it does in a sentence, written for THIS word only.\n"
+        "- verb_forms: ONLY if it is a verb or a phrasal verb: base (V1), past (V2), past_participle (V3), "
+        "ing, third_person (he/she form). For a phrasal verb give the whole phrase, e.g. come across / came across / "
+        "come across / coming across / comes across. If it is not a verb, all empty strings.\n"
+        "- family: up to 4 other COMMON words of the same word family with a different type, e.g. eloquent -> "
+        "eloquently (adverb), eloquence (noun); decide -> decision (noun), decisive (adjective). Not the word itself, "
+        "not its verb forms, only real words people use. For each: word, pos, when (one short simple line: "
+        "when to use it instead of the main word, e.g. 'adverb: says HOW someone does something'), and example "
+        "(a short, natural sentence using it). Empty list if there are none.\n"
+        "Everything in simple English."
+    )
+
+
 def check_examples(sentences: list[str]) -> str:
     return ("You are a strict English teacher checking example sentences for learners. For each numbered sentence "
             "decide if a careful native speaker would say it exactly like this: correct grammar, the word's normal "
