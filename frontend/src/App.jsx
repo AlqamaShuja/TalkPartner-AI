@@ -12,6 +12,7 @@ import { api } from './api'
 import { agoLabel, shortDay } from './dates'
 import { useLoad } from './hooks'
 import { SelectionToBank } from './components/AddToBank'
+import HelpChat from './components/HelpChat'
 import Conversation from './pages/Conversation'
 import Dashboard from './pages/Dashboard'
 import Feedback from './pages/Feedback'
@@ -179,6 +180,8 @@ export default function App() {
         </Header>
         <Content>
           <SelectionToBank />
+          <HelpChat page={String(MENU.find((m) => m.key === page)?.label || '').replace(/^\d+\.\s*/, '')}
+            lifted={page === 'reading'} />
           {problems.length > 0 && (
             <div style={{ maxWidth: 920, margin: '16px auto 0', padding: '0 20px' }}>
               <Alert type="warning" showIcon title="Setup needed"

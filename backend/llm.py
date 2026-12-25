@@ -127,6 +127,69 @@ async def _chat(messages, schema, temperature, num_predict, model, repeat_penalt
         raise LLMError(f"Model returned invalid JSON: {content[:200]}") from e
 
 
+async def stream_chat(messages, temperature=0.4, num_predict=450, model=None):
+    """Like chat(), but yields the answer piece by piece as the model writes it (plain text only)."""
+    global _busy, _last_interactive
+    import time
+    _cancel_background()
+    _busy += 1
+    _last_interactive = time.monotonic()
+    model = model or config.LLM_MODEL
+    payload = {
+        "model": model, "messages": messages, "stream": True,
+        "keep_alive": config.LLM_KEEP_ALIVE if model == config.LLM_MODEL else "5m",
+        "options": {"temperature": temperature, "num_predict": num_predict, "num_ctx": config.LLM_CTX},
+    }
+    stuck = 0
+    try:
+        while True:
+            got_any = False
+            try:
+                async with httpx.AsyncClient(timeout=httpx.Timeout(INTERACTIVE_TIMEOUT, connect=5)) as client:
+                    async with client.stream("POST", f"{config.OLLAMA_URL}/api/chat", json=payload) as r:
+                        if r.status_code == 404:
+                            raise LLMError(f"Model '{model}' not found. Run:  ollama pull {model}")
+                        if r.status_code != 200:
+                            raise LLMError(f"Ollama error {r.status_code}: {(await r.aread())[:300]!r}")
+                        lines = r.aiter_lines()
+                        while True:
+                            try:
+                                # the first piece can wait on a model load: watch for a frozen swap like chat() does
+                                line = await (asyncio.wait_for(lines.__anext__(), STUCK_AFTER) if not got_any
+                                              else lines.__anext__())
+                            except StopAsyncIteration:
+                                return
+                            except asyncio.TimeoutError:
+                                loaded = await _loaded_models()
+                                if loaded is not None and model not in loaded:
+                                    raise _Stuck()
+                                line = await lines.__anext__()
+                            if not line:
+                                continue
+                            d = json.loads(line)
+                            piece = (d.get("message") or {}).get("content", "")
+                            if piece:
+                                got_any = True
+                                yield piece
+                            if d.get("done"):
+                                return
+            except _Stuck:
+                stuck += 1
+                if stuck > 2:
+                    raise LLMError("The AI engine is stuck. Please restart Ollama from the tray, then ask again.")
+                print(f"[llm] {model} is not loading - unsticking Ollama (stream)")
+                await _recover(hard=stuck == 2)
+            except httpx.ConnectError as e:
+                if not got_any and await _wait_up(10):
+                    continue
+                raise LLMError("Ollama is not running. Start the Ollama app, then try again.") from e
+            except httpx.TimeoutException as e:
+                raise LLMError("The AI took too long to answer. Please ask again.") from e
+    finally:
+        _busy -= 1
+        _last_interactive = time.monotonic()
+
+
 # ------------------------------------------------------------------ stuck-engine watchdog
 STUCK_AFTER = 60   # seconds without the requested model showing up as loaded = Ollama froze while loading it
 

@@ -135,3 +135,48 @@ mark.diff-new { background: #d3f9d8; color: #2b8a3e; font-weight: 600; padding: 
 .wb-verb-forms { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; }
 .wb-vf { display: flex; flex-direction: column; }
 .wb-family { margin-top: 6px; }
+
+/* 'Ask a teacher' chat bubble, bottom right of every page */
+.help-chat {
+  position: fixed; right: 24px; z-index: 900;
+  width: min(390px, calc(100vw - 32px)); height: min(580px, calc(100vh - 110px));
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; border: 1px solid #dfe4f2; border-radius: 18px;
+  box-shadow: 0 18px 48px rgba(30, 45, 90, 0.22);
+  animation: help-in 0.18s ease-out;
+}
+@keyframes help-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+.help-chat-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+  padding: 14px 12px 12px 18px; color: #fff;
+  background: linear-gradient(135deg, #3b5bdb 0%, #5f3dc4 100%);
+}
+.help-chat-head .ant-btn { color: #fff; }
+.help-chat-head .ant-btn:hover { background: rgba(255, 255, 255, 0.16) !important; color: #fff !important; }
+.help-chat-head .ant-btn:disabled { color: rgba(255, 255, 255, 0.45); }
+.help-chat-title { font-weight: 600; font-size: 16px; }
+.help-chat-sub { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+.help-chat-body { flex: 1; overflow-y: auto; padding: 14px; background: #f7f8fc; display: flex; flex-direction: column; gap: 10px; }
+.help-chat-empty { color: #3d4658; font-size: 14px; }
+.help-chat-chip {
+  display: block; width: 100%; text-align: left; cursor: pointer; margin-bottom: 6px;
+  padding: 8px 12px; border-radius: 12px; border: 1px solid #d5dcf5; background: #fff; color: #3b5bdb; font-size: 13px;
+}
+.help-chat-chip:hover { background: #edf2ff; }
+.help-msg { max-width: 88%; padding: 9px 13px; border-radius: 14px; font-size: 14px; line-height: 1.55; word-wrap: break-word; }
+.help-msg.user { align-self: flex-end; background: #3b5bdb; color: #fff; border-bottom-right-radius: 4px; white-space: pre-wrap; }
+.help-msg.bot { align-self: flex-start; background: #fff; border: 1px solid #e3e7f0; color: #1f2633; border-bottom-left-radius: 4px; }
+.help-msg.bot p { margin: 0 0 6px; }
+.help-msg.bot p:last-child { margin-bottom: 0; }
+.help-msg.bot ul { margin: 2px 0 6px; padding-left: 18px; }
+.help-msg.bot b { color: #3b5bdb; }
+.help-msg-tools { margin: 2px -6px -4px; }
+.help-error { color: #c92a2a; font-size: 13px; margin-top: 4px; }
+.help-typing { display: inline-flex; gap: 4px; padding: 4px 0; }
+.help-typing i { width: 7px; height: 7px; border-radius: 50%; background: #9aa5c4; animation: help-dot 1.2s infinite ease-in-out; }
+.help-typing i:nth-child(2) { animation-delay: 0.15s; }
+.help-typing i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes help-dot { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+.help-chat-foot { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid #e8ebf2; background: #fff; }
+.help-chat-foot textarea { border-radius: 12px; }
+.select-to-bank .ant-btn + .ant-btn { margin-left: 6px; }

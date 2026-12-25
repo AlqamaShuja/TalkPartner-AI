@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import config, db, lessons, llm, speech
+from . import config, db, lessons, llm, prompts, speech
 
 
 @asynccontextmanager
@@ -340,6 +340,31 @@ async def chat(body: ChatIn):
     return await lessons.converse(body.mode, body.context_id, body.history, body.text, body.plan_day)
 
 
+class HelperIn(BaseModel):
+    messages: list[dict] = []   # [{role: user|assistant, content}], the newest last
+    page: str = ""
+
+
+@app.post("/api/helper")
+async def helper(body: HelperIn):
+    """'Ask a teacher' chat: streams the answer as plain text; a line starting with \\u0000 carries an error."""
+    msgs = [{"role": m.get("role"), "content": str(m.get("content") or "")[:2000]}
+            for m in body.messages if m.get("role") in ("user", "assistant") and m.get("content")][-10:]
+    if not msgs or msgs[-1]["role"] != "user":
+        raise HTTPException(400, "Ask a question first")
+    full = prompts.helper_messages(db.get_settings().get("level", "A1"), body.page[:120], msgs)
+
+    async def gen():
+        try:
+            async for piece in llm.stream_chat(full, model=config.EXAMPLES_MODEL):
+                yield piece
+        except llm.LLMError as e:
+            yield "\u0000" + str(e)
+
+    return StreamingResponse(gen(), media_type="text/plain; charset=utf-8",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
 @app.post("/api/session/finish")
 async def finish():
     return await lessons.finish_session()
@@ -367,7 +392,7 @@ def export_csv(what: str):
 
 
 # ---------------------------------------------------------------- speech
-SOURCES = {"words", "topic", "roleplay", "free", "reading", "mictest", "twister", "pron", "patterns"}
+SOURCES = {"words", "topic", "roleplay", "free", "reading", "mictest", "twister", "pron", "patterns", "helper"}
 
 
 def _save_recording(data: bytes, source: str, text: str) -> str:

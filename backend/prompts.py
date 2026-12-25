@@ -1,3 +1,4 @@
+import re
 """
 All instructions sent to the local LLM live here. Edit freely: changes apply after restarting start.bat.
 
@@ -371,3 +372,60 @@ def daily_feedback(level: str, said: list[str], attempts: list[dict], reading_re
         "tips (2-3 concrete things to practise tomorrow), summary_ur (2-3 short encouraging sentences in very simple English), "
         "spoken_summary (2 warm sentences in English to say out loud)."
     )
+
+
+_ROMAN_URDU = re.compile(
+    r"\b(hai|hain|kya|kia|mein|mujhe|mujhy|ka|ki|ko|ke|nahi|nahin|nhi|kaise|kese|kaisy|kehte|kehtay|bolte|matlab|"
+    r"farq|aur|or|kyun|kyu|q|kab|kahan|tha|thi|gaya|gayi|raha|rahi|hota|hoti|karna|krna|kro|karo|batao|btao|"
+    r"samjhao|smjhao|ye|yeh|wo|woh|hum|tum|aap|apna|mera|meri)\b", re.I)
+
+
+def is_roman_urdu(text: str) -> bool:
+    words = re.findall(r"[A-Za-z']+", text)
+    return len(words) > 0 and len(_ROMAN_URDU.findall(text)) >= max(2, len(words) // 4)
+
+
+def helper_messages(level: str, page: str, history: list[dict]) -> list[dict]:
+    """The 'Ask a teacher' chat bubble: short, clear answers to the learner's own English questions."""
+    where = f" The learner is now on this page of the app: {page}." if page else ""
+    system = (
+        f"You are the friendly English teacher inside TalkPartner, an app where a Pakistani learner (level {level}) "
+        f"practises spoken English.{where} The learner asks you about English: what a word or phrase means, grammar, "
+        "which word to use, the difference between two words, pronunciation, or whether their own sentence is correct.\n"
+        f"Answer in simple, clear English that a {level} learner understands: short sentences, everyday words. "
+        "Never use Urdu or Hindi words or script. Keep it short: a few sentences of explanation and 2 or 3 example "
+        "sentences, each on its own line starting with '- '. Put **bold** around the key word or rule. "
+        "Only correct a sentence when the learner wrote one; then give the right sentence and one short line on why. "
+        "When the learner asks a follow-up (like 'one more example' or 'and this one?'), it is about the word or rule "
+        "you were just talking about: keep using that word or rule. For pronunciation write the sound simply, with the "
+        "stressed part in CAPITALS (like VEJ-tuh-bul). If you are not sure, say so - never invent a rule. "
+        "You only help with English: if the learner asks about something else, say so kindly in one sentence and "
+        "offer to help them talk about it in English. Do not start with 'Great question'.\n"
+        "Get these common mistakes right: 'I am agree' is wrong because agree is already a verb - never put "
+        "am/is/are before a normal verb (I agree, I know, I want). 'Discuss about' is wrong: discuss has no 'about'. "
+        "'He go' is wrong: he/she/it + verb-s (he goes). 'Did you went' is wrong: after did use the base verb "
+        "(did you go). 'Since two hours' is wrong: for + length of time, since + starting point. "
+        "'I have seen him yesterday' is wrong: with yesterday/last week use past simple (I saw him yesterday)."
+    )
+    shots = [
+        {"role": "user", "content": "Is 'He don't like tea' correct?"},
+        {"role": "assistant", "content": "Not quite. With **he, she, it** we use **doesn't**, not don't.\n"
+         "Say: **He doesn't like tea.**\n- She doesn't eat meat.\n- It doesn't work."},
+        {"role": "user", "content": "Give me one more example about my home."},
+        {"role": "assistant", "content": "Sure, with **doesn't**:\n- My brother doesn't wash the dishes at home."},
+    ]
+    msgs = [{"role": "system", "content": system}, *shots, *history]
+    last = history[-1]["content"] if history else ""
+    from .verbs import facts_for
+    facts = facts_for(last)
+    if facts:
+        msgs.insert(-1, {"role": "system", "content": (
+            "Correct verb forms (base - past simple V2 - past participle V3). Use exactly these if verb forms come up:\n"
+            + "\n".join(facts))})
+    if is_roman_urdu(last):
+        msgs.insert(-1, {"role": "system", "content": (
+            "The next message is written in Roman Urdu (Urdu in English letters). If it asks about English words or "
+            "grammar, answer that in English. If it asks you to translate an Urdu sentence into English, do not guess - "
+            "your Urdu is not good enough: say you can't translate Urdu well, and ask the learner to try saying it in "
+            "English, even with mistakes, so you can correct it.")})
+    return msgs
