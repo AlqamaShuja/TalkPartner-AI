@@ -708,12 +708,17 @@ def patterns_view() -> dict:
         p["read"] = p["id"] in read
     t = db.today()
     row = db.one("SELECT pattern_id FROM pattern_days WHERE day = ?", (t,))
-    today = row["pattern_id"] if row and any(p["id"] == row["pattern_id"] for p in items) else None
+    by_id = {p["id"]: p for p in items}
+    today = row["pattern_id"] if row and row["pattern_id"] in by_id else None
+    # a pattern already marked as read (or learned) is not opened again: the page starts on a fresh one
+    if today and (by_id[today]["read"] or by_id[today]["learned"]):
+        today = None
     if not today:
         level = db.get_settings()["level"]
         start = config.LEVELS.index(level) if level in config.LEVELS else 0
         order = sorted(items, key=lambda p: (config.LEVELS.index(p["level"]) < start, config.LEVELS.index(p["level"])))
-        nxt = next((p for p in order if not p["learned"]), order[0])
+        nxt = (next((p for p in order if not p["learned"] and not p["read"]), None)
+               or next((p for p in order if not p["learned"]), order[0]))
         today = nxt["id"]
         db.execute("INSERT OR REPLACE INTO pattern_days(day, pattern_id) VALUES (?, ?)", (t, today))
     return {"today": today, "goal": PATTERN_GOAL, "patterns": items}
