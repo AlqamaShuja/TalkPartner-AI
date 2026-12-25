@@ -13,7 +13,7 @@ export default function SpeakButton({ text, opts, as = 'button', children, size 
   const mine = state.text === text && state.status !== 'idle'
   const loading = mine && state.status === 'loading'
   const playing = mine && state.status === 'playing'
-  const icon = loading ? <LoadingOutlined /> : playing ? <PauseCircleFilled style={{ color: '#3b5bdb' }} /> : <SoundOutlined />
+  const icon = loading ? <LoadingOutlined /> : playing ? <PauseCircleFilled style={{ color: 'var(--tp-primary)' }} /> : <SoundOutlined />
   const onClick = (e) => {
     e.stopPropagation()
     speaker.toggle(text, opts)

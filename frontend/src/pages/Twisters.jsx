@@ -82,14 +82,14 @@ function TwisterCard({ t, onResult }) {
         <Segmented value={step} onChange={changeStep} disabled={voice.state !== 'idle'}
           options={STEPS.map((s, i) => ({
             value: i,
-            label: <span>{passed(t, i) && <CheckCircleFilled style={{ color: '#389e0d' }} />} {s.name}</span>,
+            label: <span>{passed(t, i) && <CheckCircleFilled style={{ color: 'var(--tp-green)' }} />} {s.name}</span>,
           }))} />
         <SpeakButton text={t.text} opts={{ speed: STEPS[step].speed }} size="large" type="default">Listen</SpeakButton>
         <MicButton state={voice.state} level={voice.level} onStart={speak} onStop={voice.stop} />
       </Flex>
 
       {clip && (
-        <Flex gap={10} align="center" wrap style={{ marginTop: 12, background: '#f6f8ff', borderRadius: 8, padding: '8px 12px' }}>
+        <Flex gap={10} align="center" wrap style={{ marginTop: 12, background: 'var(--tp-soft)', borderRadius: 8, padding: '8px 12px' }}>
           <VoiceClip url={clip.url} />
           <Typography.Text type="secondary" style={{ fontSize: 13 }}>The AI heard:</Typography.Text>
           <Typography.Text>“{clip.text}”</Typography.Text>

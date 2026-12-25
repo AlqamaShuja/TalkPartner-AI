@@ -22,8 +22,8 @@ function ProVersion({ data }) {
   return (
     <div className="pro-box">
       <Flex align="center" gap={8} style={{ marginBottom: 6 }}>
-        <RocketOutlined style={{ color: '#7048e8' }} />
-        <Typography.Text strong style={{ color: '#5f3dc4' }}>Speak like a pro (B2 / C1)</Typography.Text>
+        <RocketOutlined style={{ color: 'var(--tp-violet)' }} />
+        <Typography.Text strong style={{ color: 'var(--tp-violet)' }}>Speak like a pro (B2 / C1)</Typography.Text>
       </Flex>
       <Flex align="start" gap={6}>
         <SpeakButton text={data.natural} opts={{ speed: 0.9 }} />
@@ -114,7 +114,7 @@ function WordCard({ w, review, onDone, mode }) {
             {w.pos && <Tag>{w.pos}</Tag>}
             <Tag color="geekblue">{w.level}</Tag>
             {review && <Tag color="purple">review</Tag>}
-            {done && <CheckCircleFilled style={{ color: '#52c41a', fontSize: 18 }} />}
+            {done && <CheckCircleFilled style={{ color: 'var(--tp-green)', fontSize: 18 }} />}
           </Flex>
           {w.pronunciation && <Typography.Text type="secondary">/{w.pronunciation}/</Typography.Text>}
         </div>
@@ -151,7 +151,7 @@ function WordCard({ w, review, onDone, mode }) {
       </Flex>
 
       {clip && canSpeak && (
-        <Flex gap={10} align="center" wrap style={{ marginTop: 10, background: '#f6f8ff', borderRadius: 8, padding: '8px 12px' }}>
+        <Flex gap={10} align="center" wrap style={{ marginTop: 10, background: 'var(--tp-soft)', borderRadius: 8, padding: '8px 12px' }}>
           <VoiceClip url={clip.url} />
           <Typography.Text type="secondary" style={{ fontSize: 13 }}>The AI heard:</Typography.Text>
           <Typography.Text style={{ fontSize: 15 }}>“{clip.text}”</Typography.Text>

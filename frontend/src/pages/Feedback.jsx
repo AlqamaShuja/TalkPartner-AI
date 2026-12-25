@@ -28,7 +28,7 @@ export default function Feedback({ today, refresh, go }) {
     return (
       <div className="page">
         <Result
-          icon={<RiseOutlined style={{ color: '#3b5bdb' }} />}
+          icon={<RiseOutlined style={{ color: 'var(--tp-primary)' }} />}
           title="Finish today's practice?"
           subTitle="The AI looks at everything you said today and gives a score, your mistakes and tips for tomorrow."
           extra={<Button type="primary" size="large" loading={loading} onClick={finish}>Get my feedback</Button>}

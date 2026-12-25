@@ -31,7 +31,7 @@ export default function PendingLessons({ pending, today, openLesson, limit = 3, 
                 const s = p.steps[k]
                 return (
                   <Button key={k} size="small" type={s.complete ? 'text' : 'default'} title={p[k] || undefined}
-                    icon={s.complete ? <CheckCircleFilled style={{ color: '#389e0d' }} /> : undefined}
+                    icon={s.complete ? <CheckCircleFilled style={{ color: 'var(--tp-green)' }} /> : undefined}
                     onClick={() => openLesson(p.day, k)}>
                     {label} {detail(s)}
                   </Button>

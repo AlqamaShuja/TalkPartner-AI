@@ -153,7 +153,7 @@ function Quiz({ u, onSaved }) {
       </Flex>
       {picked && (
         <Flex gap={10} align="center" wrap justify="center">
-          <Typography.Text strong style={{ color: picked === q.answer ? '#389e0d' : '#cf1322' }}>
+          <Typography.Text strong style={{ color: picked === q.answer ? 'var(--tp-green)' : 'var(--tp-red)' }}>
             {picked === q.answer ? 'Correct!' : `It was “${u.kind === 'pairs' ? q.answer : ED[q.answer]}”.`}
           </Typography.Text>
           {u.kind === 'pairs' && q.options.map((o) => <SpeakButton key={o} as="tag" text={o} opts={{ speed: 0.8 }}>{o}</SpeakButton>)}

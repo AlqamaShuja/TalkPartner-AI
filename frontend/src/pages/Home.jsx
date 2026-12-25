@@ -68,7 +68,7 @@ export default function Home({ settings, today, todayLoading, todayError, stats,
           items={steps.map((s) => ({
             title: <a onClick={() => go(s.key)}>{s.title}</a>,
             content: s.description,
-            icon: s.done ? <CheckCircleFilled style={{ color: '#52c41a' }} /> : undefined,
+            icon: s.done ? <CheckCircleFilled style={{ color: 'var(--tp-green)' }} /> : undefined,
           }))}
         />
         <Button type="primary" size="large" onClick={() => go(steps[current === -1 ? 0 : current].key)}>

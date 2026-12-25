@@ -221,7 +221,7 @@ export default function Conversation({ mode, today, settings, go, refresh }) {
               <div className={`bubble-row ${m.role}`}>
                 <div className={`bubble ${m.role}`}>
                   {m.role === 'assistant' && (
-                    <Typography.Text strong style={{ display: 'block', fontSize: 12, color: '#3b5bdb' }}>{persona}</Typography.Text>
+                    <Typography.Text strong style={{ display: 'block', fontSize: 12, color: 'var(--tp-primary)' }}>{persona}</Typography.Text>
                   )}
                   {m.content}
                   {m.role === 'assistant' && (
@@ -245,7 +245,7 @@ export default function Conversation({ mode, today, settings, go, refresh }) {
                 <div className="correction">
                   ✏️ <b>Better:</b> {m.better}
                   <SpeakButton text={m.better} opts={{ speed: 0.9 }} />
-                  {m.correction && <div style={{ color: '#7a5b00' }}>{m.correction}</div>}
+                  {m.correction && <div style={{ color: 'var(--tp-warn-ink)' }}>{m.correction}</div>}
                 </div>
               )}
             </div>
@@ -255,7 +255,7 @@ export default function Conversation({ mode, today, settings, go, refresh }) {
           )}
         </div>
 
-        <Flex gap={12} align="center" style={{ borderTop: '1px solid #eef0f5', paddingTop: 12 }}>
+        <Flex gap={12} align="center" style={{ borderTop: '1px solid var(--tp-border-soft)', paddingTop: 12 }}>
           {canSpeak && <MicButton state={voice.state} level={voice.level} onStart={talk} onStop={voice.stop} disabled={!started || thinking} />}
           {speaking && <Button icon={<PauseCircleOutlined />} onClick={() => speaker.stop()}>Stop voice</Button>}
           {canType && <><Input

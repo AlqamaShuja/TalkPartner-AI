@@ -132,7 +132,7 @@ function Practice({ p, goal, mode, onProgress }) {
         {!canType && checking && <Typography.Text type="secondary"><Spin size="small" /> Checking…</Typography.Text>}
       </Flex>
       {clip && canSpeak && (
-        <Flex gap={10} align="center" wrap style={{ marginTop: 10, background: '#f6f8ff', borderRadius: 8, padding: '8px 12px' }}>
+        <Flex gap={10} align="center" wrap style={{ marginTop: 10, background: 'var(--tp-soft)', borderRadius: 8, padding: '8px 12px' }}>
           <VoiceClip url={clip.url} />
           <Typography.Text type="secondary" style={{ fontSize: 13 }}>The AI heard:</Typography.Text>
           <Typography.Text>“{clip.text}”</Typography.Text>
@@ -261,8 +261,8 @@ export default function Patterns({ settings }) {
           label: <span><b>{lv}</b> · {LEVEL_NAMES[lv]} <Typography.Text type="secondary">({ps.filter((p) => p.learned).length}/{ps.length})</Typography.Text></span>,
           children: ps.map((p) => (
             <Flex key={p.id} className={`pattern-row ${p.id === shownId ? 'active' : ''}`} align="center" gap={10} wrap onClick={() => open(p.id)}>
-              {p.learned ? <CheckCircleFilled title="Learned" style={{ color: '#389e0d' }} />
-                : p.read ? <EyeOutlined title="Read" style={{ color: '#3b5bdb' }} /> : <span className="pattern-dot" />}
+              {p.learned ? <CheckCircleFilled title="Learned" style={{ color: 'var(--tp-green)' }} />
+                : p.read ? <EyeOutlined title="Read" style={{ color: 'var(--tp-primary)' }} /> : <span className="pattern-dot" />}
               <Formula text={p.formula} size="small" />
               <Typography.Text type="secondary" style={{ marginLeft: 'auto' }}>{p.meaning}</Typography.Text>
             </Flex>

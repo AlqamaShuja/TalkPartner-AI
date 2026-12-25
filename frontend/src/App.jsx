@@ -4,9 +4,10 @@ import {
   AudioOutlined,
   ProfileOutlined,
   SoundOutlined,
-  ReadOutlined, SettingOutlined, StarOutlined, TrophyOutlined, WechatOutlined,
+  ReadOutlined, SettingOutlined, StarOutlined, TrophyOutlined, WechatOutlined, MoonOutlined, SunOutlined,
 } from '@ant-design/icons'
-import { Alert, Button, Flex, Layout, Menu, Progress, Spin, Tag, Typography } from 'antd'
+import { Alert, Button, Flex, Layout, Menu, Progress, Spin, Switch, Tag, Tooltip, Typography } from 'antd'
+import { useTheme } from './theme'
 import { useCallback, useEffect, useState } from 'react'
 import { api } from './api'
 import { agoLabel, shortDay } from './dates'
@@ -78,6 +79,7 @@ function usePracticeTimer(day, active) {
 
 export default function App() {
   const [{ page, day: pastDay }, setView] = useState(readHash)
+  const { dark, toggle: toggleTheme } = useTheme()
   const settings = useLoad(api.settings)
   const today = useLoad(api.today)
   const status = useLoad(api.status)
@@ -155,26 +157,32 @@ export default function App() {
   return (
     <Layout style={{ minHeight: '100vh' }}>
       <Sider theme="light" width={220} breakpoint="lg" collapsedWidth={0}
-        style={{ borderRight: '1px solid #e8ebf2', position: 'sticky', top: 0, height: '100vh', overflowY: 'auto', zIndex: 20 }}>
+        style={{ borderRight: '1px solid var(--tp-border)', position: 'sticky', top: 0, height: '100vh', overflowY: 'auto', zIndex: 20 }}>
         <Flex align="center" gap={8} style={{ padding: '18px 20px' }}>
-          <BookOutlined style={{ fontSize: 22, color: '#3b5bdb' }} />
+          <BookOutlined style={{ fontSize: 22, color: 'var(--tp-primary)' }} />
           <Typography.Title level={4} style={{ margin: 0 }}>TalkPartner</Typography.Title>
         </Flex>
         <Menu mode="inline" selectedKeys={[page]} items={MENU} onClick={(e) => go(e.key)} style={{ borderInlineEnd: 0 }} />
       </Sider>
       <Layout>
-        <Header style={{ background: '#fff', borderBottom: '1px solid #e8ebf2', padding: '0 24px', height: 60, position: 'sticky', top: 0, zIndex: 10 }}>
+        <Header style={{ background: 'var(--tp-surface)', borderBottom: '1px solid var(--tp-border)', padding: '0 24px', height: 60, position: 'sticky', top: 0, zIndex: 10 }}>
           <Flex align="center" justify="space-between" style={{ height: '100%' }}>
             <Flex align="center" gap={10}>
               <Typography.Text strong>Hi{s.name ? `, ${s.name}` : ''}!</Typography.Text>
               <Tag color="blue">{s.level} · {s.levels.find((l) => l.code === s.level)?.name}</Tag>
               {stats.data?.streak > 0 && <Tag icon={<FireOutlined />} color="orange">{stats.data.streak} day streak</Tag>}
             </Flex>
+            <Flex align="center" gap={18}>
+            <Tooltip title={dark ? 'Switch to light theme' : 'Switch to dark theme'}>
+              <Switch className="theme-switch" checked={dark} onChange={toggleTheme} aria-label="Dark theme"
+                checkedChildren={<MoonOutlined />} unCheckedChildren={<SunOutlined />} />
+            </Tooltip>
             <Flex align="center" gap={10} style={{ width: 230 }}>
               <Typography.Text type="secondary" style={{ whiteSpace: 'nowrap', fontSize: 13 }}>
                 {minutes} / {DAILY_GOAL_MIN} min
               </Typography.Text>
               <Progress percent={Math.min(100, Math.round((secs / 60 / DAILY_GOAL_MIN) * 100))} size="small" showInfo={false} />
+            </Flex>
             </Flex>
           </Flex>
         </Header>
