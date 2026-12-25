@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response, StreamingRes
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from . import config, db, lessons, llm, prompts, speech
+from . import config, db, helper as help_chat, lessons, llm, prompts, speech
 
 
 @asynccontextmanager
@@ -357,12 +357,24 @@ async def helper(body: HelperIn):
     async def gen():
         try:
             async for piece in llm.stream_chat(full, model=config.EXAMPLES_MODEL):
-                yield piece
+                yield re.sub(r"[\u0600-\u06ff]+", "", piece)  # never Urdu script in the answer
         except llm.LLMError as e:
             yield "\u0000" + str(e)
 
     return StreamingResponse(gen(), media_type="text/plain; charset=utf-8",
                              headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
+
+
+class RomanIn(BaseModel):
+    text: str
+
+
+@app.post("/api/helper/roman")
+async def helper_roman(body: RomanIn):
+    """The teacher's answer with the explanation in Roman Urdu (examples stay in English)."""
+    if not body.text.strip():
+        raise HTTPException(400, "Nothing to translate")
+    return {"text": await help_chat.roman_urdu(body.text[:4000])}
 
 
 @app.post("/api/session/finish")

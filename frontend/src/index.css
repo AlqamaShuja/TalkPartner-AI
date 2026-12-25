@@ -220,3 +220,11 @@ mark.diff-new { background: #d3f9d8; color: #2b8a3e; font-weight: 600; padding: 
 [data-theme='dark'] .help-chat-head { background: linear-gradient(135deg, #3451c7 0%, #5532b0 100%); }
 .theme-switch.ant-switch { background: #c5cbd8; }
 .theme-switch.ant-switch.ant-switch-checked { background: #3b5bdb; }
+
+/* teacher chat: Roman Urdu version of an answer */
+.help-roman { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--tp-soft); border: 1px dashed var(--tp-border); }
+.help-roman-label { font-size: 11px; font-weight: 600; color: var(--tp-muted); margin-bottom: 4px; }
+.help-roman-switch { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; margin-right: 6px; white-space: nowrap; }
+.help-roman-switch .ant-switch { background: rgba(255, 255, 255, 0.35); }
+.help-roman-switch .ant-switch.ant-switch-checked { background: #51cf66; }
+.help-msg-tools { display: flex; align-items: center; gap: 2px; }

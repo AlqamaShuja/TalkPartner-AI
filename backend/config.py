@@ -16,6 +16,8 @@ LLM_MODEL = os.getenv("TP_LLM_MODEL", "qwen2.5:3b")
 UPGRADE_MODEL = os.getenv("TP_UPGRADE_MODEL", "qwen2.5:7b")
 # example sentences in the Word Bank are made once per word and kept: worth the slower, more correct model
 EXAMPLES_MODEL = os.getenv("TP_EXAMPLES_MODEL", "qwen2.5:7b")
+# writes Roman Urdu far better than Qwen: the "Roman Urdu" version of the teacher's answers
+URDU_MODEL = os.getenv("TP_URDU_MODEL", "gemma3:4b")
 LLM_CTX = int(os.getenv("TP_LLM_CTX", "3072"))  # context window; smaller = less GPU memory
 
 # --- Speech to text (faster-whisper) ---

@@ -190,6 +190,17 @@ async def stream_chat(messages, temperature=0.4, num_predict=450, model=None):
         _last_interactive = time.monotonic()
 
 
+async def unload(model: str) -> None:
+    """Free the GPU from a model now (so the next one loads fully on the GPU instead of half on the CPU)."""
+    loaded = await _loaded_models() or []
+    if model in loaded:
+        try:
+            async with httpx.AsyncClient(timeout=20) as client:
+                await client.post(f"{config.OLLAMA_URL}/api/generate", json={"model": model, "keep_alive": 0})
+        except Exception:
+            pass
+
+
 # ------------------------------------------------------------------ stuck-engine watchdog
 STUCK_AFTER = 60   # seconds without the requested model showing up as loaded = Ollama froze while loading it
 

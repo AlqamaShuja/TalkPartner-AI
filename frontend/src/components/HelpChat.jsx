@@ -1,13 +1,14 @@
 import {
-  AudioOutlined, CloseOutlined, LoadingOutlined, MessageOutlined, PlusOutlined, SendOutlined, StopOutlined,
+  AudioOutlined, CloseOutlined, LoadingOutlined, MessageOutlined, PlusOutlined, SendOutlined, StopOutlined, TranslationOutlined,
 } from '@ant-design/icons'
-import { Button, FloatButton, Input, Tooltip, Typography } from 'antd'
+import { Button, FloatButton, Input, Switch, Tooltip, Typography } from 'antd'
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { useVoiceInput } from '../hooks'
 import SpeakButton from './SpeakButton'
 
 export const ASK_EVENT = 'tp-ask-teacher' // window event, detail = text the learner selected on a page
 const STORE = 'tp-helper-chat'
+const ROMAN_KEY = 'tp-helper-roman' // also show every answer in Roman Urdu
 const KEEP = 40 // messages kept between visits
 const SUGGESTIONS = [
   'What is the difference between since and for?',
@@ -57,9 +58,27 @@ export default function HelpChat({ page = '', lifted = false }) {
   const body = useRef(null)
   const input = useRef(null)
   const voice = useVoiceInput()
+  const [roman, setRoman] = useState(() => localStorage.getItem(ROMAN_KEY) === '1')
+  const setMsg = (i, patch) => setMsgs((m) => m.map((x, k) => (k === i ? { ...x, ...patch } : x)))
+
+  /** the answer at index i in Roman Urdu (examples stay English) */
+  const makeRoman = useCallback(async (i, text) => {
+    setMsg(i, { romanBusy: true, romanError: '' })
+    try {
+      const res = await fetch('/api/helper/roman', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }),
+      })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(j.detail || `${res.status} ${res.statusText}`)
+      setMsg(i, { roman: j.text, romanBusy: false, romanHidden: false })
+    } catch (e) {
+      setMsg(i, { romanBusy: false, romanError: e instanceof TypeError ? 'Could not reach the server.' : e.message })
+    }
+  }, [])
 
   useEffect(() => {
-    localStorage.setItem(STORE, JSON.stringify(msgs.filter((m) => !m.error && m.content).slice(-KEEP)))
+    localStorage.setItem(STORE, JSON.stringify(msgs.filter((m) => !m.error && m.content).slice(-KEEP)
+      .map(({ role, content, roman: r }) => ({ role, content, ...(r ? { roman: r } : {}) }))))
   }, [msgs])
 
   useEffect(() => { // keep the newest line in view while it streams
@@ -103,6 +122,7 @@ export default function HelpChat({ page = '', lifted = false }) {
         show({ content: answer })
       }
       if (!answer.trim()) throw new Error('The AI did not answer. Please ask again.')
+      if (roman) makeRoman(history.length, answer)
     } catch (e) {
       if (e.name === 'AbortError') {
         if (!answer.trim()) setMsgs((m) => m.slice(0, -1))
@@ -114,7 +134,7 @@ export default function HelpChat({ page = '', lifted = false }) {
       setBusy(false)
       abort.current = null
     }
-  }, [text, busy, msgs, page])
+  }, [text, busy, msgs, page, roman, makeRoman])
 
   // "Ask" next to a selection on any page
   useEffect(() => {
@@ -156,7 +176,13 @@ export default function HelpChat({ page = '', lifted = false }) {
               <div className="help-chat-title">Ask a teacher</div>
               <div className="help-chat-sub">Words, grammar, your sentences – ask anything about English</div>
             </div>
-            <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Tooltip title="Also explain every answer in Roman Urdu">
+                <span className="help-roman-switch">
+                  <Switch size="small" checked={roman} aria-label="Roman Urdu"
+                    onChange={(v) => { setRoman(v); localStorage.setItem(ROMAN_KEY, v ? '1' : '0') }} /> Roman Urdu
+                </span>
+              </Tooltip>
               <Tooltip title="New chat">
                 <Button type="text" size="small" icon={<PlusOutlined />} disabled={busy || !msgs.length}
                   onClick={() => { setMsgs([]); setText('') }} />
@@ -189,8 +215,21 @@ export default function HelpChat({ page = '', lifted = false }) {
                     {m.error} {m.retry && <a onClick={() => retry(m.retry)}>Ask again</a>}
                   </div>
                 )}
+                {m.roman && !m.romanHidden && (
+                  <div className="help-roman">
+                    <div className="help-roman-label">Roman Urdu · machine-made, may have mistakes – the English above is the right one</div>
+                    <Answer text={m.roman} />
+                  </div>
+                )}
+                {m.romanError && <div className="help-error">{m.romanError}</div>}
                 {m.content && !(busy && i === msgs.length - 1) && (
-                  <div className="help-msg-tools"><SpeakButton text={plain(m.content)} /></div>
+                  <div className="help-msg-tools">
+                    <SpeakButton text={plain(m.content)} />
+                    <Button type="text" size="small" icon={<TranslationOutlined />} loading={m.romanBusy}
+                      onClick={() => (m.roman ? setMsg(i, { romanHidden: !m.romanHidden }) : makeRoman(i, m.content))}>
+                      {m.romanBusy ? 'Roman Urdu…' : m.roman && !m.romanHidden ? 'Hide Roman Urdu' : 'Roman Urdu'}
+                    </Button>
+                  </div>
                 )}
               </div>
             ))}

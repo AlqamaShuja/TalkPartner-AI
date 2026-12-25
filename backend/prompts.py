@@ -405,7 +405,9 @@ def helper_messages(level: str, page: str, history: list[dict]) -> list[dict]:
         "am/is/are before a normal verb (I agree, I know, I want). 'Discuss about' is wrong: discuss has no 'about'. "
         "'He go' is wrong: he/she/it + verb-s (he goes). 'Did you went' is wrong: after did use the base verb "
         "(did you go). 'Since two hours' is wrong: for + length of time, since + starting point. "
-        "'I have seen him yesterday' is wrong: with yesterday/last week use past simple (I saw him yesterday)."
+        "'I have seen him yesterday' is wrong: with yesterday/last week use past simple (I saw him yesterday). "
+        "'Much' sounds wrong in positive sentences: say 'a lot of water', not 'much water' (much is for questions and "
+        "negatives: I don't have much time)."
     )
     shots = [
         {"role": "user", "content": "Is 'He don't like tea' correct?"},
@@ -424,8 +426,25 @@ def helper_messages(level: str, page: str, history: list[dict]) -> list[dict]:
             + "\n".join(facts))})
     if is_roman_urdu(last):
         msgs.insert(-1, {"role": "system", "content": (
-            "The next message is written in Roman Urdu (Urdu in English letters). If it asks about English words or "
-            "grammar, answer that in English. If it asks you to translate an Urdu sentence into English, do not guess - "
-            "your Urdu is not good enough: say you can't translate Urdu well, and ask the learner to try saying it in "
-            "English, even with mistakes, so you can correct it.")})
+            "The next message is written in Roman Urdu (also called Hinglish): Urdu/Hindi in English letters, as people "
+            "in Pakistan type on WhatsApp. First understand what it asks, then answer in simple English. If they want to "
+            "know how to say something in English, give the natural English sentence first, then one or two other ways "
+            "with exactly the same meaning (same time, same person). Everyday phrases: 'mujhe der ho gayi' = I'm late / "
+            "I got late; 'thak gaya hoon' = I'm tired; 'dil nahi kar raha' = I don't feel like it; 'koi baat nahi' = "
+            "it's okay / no problem; 'mujhe samajh nahi aaya' = I didn't understand.")})
     return msgs
+
+ROMAN_EXPLAIN = (
+    "Tumhara kaam sirf tarjuma hai: har English line ko Roman Urdu mein likho (Urdu English harfon mein, jaise WhatsApp par: "
+    "'Is ka matlab hai ke...', 'Hum ye tab use karte hain jab...'). Matlab bilkul wahi rakho - apni taraf se kuch na jodo, "
+    "kuch na hatao. Jo English words samjhaye ja rahe hain, **bold** words aur grammar ke naam English mein rehne do. "
+    "Jo lines '- ' se shuru hon aur sirf English example sentence hon, unhein waise hi rehne do. "
+    "Urdu script nahi. Har line ka tarjuma usi number par do, aur kuch na likho.")
+ROMAN_EXPLAIN_SHOT = (
+    ["With **he, she, it** we use **doesn't**, not don't.", "Say: **He doesn't like tea.**",
+     "Use **many** with things you can count.", "Use **much** with things you can't count, like water.",
+     "Both mean you are late."],
+    ["**He, she, it** ke saath hum **doesn't** lagate hain, don't nahi.", "Yun kahein: **He doesn't like tea.**",
+     "**Many** un cheezon ke saath use karte hain jinhein gin sakte hain.",
+     "**Much** un cheezon ke saath use karte hain jinhein gin nahi sakte, jaise pani.",
+     "Dono ka matlab hai ke aap ko der ho gayi hai."])
