@@ -17,6 +17,11 @@ const SUGGESTIONS = [
   'How do I pronounce vegetable?',
 ]
 
+// "roman urdu me samjhao", "urdu mein batao", "explain in roman urdu"
+const ROMAN_ASK = /\b(roman\s*urdu|urdu\s*(me|mein|mai|main|men|mn)|in\s+urdu)\b/i
+const FILLER = /\b(roman|urdu|me|mein|mai|main|men|mn|in|samjhao|smjhao|samjha|smjha|samjhayen|samjhaen|do|dein|den|batao|btao|bata|bta|explain|please|plz|pls|isko|isay|isy|is|ye|yeh|ya|ko|kro|karo|krdo|kardo|kar|bolo|likho|it|this|that|again|dobara|phir|bhi|and|aur|or|zara|sir|ji|translate|translation)\b/gi
+const onlyAsksRoman = (q) => ROMAN_ASK.test(q) && !q.replace(FILLER, '').replace(/[^a-z]/gi, '')
+
 const plain = (t) => t.replace(/\*\*/g, '').replace(/^\s*-\s+/gm, '').trim()
 
 /** **bold** inside a line */
@@ -78,7 +83,7 @@ export default function HelpChat({ page = '', lifted = false }) {
 
   useEffect(() => {
     localStorage.setItem(STORE, JSON.stringify(msgs.filter((m) => !m.error && m.content).slice(-KEEP)
-      .map(({ role, content, roman: r }) => ({ role, content, ...(r ? { roman: r } : {}) }))))
+      .map(({ role, content, roman: r, isRoman }) => ({ role, content, ...(r ? { roman: r } : {}), ...(isRoman ? { isRoman } : {}) }))))
   }, [msgs])
 
   useEffect(() => { // keep the newest line in view while it streams
@@ -94,6 +99,28 @@ export default function HelpChat({ page = '', lifted = false }) {
     const q = (question ?? text).trim()
     if (!q || busy) return
     setText('')
+    const wantsRoman = ROMAN_ASK.test(q)
+    // just "roman urdu me samjhao": the last answer again, in Roman Urdu
+    const lastAnswer = [...msgs].reverse().find((m) => m.role === 'assistant' && m.content && !m.error && !m.isRoman)
+    if (wantsRoman && onlyAsksRoman(q) && lastAnswer) {
+      const base = msgs.filter((m) => !m.error)
+      const at = base.length + 1
+      setMsgs([...base, { role: 'user', content: q }, { role: 'assistant', content: '', isRoman: true }])
+      setBusy(true)
+      try {
+        const res = await fetch('/api/helper/roman', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: lastAnswer.content }),
+        })
+        const j = await res.json().catch(() => ({}))
+        if (!res.ok) throw new Error(j.detail || `${res.status} ${res.statusText}`)
+        setMsg(at, { content: j.text })
+      } catch (e) {
+        setMsg(at, { error: e instanceof TypeError ? 'Could not reach the server.' : e.message, retry: q })
+      } finally {
+        setBusy(false)
+      }
+      return
+    }
     const history = [...msgs.filter((m) => !m.error), { role: 'user', content: q }]
     setMsgs([...history, { role: 'assistant', content: '' }])
     setBusy(true)
@@ -122,7 +149,7 @@ export default function HelpChat({ page = '', lifted = false }) {
         show({ content: answer })
       }
       if (!answer.trim()) throw new Error('The AI did not answer. Please ask again.')
-      if (roman) makeRoman(history.length, answer)
+      if (roman || wantsRoman) makeRoman(history.length, answer)
     } catch (e) {
       if (e.name === 'AbortError') {
         if (!answer.trim()) setMsgs((m) => m.slice(0, -1))
@@ -209,6 +236,7 @@ export default function HelpChat({ page = '', lifted = false }) {
               <div key={i} className="help-msg user">{m.content}</div>
             ) : (
               <div key={i} className="help-msg bot">
+                {m.isRoman && m.content && <div className="help-roman-label">Roman Urdu · machine-made, may have mistakes – the English answer above is the right one</div>}
                 {m.content ? <Answer text={m.content} /> : !m.error && <span className="help-typing"><i /><i /><i /></span>}
                 {m.error && (
                   <div className="help-error">
@@ -225,10 +253,10 @@ export default function HelpChat({ page = '', lifted = false }) {
                 {m.content && !(busy && i === msgs.length - 1) && (
                   <div className="help-msg-tools">
                     <SpeakButton text={plain(m.content)} />
-                    <Button type="text" size="small" icon={<TranslationOutlined />} loading={m.romanBusy}
+                    {!m.isRoman && <Button type="text" size="small" icon={<TranslationOutlined />} loading={m.romanBusy}
                       onClick={() => (m.roman ? setMsg(i, { romanHidden: !m.romanHidden }) : makeRoman(i, m.content))}>
                       {m.romanBusy ? 'Roman Urdu…' : m.roman && !m.romanHidden ? 'Hide Roman Urdu' : 'Roman Urdu'}
-                    </Button>
+                    </Button>}
                   </div>
                 )}
               </div>

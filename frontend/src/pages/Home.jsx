@@ -30,22 +30,37 @@ export default function Home({ settings, today, todayLoading, todayError, stats,
     { key: 'feedback', title: 'Feedback', description: 'Today\'s mistakes and tomorrow\'s focus · 1 min', done: today?.finished },
   ]
   const current = steps.findIndex((s) => !s.done)
+  const allDone = !today?.past && (today?.finished || current === -1)
+  const newLesson = async () => {
+    try { await api.resetToday(); message.success('New lesson ready – new words, reading, topic and situation'); refresh() } catch (e) { message.error(e.message) }
+  }
 
   return (
     <div className="page">
       <Typography.Title level={2} style={{ marginTop: 0 }}>
         {today?.finished ? 'Great job today! 🎉' : "Today's practice"}
       </Typography.Title>
-      {today?.started && today.started !== today.day && (
+      {today?.started && today.started !== today.day && !allDone && (
         <Alert type="info" showIcon style={{ marginBottom: 16 }}
           title={`This is your unfinished lesson from ${shortDay(today.started)} (${agoLabel(today.started, today.day)}) – continue where you left off`}
           description="A new lesson starts only when this one is finished. Words, reading, topic and chat are all kept."
           action={(
             <Popconfirm title="Start a new lesson?" description="This unfinished lesson stays in the Dashboard – you can finish it later."
               okText="Yes, new lesson" cancelText="No" onConfirm={async () => {
-                try { await api.resetToday(); message.success('New lesson ready'); refresh() } catch (e) { message.error(e.message) }
+                newLesson()
               }}>
               <Button size="small">Start a new lesson</Button>
+            </Popconfirm>
+          )} />
+      )}
+      {allDone && (
+        <Alert type="success" showIcon style={{ marginBottom: 16 }}
+          title="Today's lesson is done. Want to keep going?"
+          description="Start another lesson now: new words, a new paragraph, a new topic and a new situation. What you did is kept."
+          action={(
+            <Popconfirm title="Start another lesson?" description="You get new words, reading, topic and situation."
+              okText="Yes, start" cancelText="No" onConfirm={newLesson}>
+              <Button type="primary">Start another lesson</Button>
             </Popconfirm>
           )} />
       )}

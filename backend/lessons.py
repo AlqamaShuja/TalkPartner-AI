@@ -24,6 +24,10 @@ def _recent_plan_ids(key: str, days: int = 45) -> list:
         v = json.loads(r["data"]).get(key)
         if v:
             ids.append(v)
+    # earlier lessons of today (replaced by "Start another lesson") are not in daily_plan any more
+    used = json.loads(db.get_settings().get("used_today") or "{}")
+    if used.get("day") == db.today():
+        ids += used.get(key, [])
     return ids
 
 
@@ -277,12 +281,20 @@ async def get_plan(day: str | None = None) -> dict:
             "roleplay_id": role["id"] if role else None,
             "reading": None,
         }
+        rs = s.get("round_start", "")
+        if rs.startswith(t + "|"):  # a second (third...) lesson today: only what is done from now on counts
+            plan["round_start"] = rs.split("|", 1)[1]
         db.execute("INSERT INTO daily_plan(day, data) VALUES (?, ?)", (t, json.dumps(plan)))
     return plan
 
 
+def _finished(plan: dict):
+    """The Feedback row of this lesson (a lesson started later the same day ignores the earlier one's)."""
+    return db.one("SELECT * FROM sessions WHERE day = ? AND finished_at >= ?", (plan["day"], plan.get("round_start", "")))
+
+
 def _lesson_done(plan: dict) -> bool:
-    if db.one("SELECT 1 FROM sessions WHERE day = ?", (plan["day"],)):
+    if _finished(plan):
         return True  # the learner finished the day with Feedback
     return all(x["complete"] for x in _lesson_steps(plan).values())
 
@@ -318,8 +330,18 @@ def reset_today():
                 save_plan(old)
         else:
             _release_words(plan["new_word_ids"])
+            # the next lesson today gets a different topic and situation
+            used = json.loads(db.get_settings().get("used_today") or "{}")
+            if used.get("day") != t:
+                used = {"day": t}
+            for k in ("topic_id", "roleplay_id"):
+                if plan.get(k):
+                    used.setdefault(k, []).append(plan[k])
+            db.set_setting("used_today", json.dumps(used))
         db.execute("DELETE FROM daily_plan WHERE day = ?", (t,))
     db.set_setting("fresh_day", t)
+    # the next lesson today counts only what is done after this moment (same clock as the created_at columns)
+    db.set_setting("round_start", f"{t}|{db.one('SELECT CURRENT_TIMESTAMP ts')['ts']}")
 
 
 def _release_words(ids: list[int]):
@@ -369,12 +391,13 @@ def _lesson_steps(plan: dict) -> dict:
     day = plan["day"]
     since = plan.get("started", day)
     days = plan.get("days", [day])
+    rs = plan.get("round_start", "")  # '' = the whole day counts
     correct = {r["word_id"] for r in db.rows(
-        "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1", (since,))}
+        "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1 AND created_at >= ?", (since, rs))}
     q = ",".join("?" * len(days))
     said = {r["mode"]: r["n"] for r in db.rows(
-        f"SELECT mode, COUNT(*) n FROM messages WHERE COALESCE(plan_day, day) IN ({q}) AND role = 'user' GROUP BY mode",
-        tuple(days))}
+        f"SELECT mode, COUNT(*) n FROM messages WHERE COALESCE(plan_day, day) IN ({q}) AND role = 'user' "
+        f"AND created_at >= ? GROUP BY mode", (*days, rs))}
     ids = list(plan["new_word_ids"])  # repeating old words happens in the Word Bank, not here
     steps = {"words": {"done": sum(i in correct for i in ids), "total": len(ids)},
              "reading": {"done": min(said.get("reading", 0), 1), "total": 1}}
@@ -427,7 +450,8 @@ async def today_view(day: str | None = None) -> dict:
     past = t != db.today()
     # an old lesson's word also counts when it was practised on a later day
     done_ids = {r["word_id"] for r in db.rows(
-        "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1", (plan.get("started", t),))}
+        "SELECT DISTINCT word_id FROM word_attempts WHERE day >= ? AND correct = 1 AND created_at >= ?",
+        (plan.get("started", t), plan.get("round_start", "")))}
     new = _words_by_ids(plan["new_word_ids"])
     review = []  # old words are repeated in the Word Bank, the lesson only has the day's new words
     for w in new + review:
@@ -436,12 +460,13 @@ async def today_view(day: str | None = None) -> dict:
         new.sort(key=lambda w: w["done_today"])  # what is left comes first
     topic = db.one("SELECT * FROM topics WHERE id = ?", (plan["topic_id"],)) if plan["topic_id"] else None
     role = db.one("SELECT * FROM roleplays WHERE id = ?", (plan["roleplay_id"],)) if plan["roleplay_id"] else None
-    session = db.one("SELECT * FROM sessions WHERE day = ?", (t,))
+    session = _finished(plan)
     return {
         "day": t, "level": plan["level"], "new_words": new, "review_words": review,
         "topic": topic, "roleplay": role, "reading": plan.get("reading"),
         "finished": bool(session), "past": past, "steps": _lesson_steps(plan),
         "started": plan.get("started", t), "word_level": word_level(plan["level"]),
+        "round": plan.get("round_start", ""),
         "session": {**session, "feedback": json.loads(session["feedback"])} if session else None,
     }
 
